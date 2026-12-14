@@ -11,3 +11,5 @@ src-tauri/icons/
 *.p12
 *.mobileprovision
 /*.png
+
+.talkie/

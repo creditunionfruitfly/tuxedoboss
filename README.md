@@ -14,6 +14,20 @@ At midnight a tuxedo cat in a borrowed cap gets his first route. A theatre doorm
 
 This is the production specification and the first playable build. The concept plates establish the desired finish. The game currently uses jointed, procedural 3D models, a stylized street set and a synthesized pit band. The larger city, detailed fur, interiors, persistent economy and full orchestral recording belong to the production plan below.
 
+## Launch the first major sprint
+
+**Sprint 01 · The Velvet Paw** is ready for a local CLI run. It starts with one street corner, a working club interior, Alma’s receipt and a physical hat-check gag. The [baseline commit](https://github.com/creditunionfruitfly/tuxedoboss/commit/a57e2952736950bba2e5d4e624dc137622ae57b2) is the reference. Clone current main to get the handoff too.
+
+```sh
+git clone https://github.com/creditunionfruitfly/tuxedoboss.git
+cd tuxedoboss
+codex "$(cat docs/sprints/01/KICKOFF.md)"
+```
+
+Already in a clone containing this packet? Use only the last command. Read the [kickoff prompt](docs/sprints/01/KICKOFF.md), [orchestration loop](docs/sprints/01/ORCHESTRATION.md) and [acceptance sheet](docs/sprints/01/ACCEPTANCE.md). The command starts the sprint. Running `node scripts/sprint01.mjs status` only reports its local state. The handoff includes eleven tasks, eight roles, review gates, worktree boundaries and checkpoint recovery. The owner retains the merge decision.
+
+[Baseline native artifacts](https://github.com/creditunionfruitfly/tuxedoboss/actions/runs/49185122280) cover all five build targets. These are test packages. Android is unsigned and the iOS build targets the simulator. The [signing steps](#tauri-2) describe the device-release path.
+
 ## Play the first reel
 
 Choose **Play Reel I**, then **Take the satchel**. The white arrow indicates the bearing to the next objective. Distance is straight-line distance. Turn at a corner if the arrow points through brick. A diamond and a ring mark the arrival point. The map keeps north at the top.
