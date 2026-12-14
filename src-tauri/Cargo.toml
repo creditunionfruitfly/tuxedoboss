@@ -1,0 +1,21 @@
+[package]
+name = "tuxedoboss"
+version = "0.1.0"
+description = "A silent-film caper in 1928 Chicago"
+authors = ["Project Talkie"]
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "tuxedoboss_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+opt-level = "s"

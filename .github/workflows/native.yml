@@ -1,0 +1,135 @@
+name: Native releases
+on:
+  push:
+    branches: [main]
+    paths: ['src-tauri/**', 'art/mark.svg', 'scripts/android-sign.sh', '.github/workflows/native.yml']
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Sign Android and build the device IPA with configured credentials
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: linux, os: ubuntu-24.04, bundles: deb }
+          - { id: windows, os: windows-latest, bundles: nsis }
+          - { id: macos, os: macos-latest, bundles: dmg }
+          - { id: android, os: ubuntu-24.04 }
+          - { id: ios, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: bash
+    env:
+      PLATFORM: ${{ matrix.id }}
+      SIGN: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.sign == true }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.id }}
+      - if: matrix.id == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf libxdo-dev
+      - if: matrix.id == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: matrix.id == 'android'
+        uses: android-actions/setup-android@v3
+      - if: matrix.id == 'android'
+        run: |
+          sdkmanager "ndk;28.2.13676358" "build-tools;35.0.0" "platforms;android-35"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+      - if: matrix.id == 'ios'
+        run: |
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+          command -v xcodegen || brew install xcodegen
+          command -v pod || brew install cocoapods
+      - name: Verify picture and generate icons
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm run tauri -- icon art/mark.svg
+          mkdir -p packages
+      - name: Desktop installer
+        if: matrix.bundles
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ matrix.id == 'macos' && '-' || '' }}
+        run: |
+          npm run tauri -- build --ci --bundles ${{ matrix.bundles }}
+          find src-tauri/target/release/bundle -type f \( -name '*.deb' -o -name '*.exe' -o -name '*.dmg' \) -exec cp {} packages/ \;
+      - name: Android release APK and bundle
+        if: matrix.id == 'android'
+        run: |
+          npm run tauri -- android init --ci
+          npm run tauri -- android build --ci --apk --aab --target aarch64
+          find src-tauri/gen/android/app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) -exec cp {} packages/ \;
+          test -n "$(find packages -name '*.apk' -print -quit)"
+          test -n "$(find packages -name '*.aab' -print -quit)"
+      - name: Sign Android packages
+        if: matrix.id == 'android' && env.SIGN == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: bash scripts/android-sign.sh
+      - name: iOS simulator release
+        if: matrix.id == 'ios' && env.SIGN != 'true'
+        run: |
+          npm run tauri -- ios init --ci
+          npm run tauri -- ios build --ci --target aarch64-sim
+          app=$(find src-tauri/gen/apple/build -type d -name '*.app' -print -quit)
+          test -n "$app"
+          ditto -c -k --keepParent "$app" packages/TuxedoBoss-Simulator.zip
+      - name: iOS device release
+        if: matrix.id == 'ios' && env.SIGN == 'true'
+        env:
+          APPLE_DEVELOPMENT_TEAM: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+          IOS_CERTIFICATE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_MOBILE_PROVISION: ${{ secrets.IOS_MOBILE_PROVISION }}
+        run: |
+          : "${APPLE_DEVELOPMENT_TEAM:?}" "${IOS_CERTIFICATE:?}" "${IOS_MOBILE_PROVISION:?}"
+          npm run tauri -- ios init --ci
+          npm run tauri -- ios build --ci --target aarch64 --export-method app-store-connect --build-number "$GITHUB_RUN_NUMBER"
+          find src-tauri/gen/apple/build -name '*.ipa' -exec cp {} packages/ \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TuxedoBoss-${{ matrix.id }}
+          path: packages/*
+          if-no-files-found: error
+  draft:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: TuxedoBoss-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes --verify-tag
