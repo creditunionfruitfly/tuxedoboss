@@ -3,6 +3,15 @@ import assert from 'node:assert/strict'
 import {step,create,advance,action,use,choose,dispatch,pratfall,blocks,openRoad,venues,target,HZ,dist,depot,tower} from '../src/sim.js'
 const start=()=>Object.assign(create(),{mode:'play'})
 const drive=(s,n,input)=>{for(let i=0;i<n;i++)step(s,input)}
+function paw(s){
+  use(s);assert.equal(s.room,'velvet')
+  drive(s,15,{turn:1});drive(s,36,{forward:1});drive(s,15,{turn:-1})
+  use(s);choose(s,'give');drive(s,30)
+}
+function exitPaw(s){
+  drive(s,15,{turn:1});drive(s,36,{forward:-1});drive(s,15,{turn:-1})
+  use(s);assert.equal(s.room,null)
+}
 function point(s,p){s.x=p.x;s.z=p.z}
 test('24 frames per second across host cadences, bounded catch-up',()=>{
   for(const rate of [24,30,60,90,120,144]){
@@ -34,8 +43,8 @@ test('all endings can be completed by walking both orders without teleporting',(
   }
   for(const ending of ['boss','chorus','press']){
     const s=start()
-    walk(s,0,-29.5);use(s);step(s);assert.equal(s.mode,'pact')
-    choose(s,ending==='press'?'copy':'quiet')
+    walk(s,0,-29.5);walk(s,3.3,-29.5);paw(s);assert.equal(s.mode,'pact')
+    choose(s,ending==='press'?'copy':'quiet');exitPaw(s)
     walk(s,0,0);walk(s,18,0);walk(s,18,5);use(s);drive(s,s.climb.frames)
     walk(s,18,23);use(s);assert.equal(s.stock,1);assert.equal(s.cash,8)
     walk(s,18,7.5);use(s);drive(s,s.climb.frames)
@@ -51,7 +60,7 @@ test('dispatch reserves a single tin, ticks in ledger and freezes while paused',
   assert.ok(!dispatch(s,0));s.mode='pause';drive(s,200);assert.equal(s.crew.time,32*HZ)
   s.mode='ledger';drive(s,32*HZ);assert.ok(s.orders[1]);assert.equal(s.cash,4)
   s.mode='play';step(s);choose(s,'copy');assert.ok(!dispatch(s,1))
-  point(s,venues[0]);use(s);use(s);assert.equal(s.stock,1);assert.equal(s.cash,7)
+  point(s,venues[0]);paw(s);use(s);choose(s,'later');exitPaw(s);assert.equal(s.stock,1);assert.equal(s.cash,7)
   point(s,venues[2]);use(s);choose(s,'press')
   assert.equal(s.cash,3);assert.equal(s.ending,'press')
 })
@@ -72,7 +81,7 @@ test('gag and stun have finite durations and a cooldown',()=>{
 })
 test('sandbox restocks from empty and rotates through the three clubs',()=>{
   const s=start();s.free=true;s.stock=0;point(s,depot);use(s);assert.equal(s.stock,3)
-  point(s,venues[0]);use(s);assert.equal(target(s).action,'Climb')
+  point(s,venues[0]);paw(s);exitPaw(s);assert.equal(target(s).action,'Climb')
   s.roof=tower.i;point(s,venues[1]);use(s);s.roof=null;point(s,venues[2]);use(s)
   assert.equal(s.bonus,3);assert.equal(target(s).action,'Restock')
 })
