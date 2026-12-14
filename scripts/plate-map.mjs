@@ -21,7 +21,7 @@ for(const b of blocks){
   type(X(b.x),Y(b.z)+4,b.h+' m',15,'middle','sans-serif',b.i===10?'#fff':'#444')
   for(let k=-1;k<=1;k++)rect(X(b.x)-8,Y(b.ladder.z)+k*4,16,2,'#111')
 }
-const places=[[create(),'S','Start on State','The Boss’s sedan is ahead.'],[venues[0],'1','The Velvet Paw','Call at the street door.'],[venues[1],'2','The High Hat','Climb from Washington.'],[venues[2],'3','The Blind Canary','Meet beneath the tracks.'],[depot,'P','The print shop','Night run refills.']]
+const places=[[create(),'S','Start on State','The Boss’s sedan is ahead.'],[venues[0],'1','The Velvet Paw','Enter on State. Ask for Alma.'],[venues[1],'2','The High Hat','Climb from Washington.'],[venues[2],'3','The Blind Canary','Meet beneath the tracks.'],[depot,'P','The print shop','Night run refills.']]
 for(const [i,[v,id,name,hint]] of places.entries()){
   const y=189+i*105
   for(const [x,z] of [[X(v.x)+(id==='S'?8:id==='P'?-8:0),Y(v.z)],[833,y]]){
