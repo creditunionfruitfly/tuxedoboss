@@ -74,7 +74,6 @@ export function action(s){
   if(i>=0){
     if(s.free)return s.stock && i===s.bonus%3?'Make the drop':'Club closed'
     if(i===2)return s.orders.every(Boolean)?'Knock twice':s.crew?'Wait for Pip':'Two drops first'
-    if((s.orders[i]||s.crew?.to===i) && s.roof===null && dist(s,s.car)<4.4)return 'Drive sedan'
     return s.orders[i]?'Delivered':s.crew?.to===i?'Pip is en route':'Deliver tin'
   }
   if(s.roof===null && dist(s,s.car)<4.4)return 'Drive sedan'
@@ -108,15 +107,14 @@ export function choose(s,id){
   }
 }
 export function use(s){
-  if(s.mode!=='play'||s.climb||s.stun)return
+  if(s.mode!=='play'||s.climb||s.stun||s.cut===s.frame)return
   const a=action(s)
   if(s.room){
     if(s.act?.kind==='spin'&&s.act.t<6)s.interrupt=true
-    if(a==='Exit to State'&&s.cut!==s.frame){
+    if(a==='Exit to State'){
       leave(s,streetLanding(s));s.cut=s.frame
     }else if(a==='Talk to Alma')s.mode='alma'
   }else if(a==='Enter Velvet Paw'){
-    if(s.cut===s.frame)return
     s.approach={x:s.x,z:s.z}
     enter(s,spawn)
     s.ttl=0;s.interrupt=false;s.cut=s.frame
@@ -171,7 +169,7 @@ function clearOfCar(p,car){
   return Math.abs(dx*c+dz*b)>1.55||Math.abs(dz*c-dx*b)>2.55
 }
 function streetLanding(s){
-  const clear=p=>openRoad(p.x,p.z)&&clearOfCar(p,s.car)&&
+  const clear=p=>p&&openRoad(p.x,p.z)&&clearOfCar(p,s.car)&&
     dist(p,{x:4.98,z:-31.02})>.75&&s.rivals.every(r=>dist(r,p)>1.65)
   const candidates=[venues[0],s.approach]
   for(const dz of [0,1,-1,2,3,-2,4,-3,5,-4,6,-5,7,-6,8,-7,9]){
@@ -195,12 +193,6 @@ function payAlma(s){
   return true
 }
 function indoorStep(s,input){
-  if(s.act){
-    const locked=s.act.kind!=='bypass'
-    updateAct(s,{interrupt:s.interrupt,clear:walkable(landing.x,landing.z),pay:()=>payAlma(s)})
-    s.interrupt=false
-    if(locked)return
-  }
   if(s.mode!=='play')return
   const dx=(input.turn||0)+(input.side||0),dz=-(input.forward||0)
   const scale=4.5/HZ/Math.max(1,Math.hypot(dx,dz))
@@ -246,9 +238,14 @@ export function step(s,input={}){
   s.frame++
   for(const k of ['cool','dodge','stun','ttl'])s[k]=Math.max(0,s[k]-1)
   if(s.crew && --s.crew.time<=0){deliver(s,s.crew.to,'Pip');s.crew=null}
-  if(s.room)indoorStep(s,input)
+  const locked=s.act&&s.act.kind!=='bypass'
+  if(s.act){
+    updateAct(s,{interrupt:s.interrupt,clear:walkable(landing.x,landing.z),pay:()=>payAlma(s)})
+    s.interrupt=false
+  }
   if(!s.free&&!s.choice&&s.orders.some(Boolean)&&!s.climb&&!s.act&&s.mode==='play'){s.mode='pact';return}
-  if(s.room)return
+  if(locked)return
+  if(s.room)return indoorStep(s,input)
   if(s.climb){
     const c=s.climb,b=blocks[c.i],u=++c.t/c.frames
     s.y=b.h*(c.up?u:1-u);s.walk+=.53

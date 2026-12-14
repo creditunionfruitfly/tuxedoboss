@@ -10,7 +10,7 @@ function paw(s){
 }
 function exitPaw(s){
   drive(s,15,{turn:1});drive(s,36,{forward:-1});drive(s,15,{turn:-1})
-  use(s);assert.equal(s.room,null)
+  use(s);assert.equal(s.room,null);step(s)
 }
 function point(s,p){s.x=p.x;s.z=p.z}
 test('24 frames per second across host cadences, bounded catch-up',()=>{

@@ -183,3 +183,27 @@ test('parking on either approach leaves a usable exit and a way back into the se
     }
   }
 })
+
+test('a due receipt stops movement before the bypass line',()=>{
+  const s=start()
+  dispatch(s,0);street(s)
+  tick(s,15,{turn:1});tick(s,18,{forward:1})
+  assert.equal(s.z,.125)
+  tick(s,s.crew.time-1)
+  tick(s,1,{forward:1})
+  assert.deepEqual([s.mode,s.act,s.z,s.orders[0]],['pact',null,.125,true])
+  choose(s,'quiet');tick(s,1,{forward:1})
+  assert.equal(s.act.kind,'bypass')
+})
+test('an obstructed return point cannot turn a repeated exit into a car command',()=>{
+  const s=start()
+  Object.assign(s.car,{x:1.5,z:-29.4,yaw:Math.PI/12})
+  Object.assign(s,{x:3.72163,z:-28.80472})
+  use(s);tick(s,1)
+  Object.assign(s.rivals[0],s.approach,{down:2})
+  use(s)
+  assert.equal(action(s),'Drive sedan')
+  const outside=structuredClone(s)
+  use(s);assert.deepEqual(s,outside)
+  tick(s,1);use(s);assert.equal(s.driving,true)
+})

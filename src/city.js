@@ -31,7 +31,7 @@ function facade(kind,levels){
   })
   return new T.MeshLambertMaterial({map,emissiveMap:map,emissive:0x535353})
 }
-function sign(p,label,x,y,z,a=0,w=7,h=1.2,reverse=false){
+function sign(p,label,x,y,z,a=0,w=7,h=1.2,reverse=false,side=T.DoubleSide){
   const vertical=h>w
   const map=canvasMap(vertical?112:640,vertical?760:112,(g,W,H)=>{
     g.fillStyle=reverse?'#dedede':'#141414';g.fillRect(0,0,W,H)
@@ -41,7 +41,7 @@ function sign(p,label,x,y,z,a=0,w=7,h=1.2,reverse=false){
     if(vertical)[...label].forEach((c,i)=>g.fillText(c,W/2,60+(H-110)*i/(label.length-1)))
     else g.fillText(label,W/2,H*.53,W-40)
   })
-  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,side}))
   m.position.set(x,y,z);m.rotation.y=a;p.add(m)
 }
 // West-facing last bay on east State. The old display window and its mullion
@@ -64,7 +64,7 @@ function velvetDoor(city,light){
   sign(door,'VELVET PAW',0,3.12,.165,0,2.52,.61,true)
   box(door,30,0,2.7,.54,2.84,.145,1.34)
   for(let i=-6;i<=6;i++)box(door,light,i*.207,2.69,1.223,.083,.08,.04)
-  for(const side of [-1,1])sign(door,'PAW',1.44*side,2.87,.59,side*Math.PI/2,1.26,.49,true)
+  for(const side of [-1,1])sign(door,'PAW',1.44*side,2.87,.59,side*Math.PI/2,1.26,.49,true,T.FrontSide)
   box(door,40,0,.079,1.27,2.11,.018,2.42)
   for(const side of [-1,1])box(door,194,.965*side,.093,1.27,.045,.01,2.42)
 }

@@ -70,9 +70,9 @@ function show(id){
 }
 function ledger(){
   const orders=venues.map((v,i)=>'<tr><td>'+v.name+'</td><td>'+v.road+'</td><td>'+(s.free?'Night run':i===2?'Last tin':s.orders[i]?'Served':s.crew?.to===i?'Pip':'Open')+'</td></tr>').join('')
-  const row=(!s.free&&!s.crew&&s.stock>=2)?s.orders.map((done,i)=>done?'':'<button data-do="hire'+i+'">Pip → '+venues[i].name+' · $1</button>').join(''):''
+  const row=(!s.free&&!s.crew&&s.stock>=2&&s.act?.kind!=='trade')?s.orders.map((done,i)=>done?'':'<button data-do="hire'+i+'">Pip → '+venues[i].name+' · $1</button>').join(''):''
   $('card').innerHTML='<div class="slug">The delivery ledger</div><h2>'+s.stock+' tins &nbsp; · &nbsp; $'+s.cash+'</h2><table>'+orders+'</table><p class="aside" id="timer">'+
-    (s.free?'Deliver to the marked club. Collect fresh tins at the print shop.':s.crew?'Pip is en route.':'Pip can carry one tin for $1. Each drop pays $3. The street clock keeps running here.')+
+    (s.act?.kind==='trade'?'Alma is writing your receipt.':s.free?'Deliver to the marked club. Collect fresh tins at the print shop.':s.crew?'Pip is en route.':'Pip can carry one tin for $1. Each drop pays $3. The street clock keeps running here.')+
     '</p><div class="choices"><button data-do="play">Back to the '+(s.room?'club':'street')+'</button>'+row+'</div>'
 }
 function start(){
@@ -145,13 +145,13 @@ stick.onpointermove=e=>{if(stickId===e.pointerId&&stick.hasPointerCapture(e.poin
 stick.onlostpointercapture=e=>{if(stickId!==e.pointerId)return;stickId=null;joy={x:0,y:0};stick.firstElementChild.style.transform=''}
 const held=(...keys)=>Number(keys.some(k=>pressed.has(k)))
 function tick(){
-  const crew=!!s.crew
+  const crew=!!s.crew,stock=s.stock,trade=s.act?.kind==='trade'
   step(s,{forward:clamp(held('KeyW','ArrowUp')-held('KeyS','ArrowDown')-joy.y,-1,1),
     turn:clamp(held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')+(Math.abs(joy.x)>.14?joy.x:0),-1,1),
     side:held('KeyR')-held('KeyQ'),run:held('ShiftLeft','ShiftRight')||joy.y<-.91,look})
   look=0
   if(s.mode!==panel)show(s.mode)
-  if(panel==='ledger'&&crew&&!s.crew)ledger()
+  if(panel==='ledger'&&((crew&&!s.crew)||stock!==s.stock||(trade&&!s.act)))ledger()
 }
 function paint(){
   $('chart').hidden=!overhead;$('scene').hidden=overhead
