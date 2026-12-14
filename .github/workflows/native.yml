@@ -42,6 +42,7 @@ jobs:
         with:
           workspaces: src-tauri
           key: ${{ matrix.id }}
+          cache-on-failure: true
       - if: matrix.id == 'linux'
         run: |
           sudo apt-get update
@@ -52,10 +53,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - if: matrix.id == 'android'
-        uses: android-actions/setup-android@v3
-      - if: matrix.id == 'android'
         run: |
-          sdkmanager "ndk;28.2.13676358" "build-tools;35.0.0" "platforms;android-35"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "ndk;28.2.13676358" "build-tools;35.0.0" "platforms;android-35"
           echo "NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
           rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
       - if: matrix.id == 'ios'
