@@ -1,0 +1,94 @@
+import * as T from 'three'
+import {cat,sedan} from './actors.js'
+import {construct} from './city.js'
+import {target,blocks,dist} from './sim.js'
+const vertexShader=`
+varying vec2 tex;
+void main(){tex=uv;gl_Position=vec4(position.xy,0.,1.);}`
+const fragmentShader=`
+uniform sampler2D plate;
+uniform float frame;
+uniform float wear;
+uniform vec2 size;
+varying vec2 tex;
+float hash(vec2 p) {
+  vec3 q=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float luma(vec2 st) {return dot(texture2D(plate,st).rgb,vec3(.2126,.7152,.0722));}
+void main(){
+  vec2 p=tex-.5;
+  vec2 jiggle=vec2(hash(vec2(frame,7.)),hash(vec2(frame,11.)))-.5;
+  vec2 uv=tex+(jiggle*1.5+vec2(sin(frame*.16),0.))*wear/size;
+  float light=luma(uv);
+  vec2 r=vec2(2.5,0.)/size;
+  float fog=(luma(uv+r)+luma(uv-r)+luma(uv+r.yx)+luma(uv-r.yx))*.25;
+  float v=pow(max(0.,light+.18*max(0.,fog-.39)),.5);
+  v=smoothstep(.015,1.07,v)*.93+.036;
+  v*=1.-.47*dot(p,p);
+  vec2 pixel=floor(gl_FragCoord.xy);
+  float grain=hash(pixel+vec2(mod(frame,1024.),mod(frame*7.,197.)))-.5;
+  float scratchX=hash(vec2(floor(frame/9.),1.));
+  float scratch=step(abs(tex.x-scratchX-.00035*sin(24.*tex.y+frame)),.65/size.x);
+  float dust=step(.99965,hash(floor(pixel/2.)+frame));
+  v+=wear*(grain*(.052+.069*v)+(hash(vec2(frame,3.))-.5)*.03
+       +scratch*.19*step(.78,hash(vec2(floor(frame/9.),3.)))-.54*dust);
+  gl_FragColor=vec4(vec3(v),1.);
+}`
+export function projector(canvas){
+  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'})
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.07,300)
+  scene.background=new T.Color(0xd3d3d3);scene.fog=new T.FogExp2(0xbababa,.016)
+  scene.add(new T.HemisphereLight(0xffffff,0xc4c4c4,1.7))
+  const sun=new T.DirectionalLight(0xffffff,2.26);sun.position.set(-25,35,-20);scene.add(sun)
+  const key=new T.PointLight(0xffffff,14,8,1.6);scene.add(key)
+  const animate=construct(scene),hero=cat(scene),car=sedan(scene)
+  const rivals=Array.from({length:4},()=>cat(scene,false))
+  const light=new T.MeshBasicMaterial({color:0xffffff})
+  const goal=new T.Mesh(new T.TorusGeometry(1.12,.068,8,48),light);scene.add(goal);goal.rotation.x=1.57
+  const diamond=new T.Mesh(new T.OctahedronGeometry(.35),light);scene.add(diamond)
+  const plate=new T.WebGLRenderTarget(1,1,{samples:Math.min(2,renderer.capabilities.maxSamples)})
+  const post=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
+  const uniforms={frame:{value:0},plate:{value:plate.texture},size:{value:new T.Vector2()},wear:{value:1}}
+  const grade=new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false})
+  post.add(new T.Mesh(new T.PlaneGeometry(2,2),grade))
+  let lastW=0,lastH=0
+  return (s,clean)=>{
+    if(lastW!==innerWidth||lastH!==innerHeight){
+      lastW=innerWidth;lastH=innerHeight
+      const k=Math.min(devicePixelRatio,Math.sqrt(1650000/(lastW*lastH)))
+      const w=Math.floor(lastW*k),h=Math.floor(lastH*k)
+      renderer.setSize(w,h,false);plate.setSize(w,h);uniforms.size.value.set(w,h)
+      cam.aspect=w/h;cam.fov=w<h?76:61;cam.updateProjectionMatrix()
+    }
+    const f=s.frame
+    hero.root.visible=!s.driving;hero.pose(s,f)
+    car.position.set(s.car.x,0,s.car.z);car.rotation.y=-s.car.yaw
+    for(let i=0;i<rivals.length;i++){
+      const r=s.rivals[i],actor=rivals[i]
+      actor.root.visible=dist(r,s)<43
+      if(actor.root.visible)actor.pose({...r,travel:!r.down,walk:f*.31},f)
+    }
+    animate(f)
+    const v=target(s),floor=v.roof==null?(v.action==='Descend'?s.y:0):blocks[v.roof].h
+    goal.position.set(v.x,floor+.125,v.z)
+    diamond.position.set(v.x,floor+2.45+Math.sin(f*.12)*.19,v.z);diamond.rotation.y=f*.081
+    const dx=Math.sin(s.yaw),dz=-Math.cos(s.yaw)
+    let d=s.driving?6.65:4.65
+    // Trim the boom at the first solid facade, independently of the player collider.
+    for(let k=.25;k<d;k+=.2){
+      const x=s.x-k*dx,z=s.z-k*dz
+      if(blocks.some(b=>s.y+1.6<b.h&&Math.abs(x-b.x)<12.45&&Math.abs(z-b.z)<12.45)){
+        d=Math.max(.18,k-.12);break
+      }
+    }
+    if(d<1.03&&!s.driving)hero.root.visible=false
+    cam.position.set(s.x-d*dx,s.y+1.59+d*(s.driving?.335:.397),s.z-d*dz)
+    cam.lookAt(s.x+dx*3.65,s.y+1.13,s.z+dz*3.65)
+    key.position.set(s.x-dx*1.85+1.4,s.y+3.48,s.z-dz*1.85)
+    uniforms.frame.value=f%16384;uniforms.wear.value=clean?0:1
+    renderer.setRenderTarget(plate);renderer.render(scene,cam)
+    renderer.setRenderTarget(null);renderer.render(post,flat)
+  }
+}

@@ -1,0 +1,201 @@
+// The simulation never reads a clock, touches the DOM, or draws a frame.
+export const HZ=24, STEP=1/HZ, PITCH=36, HALF=12, LIMIT=76
+export const avenues=['Clark','Dearborn','State','Wabash','Michigan']
+export const streets=['Lake','Randolph','Washington','Madison','Monroe']
+export const blocks=Array.from({length:16},(_,i)=>{
+  const x=(i%4-1.5)*PITCH, z=(Math.floor(i/4)-1.5)*PITCH
+  const h=[29,46,22,38,16,32,24,51,44,19,42,17,25,39,28,35][i]
+  return {i,x,z,h,ladder:{x,z:z-HALF-.8},landing:{x,z:z-HALF+1.5}}
+})
+export const tower=blocks[10]
+export const venues=[
+  {name:'The Velvet Paw',x:3.3,z:-29.5,road:'State at Randolph'},
+  {name:'The High Hat',x:18,z:23,road:'Roof above Washington',roof:tower.i},
+  {name:'The Blind Canary',x:31.4,z:-16,road:'West side of Wabash'}
+]
+export const depot={x:-4,z:3,name:'The print shop'}
+export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
+export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
+export function streetName(p){
+  const x=clamp(Math.round(p.x/PITCH),-2,2),z=clamp(Math.round(p.z/PITCH),-2,2)
+  return avenues[x+2]+' & '+streets[z+2]
+}
+export function create(){
+  return {frame:0,x:0,z:3,y:0,yaw:0,speed:0,roof:null,climb:null,driving:false,
+    car:{x:-2.8,z:-2,yaw:0},stock:3,cash:2,orders:[false,false],crew:null,
+    choice:'',ending:'',mode:'brief',heat:0,cool:0,dodge:0,stun:0,slips:0,pts:0,
+    walk:0,travel:0,toast:'',ttl:0,sound:[],free:false,bonus:0,
+    rivals:[{x:1,z:-16,a:0,b:-19,down:0},{x:32,z:-4,a:34,b:0,down:0},
+    {x:14,z:2,a:18,b:1,down:0},{x:-31,z:31,a:-36,b:30,down:0}]}
+}
+export function openRoad(x,z,r=.46){
+  return Math.max(Math.abs(x),Math.abs(z))<=LIMIT-r &&
+    !blocks.some(b=>Math.abs(x-b.x)<HALF+r && Math.abs(z-b.z)<HALF+r)
+}
+function say(s,msg,sound='click'){
+  s.toast=msg;s.ttl=HZ*2.8;s.sound.push(sound)
+}
+export const endings={
+  boss:['A Seat at the Table','The Boss signs Blackie’s promotion. Beneath the table, sixteen hungry paws pass the hat. Blackie quietly drops in his first week’s pay.'],
+  chorus:['The House Wins','Blackie pays the band in catnip. They play until dawn. When the lights come up, The Boss is holding the biggest tip jar.'],
+  press:['Extra! Extra!','Pip prints the rent book on every napkin in the Loop. The clubs buy their own leases. At noon, a very stout tabby applies for a job.']
+}
+export function objective(s){
+  if(s.free) return s.stock?{...venues[s.bonus%3],action:'Night run'}:{...depot,action:'Restock'}
+  if(!s.orders[0] && s.crew?.to!==0)return {...venues[0],action:'Deliver catnip'}
+  if(!s.orders[1] && s.crew?.to!==1)return {...venues[1],action:'Deliver catnip'}
+  return {...venues[2],action:s.crew?'Rendezvous':'Take the last tin'}
+}
+export function target(s){
+  const v=objective(s)
+  if(s.roof!==null && v.roof!==s.roof)return {...blocks[s.roof].landing,action:'Descend',name:'Fire escape'}
+  if(v.roof!=null && s.roof!==v.roof)return {...blocks[v.roof].ladder,action:'Climb',name:'High Hat ladder'}
+  return v
+}
+export function action(s){
+  if(s.climb)return 'Climbing…'
+  if(s.driving)return 'Leave sedan'
+  if(s.roof!==null && dist(s,blocks[s.roof].landing)<3.4)return 'Climb down'
+  if(s.roof===null && blocks.some(b=>dist(s,b.ladder)<3.2))return 'Climb up'
+  const i=venues.findIndex(v=>(v.roof??null)===s.roof && dist(s,v)<3.8)
+  if(i>=0){
+    if(s.free)return s.stock && i===s.bonus%3?'Make the drop':'Club closed'
+    if(i===2)return s.orders.every(Boolean)?'Knock twice':s.crew?'Wait for Pip':'Two drops first'
+    if((s.orders[i]||s.crew?.to===i) && s.roof===null && dist(s,s.car)<4.4)return 'Drive sedan'
+    return s.orders[i]?'Delivered':s.crew?.to===i?'Pip is en route':'Deliver tin'
+  }
+  if(s.roof===null && dist(s,s.car)<4.4)return 'Drive sedan'
+  if(s.free && !s.stock && dist(s,depot)<3.8 && s.roof===null)return 'Collect tins'
+  return ''
+}
+function deliver(s,i,by){
+  s.orders[i]=true;s.cash+=3
+  say(s,by+' served '+venues[i].name+'  ·  +$3','clap')
+}
+export function dispatch(s,to){
+  if(s.crew||s.free||s.cash<1||s.stock<2||![0,1].includes(to)||s.orders[to])return false
+  const duration=(to===1?32:21)*HZ
+  s.stock--;s.cash--;s.crew={to,time:duration,duration}
+  say(s,'Pip took one tin to '+venues[to].name)
+  return true
+}
+export function choose(s,id){
+  if(s.mode==='pact'&&['quiet','copy'].includes(id)){
+    s.choice=id;s.mode='play'
+    say(s,id==='copy'?'Pip has a copy of the rent book.':'The envelope stays sealed.')
+  }else if(s.mode==='final'&&endings[id]&&(id!=='press'||(s.choice==='copy'&&s.cash>=4))){
+    if(id==='press')s.cash-=4
+    s.stock--;s.ending=id;s.mode='end';s.sound.push('clap')
+  }
+}
+export function use(s){
+  if(s.mode!=='play'||s.climb||s.stun)return
+  const a=action(s)
+  if(a==='Drive sedan'){
+    s.driving=true;Object.assign(s,s.car);s.speed=0;s.sound.push('bang')
+  }else if(a==='Leave sedan'){
+    let spot
+    for(let k=0;k<8;k++){
+      const angle=s.yaw+(k+2)*Math.PI/4
+      const p={x:s.x+Math.sin(angle)*2.3,z:s.z-Math.cos(angle)*2.3}
+      if(openRoad(p.x,p.z)){spot=p;break}
+    }
+    if(spot)Object.assign(s,spot,{driving:false,speed:0})
+    s.sound.push('bang')
+  }else if(a==='Climb up'||a==='Climb down'){
+    const up=s.roof===null,b=up?blocks.find(b=>dist(s,b.ladder)<3.2):blocks[s.roof]
+    s.climb={i:b.i,t:0,up,frames:Math.ceil(b.h*HZ/8)}
+    Object.assign(s,b.ladder,{yaw:Math.PI,speed:0})
+    s.sound.push('click')
+  }else if(a==='Deliver tin'){
+    const i=s.roof===null?0:1
+    s.stock--;deliver(s,i,'Blackie')
+  }else if(a==='Knock twice'){
+    s.mode='final';s.sound.push('bang')
+  }else if(a==='Collect tins'){
+    s.stock=3;say(s,'Three more tins. The press rolls on.')
+  }else if(a==='Make the drop'){
+    s.stock--;s.cash+=3;s.bonus++;say(s,'Night run paid  ·  +$3','clap')
+  }else if(a)say(s,a)
+}
+export function pratfall(s){
+  if(s.mode!=='play'||s.cool||s.climb||s.stun)return
+  if(s.driving){s.speed=0;s.sound.push('bang');return}
+  s.dodge=16;s.cool=44;s.sound.push('swish')
+}
+function place(s,dx,dz){
+  if(s.roof!==null){
+    const b=blocks[s.roof]
+    s.x=clamp(s.x+dx,b.x-11.3,b.x+11.3);s.z=clamp(s.z+dz,b.z-11.3,b.z+11.3)
+    return
+  }
+  const r=s.driving?1.95:.46
+  const ok=(x,z)=>openRoad(x,z,r)&&(s.driving||dist({x,z},s.car)>1.55)
+  let hit=false
+  if(ok(s.x+dx,s.z))s.x+=dx
+  else hit=Math.abs(dx)>.1
+  if(ok(s.x,s.z+dz))s.z+=dz
+  else hit=hit||Math.abs(dz)>.1
+  if(s.driving){
+    if(hit&&Math.abs(s.speed)>4){s.speed*=-.22;say(s,'Mind the paint!','bang')}
+    Object.assign(s.car,{x:s.x,z:s.z,yaw:s.yaw})
+  }
+}
+export function step(s,input={}){
+  if(!['play','ledger'].includes(s.mode))return
+  s.frame++
+  for(const k of ['cool','dodge','stun','ttl'])s[k]=Math.max(0,s[k]-1)
+  if(s.crew && --s.crew.time<=0){deliver(s,s.crew.to,'Pip');s.crew=null}
+  if(!s.free&&!s.choice&&s.orders.some(Boolean)&&!s.climb&&s.mode==='play'){s.mode='pact';return}
+  if(s.climb){
+    const c=s.climb,b=blocks[c.i],u=++c.t/c.frames
+    s.y=b.h*(c.up?u:1-u);s.walk+=.53
+    if(c.t>=c.frames){
+      s.roof=c.up?b.i:null;s.y=c.up?b.h:0
+      Object.assign(s,c.up?b.landing:b.ladder)
+      s.yaw=c.up?Math.PI:0;s.climb=null;s.sound.push('click')
+    }
+    return
+  }
+  const can=s.mode==='play'&&!s.stun
+  const f=can?input.forward||0:0, turn=can?input.turn||0:0,side=can?input.side||0:0
+  if(s.driving){
+    s.speed=clamp((s.speed+f*1.18)*(f?.977:.87),-8,18)
+    s.yaw+=turn*.086*clamp(s.speed/3,-1,1)
+  }else{
+    s.yaw+=turn*.094
+    s.speed=f*(input.run?8.4:5.7)
+  }
+  if(can)s.yaw+=input.look||0
+  s.yaw=wrap(s.yaw)
+  const dx=s.x,dz=s.z,st=s.driving?0:side*4.6
+  place(s,(Math.sin(s.yaw)*s.speed+Math.cos(s.yaw)*st)/HZ,(-Math.cos(s.yaw)*s.speed+Math.sin(s.yaw)*st)/HZ)
+  s.travel=dist(s,{x:dx,z:dz});s.walk+=s.travel*2.45
+  s.heat=Math.max(0,s.heat-.012)
+  for(const r of s.rivals){
+    if(r.down){r.down--;continue}
+    if(s.roof!==null)continue
+    const d=dist(s,r),chase=d<9+s.heat
+    const tx=chase?s.x:r.a+Math.sin(s.frame*.034)*2,tz=chase?s.z:r.b
+    const a=Math.atan2(tx-r.x,tz-r.z),v=Math.min(chase?.102:.05,Math.hypot(tx-r.x,tz-r.z))
+    r.face=a
+    if(openRoad(r.x+Math.sin(a)*v,r.z))r.x+=Math.sin(a)*v
+    if(openRoad(r.x,r.z+Math.cos(a)*v))r.z+=Math.cos(a)*v
+    if(d<(s.driving?2.9:3.35)&&(s.dodge||s.driving)){
+      r.down=HZ*5;s.pts++;s.heat=Math.max(0,s.heat-2)
+      say(s,s.driving?'The doorman dives into a hatbox!':'A perfect pratfall!  +1 gag','laugh')
+    }else if(d<1.18&&!s.stun){
+      s.stun=18;r.down=HZ*3;s.heat=Math.min(5,s.heat+2);s.slips++
+      say(s,'Who put a roller skate there?','bang')
+    }
+  }
+}
+export function advance(clock,now,fn){
+  if(clock.last==null)clock.last=now
+  clock.bank=(clock.bank||0)+Math.max(0,Math.min(250,now-clock.last))*HZ
+  clock.last=now
+  let count=0
+  while(clock.bank>=1000-1e-7){clock.bank-=1000;fn();count++}
+  return count
+}

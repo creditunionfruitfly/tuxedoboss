@@ -1,0 +1,165 @@
+import {create,HZ,advance,step,use,choose,dispatch,pratfall,action,dist,wrap,clamp,target,streetName,venues,endings} from './sim.js'
+import {projector} from './projector.js'
+import {drawMap} from './map.js'
+import {Pit} from './pit.js'
+
+const $=id=>document.getElementById(id),pit=new Pit()
+let s=create(),render,overhead=false,flatOnly=false,clean=matchMedia('(prefers-reduced-motion: reduce)').matches
+let started=false,panel='front',clock={},pressed=new Set(),look=0,joy={x:0,y:0},drag=null
+const label=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
+function clear(){
+  pressed.clear();joy={x:0,y:0};look=0;drag=null
+  $('stick').firstElementChild.style.transform=''
+}
+function show(id){
+  clear();panel=id
+  if(started)s.mode=id
+  const modal=id!=='front'&&id!=='play'
+  document.body.classList.toggle('modal',modal)
+  document.body.classList.toggle('playing',started)
+  $('front').hidden=started;$('hud').hidden=!started
+  $('overlay').hidden=!modal
+  $('card').className=id==='art'?'cast':''
+  const btn=(doit,title)=>'<button data-do="'+doit+'">'+title+'</button>'
+  function card(kicker,title,body,buttons){
+    $('card').innerHTML='<div class="slug">'+kicker+'</div><h2>'+title+'</h2><div class="fleur"><i></i>◆<i></i></div>'+body+'<div class="choices">'+buttons+'</div>'
+    $('card').scrollTop=0
+  }
+  const back=btn(started?'pause':'front','Back')
+  const go=btn('play','Back to the street')
+  switch(id){
+    case 'guide':
+      card('The Loop · Field notes','How to play',
+        '<p class="aside">Follow the rotating arrow. The white diamond marks your next stop. You can make the two deliveries in either order. Find the ladder on the north wall of each block.</p>'+
+        '<table><tr><td>W / S · ↑ / ↓</td><td>Forward / back. Hold Shift to run.</td></tr><tr><td>A / D · ← / →</td><td>Turn or steer. Drag to look. Q / R sidestep.</td></tr><tr><td>E · Use</td><td>Deliver, take the sedan, climb or descend.</td></tr><tr><td>Space · Gag</td><td>Spin past a doorman or brake the car.</td></tr><tr><td>L · M · Esc</td><td>Dispatch Pip, toggle map, pause.</td></tr></table>'+
+        '<p class="aside">On touchscreens, push up to move and roll left or right to steer. Drag the scene to turn. Map symbols include × for rivals and ≡ for ladders.</p>',back);break
+    case 'art':
+      card('The players','Blackie & The Boss','<img src="art/cast.png" alt="Charcoal studies of Blackie in his courier cap and the broad pinstriped Boss">',back);break
+    case 'brief':
+      card('Reel I · The last tin','The Boss',
+        '<p>“Three tins, kid. One for the Velvet Paw. One for the High Hat. Bring the last to the Blind Canary. And keep your nose out of my books.”</p>'+
+        '<p class="aside">Go north on State. Follow ◆ and use E at the door. The sedan is just ahead on your left. Press L to hire Pip for one drop.</p>',btn('play','Take the satchel'));break
+    case 'ledger':ledger();break
+    case 'pact':
+      card('An unexpected enclosure','Pip, the newsboy',
+        '<p>“This rent book says he owns every club on the block. Funny thing, Blackie. Yesterday he couldn’t afford a paper.”</p>'+
+        '<p class="aside">The copy gives Pip something to print at the Canary.</p>',btn('copy','“Run off a copy, Pip.”')+btn('quiet','“You saw nothing.”'));break
+    case 'final':
+      card('The Blind Canary','One tin left',
+        '<p>The band hasn’t been paid. The Boss holds out his paw. In the back, Pip waits by the telephone.</p>',
+        btn('boss','Give it to The Boss')+btn('chorus','Pay the house band')+(s.choice==='copy'&&s.cash>=4?btn('press','Send Pip to press · $4'):''));break
+    case 'end':
+      card('End of Reel I · '+s.pts+' gags · $'+s.cash,endings[s.ending][0],'<p>'+endings[s.ending][1]+'</p>',
+        btn('free','Keep running the Loop')+btn('restart','Play another take')+btn('front','Title screen'));break
+    case 'pause':
+      card('Projection stopped',streetName(s),'<p class="aside">'+(flatOnly?'Overhead mode · WebGL 2 unavailable':'Reel I · 24 frames per second')+'<br>Instrumental excerpt from Scott Joplin’s The Entertainer (1902).</p>',
+      go+btn('guide','How to play')+btn('wear',clean?'Enable grain & weave':'Disable grain & weave')+btn('mute',pit.muted?'Turn sound on':'Turn sound off')+btn('confirm','End this run'));break
+    case 'confirm':card('The projection booth','End this run?','<p>Returning to the title will erase this take.</p>',btn('pause','Stay')+btn('front','Return to title'));break
+  }
+  if(modal)$('card').querySelector('button')?.focus({preventScroll:true})
+  if(id==='play')document.activeElement?.blur()
+}
+function ledger(){
+  const orders=venues.map((v,i)=>'<tr><td>'+v.name+'</td><td>'+v.road+'</td><td>'+(s.free?'Night run':i===2?'Last tin':s.orders[i]?'Served':s.crew?.to===i?'Pip':'Open')+'</td></tr>').join('')
+  const row=(!s.free&&!s.crew&&s.stock>=2)?s.orders.map((done,i)=>done?'':'<button data-do="hire'+i+'">Pip → '+venues[i].name+' · $1</button>').join(''):''
+  $('card').innerHTML='<div class="slug">The delivery ledger</div><h2>'+s.stock+' tins &nbsp; · &nbsp; $'+s.cash+'</h2><table>'+orders+'</table><p class="aside" id="timer">'+
+    (s.free?'Deliver to the marked club. Collect fresh tins at the print shop.':s.crew?'Pip is en route.':'Pip can carry one tin for $1. Each drop pays $3. The street clock keeps running here.')+
+    '</p><div class="choices"><button data-do="play">Back to the street</button>'+row+'</div>'
+}
+function start(){
+  started=true;s=create();clock={};overhead=flatOnly
+  if(!render&&!flatOnly){
+    try{render=projector($('scene'))}
+    catch(e){console.warn('Using overhead view',e);flatOnly=overhead=true}
+  }
+  pit.start();show('brief');paint()
+}
+function command(id){
+  if(id==='mute'){pit.toggle();label('audio',pit.muted?'Sound off':'Sound on');if(panel==='pause')show('pause');return}
+  if(id==='start'||id==='restart')return start()
+  if(id==='front'){started=false;$('scene').hidden=$('chart').hidden=true;show('front');return}
+  if(id==='wear'){clean=!clean;show('pause');return}
+  if(id==='free'){s.free=true;s.stock=0;show('play');return}
+  if(id==='hire0'||id==='hire1'){dispatch(s,Number(id.at(-1)));show('play');return}
+  if(['copy','quiet','boss','chorus','press'].includes(id)){choose(s,id);show(s.mode);return}
+  if(id==='map'){
+    if(!flatOnly)overhead=!overhead
+    else{s.toast='Overhead view · WebGL 2 unavailable';s.ttl=64}
+    paint();return
+  }
+  if(id==='use'){use(s);if(s.mode!==panel)show(s.mode);return}
+  if(id==='gag'){pratfall(s);return}
+  show(id)
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)command(b.dataset.do)})
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return
+  const k=e.code
+  if(k==='Escape'){
+    if(panel==='play'||panel==='pause'||panel==='ledger')show(panel==='play'?'pause':'play')
+    else if(panel==='guide'||panel==='art'||panel==='confirm')show(started?'pause':'front')
+    return
+  }
+  if(panel==='front'&&k==='Enter'&&document.activeElement===document.body){e.preventDefault();return start()}
+  if(panel==='ledger'&&k==='KeyL'&&!e.repeat){show('play');return}
+  if(panel!=='play')return
+  e.preventDefault()
+  if(e.repeat)return
+  const c={KeyE:'use',KeyL:'ledger',KeyM:'map',Space:'gag',KeyP:'pause'}[k]
+  if(c)command(c);else pressed.add(k)
+})
+addEventListener('keyup',e=>pressed.delete(e.code))
+addEventListener('blur',()=>{clear();clock={};if(panel==='play'||panel==='ledger')show('pause')})
+document.addEventListener('visibilitychange',()=>{clock={};if(document.hidden&&(panel==='play'||panel==='ledger'))show('pause')})
+for(const id of ['chart','scene']){
+  const c=$(id)
+  c.onpointerdown=e=>{if(panel==='play'){c.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX}}}
+  c.onpointermove=e=>{if(drag?.id===e.pointerId){look+=(e.clientX-drag.x)*.008;drag.x=e.clientX}}
+  c.onlostpointercapture=()=>drag=null
+}
+const stick=$('stick')
+function steer(e){
+  const r=stick.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(.38*r.width),y=(e.clientY-r.top-r.height/2)/(.38*r.height)
+  const len=Math.max(1,Math.hypot(x,y))
+  joy={x:x/len,y:y/len}
+  stick.firstElementChild.style.transform='translate('+joy.x*30+'px,'+joy.y*30+'px)'
+}
+stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);steer(e)}
+stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))steer(e)}
+stick.onlostpointercapture=()=>{joy={x:0,y:0};stick.firstElementChild.style.transform=''}
+const held=(...keys)=>Number(keys.some(k=>pressed.has(k)))
+function tick(){
+  const crew=!!s.crew
+  step(s,{forward:clamp(held('KeyW','ArrowUp')-held('KeyS','ArrowDown')-joy.y,-1,1),
+    turn:clamp(held('KeyD','ArrowRight')-held('KeyA','ArrowLeft')+(Math.abs(joy.x)>.14?joy.x:0),-1,1),
+    side:held('KeyR')-held('KeyQ'),run:held('ShiftLeft','ShiftRight')||joy.y<-.91,look})
+  look=0
+  if(s.mode!==panel)show(s.mode)
+  if(panel==='ledger'&&crew&&!s.crew)ledger()
+}
+function paint(){
+  $('chart').hidden=!overhead;$('scene').hidden=overhead
+  if(overhead)drawMap($('chart'),s,true)
+  else render(s,clean)
+  drawMap($('map'),s);const t=target(s),a=action(s)
+  $('dir').style.transform='rotate('+wrap(Math.atan2(t.x-s.x,s.z-t.z)-s.yaw)+'rad)'
+  label('goal',t.name);label('verb',t.action+' · '+Math.round(dist(s,t))+' m')
+  label('road',streetName(s)+(s.y>0?' · '+Math.round(s.y)+' m up':''))
+  label('money',s.stock+' tin'+(s.stock===1?'':'s')+'  ·  $'+s.cash)
+  label('feedback',s.ttl?s.toast:s.crew?'Pip · '+Math.ceil(s.crew.time/HZ)+'s':'')
+  label('prompt',a?(s.climb?'':matchMedia('(pointer: coarse)').matches?'Use · ':'E  ·  ')+a:'')
+  label('keys',s.driving?'W S  Drive     ·     A D  Steer     ·     Space  Brake     ·     E  Exit':'W S  Move    ·    A D  Turn    ·    Shift  Run    ·    E  Use    ·    Space  Gag')
+  label('gag',s.driving?'Brake':s.cool?Math.ceil(s.cool/HZ)+'s':'Gag')
+}
+function frame(now){
+  requestAnimationFrame(frame)
+  if(!started)return
+  if(panel==='play'||panel==='ledger'){
+    const n=advance(clock,now,tick)
+    if(n&&panel==='play')paint()
+    if(panel==='ledger'&&s.crew)label('timer','Pip arrives in '+Math.ceil(s.crew.time/HZ)+' seconds. The clock is running.')
+    pit.cue(s.driving||s.roof!==null||s.pts>0&&s.heat>0)
+  }else clock={}
+  while(s.sound.length)pit.effect(s.sound.shift())
+}
+requestAnimationFrame(frame)

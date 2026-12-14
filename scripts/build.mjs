@@ -1,0 +1,17 @@
+import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
+import {rolldown} from 'rolldown'
+const bundle=await rolldown({input:'src/main.js',platform:'browser',treeshake:true})
+const {output}=await bundle.generate({format:'iife',minify:true})
+await bundle.close()
+if(output.length!==1)throw Error('Expected one program')
+const js=output[0].code.replace(/<\/script/gi,'<\\/script')
+const license=read('node_modules/three/LICENSE','utf8')
+const css=read('src/look.css','utf8')
+const html=read('index.html','utf8')
+ .replace('/* STYLE */',()=>css)
+ .replace('/* GAME */',()=> '/*\n'+license+'*/\n'+js)
+ .replaceAll(/art\/(marquee|cast)\.png/g,file=>'data:image/png;base64,'+read(file).toString('base64'))
+mkdirSync('dist',{recursive:true})
+write('dist/index.html',html)
+write('dist/.nojekyll','')
+console.log('Tuxedo Boss · standalone picture · '+Buffer.byteLength(html)+' bytes')

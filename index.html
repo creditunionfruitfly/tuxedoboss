@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tuxedo Boss · A Chicago caper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<link rel="icon" href="data:,">
+<style>/* STYLE */</style>
+</head>
+<body>
+<canvas id="scene" aria-label="The Chicago Loop in 1928"></canvas>
+<canvas id="chart" hidden aria-label="Overhead street view"></canvas>
+<main id="front">
+  <section id="bill">
+    <div class="slug">A Project Talkie Picture</div>
+    <h1>Tuxedo<br><span>Boss</span></h1>
+    <div class="fleur"><i></i>◆<i></i></div>
+    <div class="sub">Chicago &nbsp; · &nbsp; 1928</div>
+    <p class="tag">Three tins of catnip.<br>One night to make your name.</p>
+    <button id="play" class="ticket" data-do="start">Play Reel I</button>
+    <div class="links"><button data-do="guide">How to play</button><span>✦</span><button data-do="art">The cast</button></div>
+  </section>
+  <div class="print">No. 01 &nbsp; / &nbsp; The last tin</div>
+</main>
+<section id="hud" hidden>
+  <div id="objective"><div id="dir">↑</div><div><small id="verb"></small><strong id="goal"></strong><div id="road"></div></div></div>
+  <section id="economy"><span id="money"></span><button data-do="ledger">Ledger <u>L</u></button><button data-do="pause" aria-label="Pause">Ⅱ</button></section>
+  <button id="mapBtn" data-do="map" aria-label="Toggle overhead map"><canvas id="map" width="360" height="360"></canvas><span>Map &nbsp; M</span></button>
+  <div id="feedback" aria-live="polite"></div><div id="prompt"></div><div id="keys"></div>
+  <div id="touch"><div id="stick"><b></b></div><div id="buttons"><button data-do="use" id="hand">Use</button><button data-do="gag" id="gag">Gag</button></div></div>
+</section>
+<div id="border"></div>
+<div id="overlay" hidden><article role="dialog" aria-modal="true" id="card"></article></div>
+<button id="audio" data-do="mute">Sound on</button>
+<noscript>Enable JavaScript to start the picture.</noscript>
+<script>/* GAME */</script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "tuxedoboss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "start": "npm run build && node scripts/serve.mjs",
+    "tauri": "npx --yes @tauri-apps/cli@2"
+  },
+  "dependencies": { "three": "0.186.1" },
+  "devDependencies": { "playwright": "1.64.1", "rolldown": "1.2.14" }
+}
