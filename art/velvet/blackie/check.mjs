@@ -16,14 +16,18 @@ for(const detail of [12,8]){
   })
   assert.ok(triangles<25000)
   let drift=0
-  for(const [strideX,strideZ] of [[0,1],[1,0],[0,-1]]){
-    const anchor=new T.Vector3()
-    for(let t=0;t<=12;t++){
-      const d=.05*t
+  for(const [strideX,strideZ] of [[0,1],[1,0],[-1,0],[0,-1],[.6,.8]]){
+    const anchors=[]
+    for(let t=0;t<=240;t++){
+      const d=.015*t
       actor.pose({x:-strideX*d,z:-strideZ*d,yaw:0,walk:d*2.45,travel:.05,strideX,strideZ},t)
-      const paw=actor.feet[0].getWorldPosition(new T.Vector3())
-      if(!t)anchor.copy(paw)
-      drift=Math.max(drift,paw.distanceTo(anchor))
+      const paws=actor.feet.map(p=>p.getWorldPosition(new T.Vector3()))
+      assert.ok(paws[0].distanceTo(paws[1])>=.265)
+      for(let i=0;i<2;i++){
+        if((d/1.56+i*.5)%1>.43){anchors[i]=null;continue}
+        anchors[i]??=paws[i].clone()
+        drift=Math.max(drift,paws[i].distanceTo(anchors[i]))
+      }
     }
   }
   assert.ok(drift<.02)
