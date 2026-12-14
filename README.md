@@ -264,7 +264,7 @@ Sprints are exit-gated. Each one ends in a playable build, a short recorded rout
 | Phase | Playable result | Exit evidence |
 | --- | --- | --- |
 | 0 · The Last Tin | The baseline in this repository. Sixteen compressed blocks, two deliveries, three endings, repeatable night runs and a Tauri shell. | Browser smoke, simulation fixtures, Pages deployment and native build matrix. |
-| 1 · The Velvet Paw | Take one corner to production quality. Walk through a real club entrance, play the hat-check gag, give Alma the receipt and return outside. Pip can still serve the club. | Stable street address, entry and exit, replayable gag, one approved Blackie look, all old paths green and measured performance. |
+| 1 · The Velvet Paw | Take one corner to production quality. Walk through a real club entrance, play or bypass the hat-check gag, trade a tin for Alma’s receipt and return outside. Pip can still serve the club. | Stable street address, entry and exit, replayable gag, one approved Blackie look, all old paths green and measured performance. |
 | 2 · The High Hat | Replace the single climb with a lobby, service stairs, freight lift, fire escape and roof route. | Every height has two ways out. Test lift queues, camera occlusion, mid-climb checkpoints and return with cargo. |
 | 3 · The street department | Introduce measured Loop blocks, the elevated circuit, drivable traffic and named navigation. | Source ledger, three verified walks, two drive plans and streaming stress test. |
 | 4 · The print room | Persistent dispatch, multiple couriers, club consumption, shortfalls, saves and recovery. | Replay and accounting invariants across district unload and save migration. |

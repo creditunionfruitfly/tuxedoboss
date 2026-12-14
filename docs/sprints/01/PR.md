@@ -21,6 +21,6 @@ The 24 Hz street trace submitted all 4,320 exposures. On the M5, median CPU p95 
 
 ## Scope and release
 
-The tested gameplay commit is `16e142bfe463f9e7d26301e6d0365b00ba634f03`. The final documentation commit is separate. No new dependency, permission, release workflow, save format or district. No vendor media or paid audio.
+The tested gameplay commit is `16e142bfe463f9e7d26301e6d0365b00ba634f03`. The handoff and README correction are separate documentation commits. No new dependency, permission, release workflow, save format or district. No vendor media or paid audio.
 
 Request owner review against main. A merge deploys Pages. Verify the title, first drop, ledger and overhead view on the deployed subpath. If a route regresses, revert this PR through review and repeat the smoke and street checks. Native signing and publishing are outside this change.
