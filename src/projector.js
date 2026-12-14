@@ -1,3 +1,6 @@
+import {buildRoom} from './velvet/room.js'
+import {blackie} from './velvet/blackie.js'
+import {poseRoom,frameRoom} from './velvet/motion.js'
 import * as T from 'three'
 import {cat,sedan} from './actors.js'
 import {construct} from './city.js'
@@ -43,7 +46,13 @@ export function projector(canvas){
   scene.add(new T.HemisphereLight(0xffffff,0xc4c4c4,1.7))
   const sun=new T.DirectionalLight(0xffffff,2.26);sun.position.set(-25,35,-20);scene.add(sun)
   const key=new T.PointLight(0xffffff,14,8,1.6);scene.add(key)
-  const animate=construct(scene),hero=cat(scene),car=sedan(scene)
+  function courier(stage,detail){
+    try{return blackie(stage,detail)}
+    catch(e){console.warn('Using original courier',e);return cat(stage)}
+  }
+  const animate=construct(scene),hero=courier(scene,12),car=sedan(scene)
+  const club=new T.Scene(),wide=new T.PerspectiveCamera()
+  let cast,player
   const rivals=Array.from({length:4},()=>cat(scene,false))
   const light=new T.MeshBasicMaterial({color:0xffffff})
   const goal=new T.Mesh(new T.TorusGeometry(1.12,.068,8,48),light);scene.add(goal);goal.rotation.x=1.57
@@ -63,6 +72,18 @@ export function projector(canvas){
       cam.aspect=w/h;cam.fov=w<h?76:61;cam.updateProjectionMatrix()
     }
     const f=s.frame
+    if(s.room){
+      if(!cast){cast=buildRoom(club);player=courier(club,8)}
+      player.pose(s,f)
+      poseRoom(cast,player,s)
+      frameRoom(wide,cam.aspect,s)
+    }else street(s,f)
+    const stage=s.room?club:scene,lens=s.room?wide:cam
+    uniforms.frame.value=f%16384;uniforms.wear.value=clean?0:1
+    renderer.setRenderTarget(plate);renderer.render(stage,lens)
+    renderer.setRenderTarget(null);renderer.render(post,flat)
+  }
+  function street(s,f){
     hero.root.visible=!s.driving;hero.pose(s,f)
     car.position.set(s.car.x,0,s.car.z);car.rotation.y=-s.car.yaw
     for(let i=0;i<rivals.length;i++){
@@ -87,8 +108,5 @@ export function projector(canvas){
     cam.position.set(s.x-d*dx,s.y+1.59+d*(s.driving?.335:.397),s.z-d*dz)
     cam.lookAt(s.x+dx*3.65,s.y+1.13,s.z+dz*3.65)
     key.position.set(s.x-dx*1.85+1.4,s.y+3.48,s.z-dz*1.85)
-    uniforms.frame.value=f%16384;uniforms.wear.value=clean?0:1
-    renderer.setRenderTarget(plate);renderer.render(scene,cam)
-    renderer.setRenderTarget(null);renderer.render(post,flat)
   }
 }

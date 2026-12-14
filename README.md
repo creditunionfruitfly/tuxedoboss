@@ -12,11 +12,15 @@ At midnight a tuxedo cat in a borrowed cap gets his first route. A theatre doorm
 
 **Reel I · The Last Tin** is playable. Take the sedan or run through a compressed sixteen-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Reloading starts over.
 
-This is the production specification and the first playable build. The concept plates establish the desired finish. The game currently uses jointed, procedural 3D models, a stylized street set and a synthesized pit band. The larger city, detailed fur, interiors, persistent economy and full orchestral recording belong to the production plan below.
+This is the production specification and the first playable build. The concept plates establish the desired finish. The game currently uses jointed, procedural 3D models, a stylized street set and a synthesized pit band. The larger city, detailed fur, further interiors, persistent economy and full orchestral recording belong to the production plan below.
 
-## Launch the first major sprint
+## Sprint 01 · The Velvet Paw
 
-**Sprint 01 · The Velvet Paw** is ready for a local CLI run. It starts with one street corner, a working club interior, Alma’s receipt and a physical hat-check gag. The [baseline commit](https://github.com/creditunionfruitfly/tuxedoboss/commit/a57e2952736950bba2e5d4e624dc137622ae57b2) is the reference. Clone current main to get the handoff too.
+On the sprint branch the Paw has a playable interior. Walk in, turn the hat rack or slip around it, then trade one tin for Alma’s receipt. The ledger still lets you send Pip. See [the sprint results](docs/sprints/01/RESULTS.md) and [integration contract](docs/sprints/01/CONTRACT.md).
+
+### Original sprint handoff
+
+The sprint packet starts with one street corner, a working club interior, Alma’s receipt and a physical hat-check gag. The [baseline commit](https://github.com/creditunionfruitfly/tuxedoboss/commit/a57e2952736950bba2e5d4e624dc137622ae57b2) is the reference. Clone current main to get the handoff too.
 
 ```sh
 git clone https://github.com/creditunionfruitfly/tuxedoboss.git
@@ -47,7 +51,7 @@ You can stop film wear in the pause menu. Reduced-motion preference disables gra
 
 ### A first run without spoilers
 
-1. Head north from State and Washington. The car is on your left. Use it within reach, steer while moving, and leave it before calling at a door. Head for **The Velvet Paw** at Randolph. A spin just before a doorman reaches you earns a gag.
+1. Head north from State and Washington. The car is on your left. Use it within reach, steer while moving, and leave it before calling at a door. Head for **The Velvet Paw** at Randolph. Park first. On the east sidewalk, press **E** or **Use** at the lit door. Inside the Paw, the arrows, WASD or stick move in screen directions. Walk up to the hat rack and press **Space** or **Gag** to swap the porters’ hats. Either side aisle leads to Alma. **Use** at the bar and choose whether to hand over a tin. Return to **EXIT** at the bottom of the room and **Use** again. Pip can finish his delivery while you watch.
 2. Return south to Washington. Go east halfway to Wabash and face the ladder on the south side of the street. Climb to **The High Hat**. Walk forward across the roof. Use the same ladder to descend. You can visit this club first.
 3. Alternatively, pay Pip a dollar in the ledger to take one of the drops. Watch the time and keep moving. You can deliver the other tin during his run.
 4. After the first receipt, answer Pip. After both receipts, find **The Blind Canary** under the Wabash tracks. The last tin is yours to deal with.
@@ -78,7 +82,7 @@ The open-city ambition comes from the freedom to abandon a job mid-route, explor
 | **The Boss** | Stout, almost circular grey tabby with heavy cheeks, a dark double-breasted pinstripe, watch chain and white carnation. Small movements carry great weight. | Owns the routes, declines to explain the money. Never give him a first name. The audience learns what he did before they learn why. |
 | **Pip** | Angular newsboy, folded broadsheet, one torn ear. Moves in short bursts between long appraising stares. | Carries one order at a time. He can corroborate what he has seen. A copied page opens the printing decision. |
 | **The doormen** | Flat hat brims, square cuffs, broad shoulders. Their tails betray the direction of a turn. | Rivals who may become witnesses. The current four share one model. |
-| **Alma Bell** · planned | Bandleader, silver ruff, rolled sleeves and one immaculate cuff. Counts missing wages on her claws. | Can hold a room through a curfew or call a walkout. Her ledger records who stood with the band. |
+| **Alma Bell** | Bandleader, silver ruff, rolled sleeves and one immaculate cuff. Counts missing wages on her claws. | Runs the exchange at the Paw. Her reaction depends on who served the club and which hats changed heads. |
 | **Mrs. Pike** · planned | Station attendant with a punch, a flat stare and a key ring longer than her forearm. | Knows which freight lift is running. Remembers every unpaid ride. |
 
 The [photographic key art](art/marquee.png) and [costume sheet](art/cast.png) are original image-generated concept studies. Match the face and nose blaze to the photographic plate, the body proportions to the drawing. Preserve a real feline muzzle, split lip, whisker follicles, eyelids, paw pads, digitigrade hocks and tail root. Human clothing must be tailored around the anatomy. Blackie and The Boss should remain distinguishable as 32-pixel shadows.
@@ -91,7 +95,7 @@ The [photographic key art](art/marquee.png) and [costume sheet](art/cast.png) ar
 
 ### Reel I, implemented
 
-The opening command, the rent book and the final handoff use silent intertitles. Walk away from an unfinished delivery as often as you like. The game reserves the final tin through the inventory rules.
+The opening command, Alma’s exchange, the rent book and the final handoff use silent intertitles. Walk away from an unfinished delivery as often as you like. The game reserves the final tin through the inventory rules.
 
 | Beat | Trigger | Choice and state change |
 | --- | --- | --- |
@@ -118,7 +122,9 @@ The playable ending changes the closing card and remaining cash. Night shift ret
 
 `src/sim.js` owns the stock and the clock. Each outstanding club has one of three effective states, open, reserved or served. Pip can take one order at a time. His State run costs 504 ticks and the roof run 768 ticks, or 21 and 32 seconds. He travels by timer in Reel I. The ledger remains live. Narrative cards, pause and focus loss stop play. Ratios and fees below are game balance values.
 
-The accounting invariant before the final choice is **tins carried + tins in transit + receipts = 3**. A personally delivered pair leaves $8. One hired trip leaves $7. Two sequential hires leave $6. A dispatched order cannot also be claimed at the door. The press option spends $4 exactly once. There is no interest, real money or purchase system.
+The accounting invariant before the final choice is **tins carried + tins in transit + receipts = 3**. At the Velvet Paw the door never takes stock. Alma accepts the tin at tick 14 of the exchange. The newsboy’s card waits for the handoff to finish. The rack is optional and does not affect the price.
+
+A personally delivered pair leaves $8. One hired trip leaves $7. Two sequential hires leave $6. A dispatched order cannot also be claimed at the door. The press option spends $4 exactly once. There is no interest, real money or purchase system.
 
 **Production RTS design.** Run a market update every 120 simulation ticks. Persist integer cents, sealed tins and slot reservations. Club records hold target stock, on-hand stock, inbound commitments, due tick, service interval, trust and a preferred door. Runner records hold capacity, location, stamina, next safe stop and a route revision. The overhead map becomes a dispatch desk. Select a runner, compare arrival and shortfall, then confirm a route.
 

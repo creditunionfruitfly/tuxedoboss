@@ -44,6 +44,30 @@ function sign(p,label,x,y,z,a=0,w=7,h=1.2,reverse=false){
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,side:T.DoubleSide}))
   m.position.set(x,y,z);m.rotation.y=a;p.add(m)
 }
+// West-facing last bay on east State. The old display window and its mullion
+// are omitted so the enamel door, fanlight and paired sconces read from both ends.
+function velvetDoor(city,light){
+  const door=new T.Group()
+  door.position.set(5.7,0,-28.6);door.rotation.y=-Math.PI/2;city.add(door)
+  box(door,26,0,1.89,0,2.67,3.7,.14)
+  for(const side of [-1,1]){
+    const x=side*.46
+    box(door,82,x,1.32,.09,.895,2.51,.085)
+    box(door,31,x,.67,.14,.67,.88,.04)
+    box(door,193,x,1.8,.14,.67,1.06,.04)
+    for(let i=-1;i<=1;i++)box(door,47,x+.185*i,1.8,.18,.035,1.08,.04)
+    box(door,222,side*.112,1.13,.224,.059,.45,.104)
+    box(door,163,side*.985,1.37,.095,.104,2.65,.128)
+    drum(door,light,1.18*side,1.98,.178,.086,.559)
+    for(const h of [1.669,2.29])drum(door,95,1.18*side,h,.178,.126,.072)
+  }
+  sign(door,'VELVET PAW',0,3.12,.165,0,2.52,.61,true)
+  box(door,30,0,2.7,.54,2.84,.145,1.34)
+  for(let i=-6;i<=6;i++)box(door,light,i*.207,2.69,1.223,.083,.08,.04)
+  for(const side of [-1,1])sign(door,'PAW',1.44*side,2.87,.59,side*Math.PI/2,1.26,.49,true)
+  box(door,40,0,.079,1.27,2.11,.018,2.42)
+  for(const side of [-1,1])box(door,194,.965*side,.093,1.27,.045,.01,2.42)
+}
 function batch(source,parent){
   const batches=new Map()
   source.traverse(o=>{
@@ -89,6 +113,7 @@ export function construct(scene){
     for(let side=0;side<4;side++){
       const g=new T.Group();g.position.set(x,0,z);g.rotation.y=side*Math.PI/2;city.add(g)
       for(let j=-10;j<=10;j+=4){
+        if(i===6&&side===3&&j===-10)continue
         box(g,((j+i)%3===0)?glass:84,j,1.6,12.04,3.32,2.38,.09)
         box(g,41,j,1.62,12.11,.096,2.45,.07)
         box(g,41,j,2.18,12.11,3.4,.08,.07)
@@ -120,7 +145,7 @@ export function construct(scene){
       drum(street,light,lx,3.98,lz,.22,.45);drum(street,32,lx,4.25,lz,.328,.12)
     }
   }
-  sign(city,'VELVET PAW',5.61,3.12,-26.8,-Math.PI/2,5.5,1.07,true)
+  velvetDoor(city,light)
   sign(city,'PRINT SHOP',-5.62,3.2,9.4,Math.PI/2,5.4,.9,true)
   sign(city,'THE HIGH HAT',18,44.1,25.2,Math.PI,6.9,1.16,true)
   for(const x of [15.1,20.9])box(city,89,x,43,25.34,.15,3.41,.15)

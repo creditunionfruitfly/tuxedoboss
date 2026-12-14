@@ -29,7 +29,7 @@ export function shadow(p,x,y,z,w,d){
   const o=part(p,shape('plane',()=>new T.PlaneGeometry()),g,x,y,z,w,d,1)
   o.rotation.x=-Math.PI/2;return o
 }
-export function cat(scene,blackie=true){
+export function cat(scene,blackie=true,hat=true){
   const root=joint(scene,0,0,0),body=joint(root,0,.75,0),head=joint(body,0,.82,.025)
   const fur=blackie?32:137,coat=blackie?72:48,legs=[],arms=[]
   const shade=shadow(root,0,.035,0,1.6,1.28)
@@ -64,13 +64,13 @@ export function cat(scene,blackie=true){
     box(body,98,.237,-.087,-.207,.376,.303,.163).rotation.z=.059
     box(body,135,.237,-.046,-.297,.38,.154,.021)
     box(body,204,.235,-.091,-.317,.047,.068,.022)
-  }else{
+  }else if(hat){
     drum(head,34,0,.256,0,.48,.04);drum(head,57,0,.367,0,.32,.22)
   }
   const path=new T.CatmullRomCurve3([new T.Vector3(0,0,0),new T.Vector3(-.14,-.12,-.33),
     new T.Vector3(-.38,.07,-.62),new T.Vector3(-.52,.39,-.64),new T.Vector3(-.46,.57,-.59)])
   const tail=part(body,shape('tail',()=>new T.TubeGeometry(path,18,.061,7,false)),fur,0,-.16,-.17,1,1,1)
-  return {root,pose(p,frame){
+  return {root,body,head,legs,arms,pose(p,frame){
     const stride=p.walk||0,moving=p.travel>.001||p.climb,cycle=moving?Math.sin(stride):0
     root.position.set(p.x,p.y||0,p.z)
     root.rotation.y=p.face??(Math.PI-p.yaw)

@@ -1,14 +1,17 @@
-import {create,HZ,advance,step,use,choose,dispatch,pratfall,action,dist,wrap,clamp,target,streetName,venues,endings} from './sim.js'
+import {service} from './velvet/state.js'
+import {alma} from './velvet/dialogue.js'
+import {playVelvet} from './velvet/cues.js'
+import {atRack,recoverRoom,create,HZ,advance,step,use,choose,dispatch,pratfall,action,dist,wrap,clamp,target,streetName,venues,endings} from './sim.js'
 import {projector} from './projector.js'
 import {drawMap} from './map.js'
 import {Pit} from './pit.js'
 
 const $=id=>document.getElementById(id),pit=new Pit()
 let s=create(),render,overhead=false,flatOnly=false,clean=matchMedia('(prefers-reduced-motion: reduce)').matches
-let started=false,panel='front',clock={},pressed=new Set(),look=0,joy={x:0,y:0},drag=null
+let started=false,panel='front',clock={},pressed=new Set(),look=0,joy={x:0,y:0},drag=null,stickId=null
 const label=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
 function clear(){
-  pressed.clear();joy={x:0,y:0};look=0;drag=null
+  stickId=null;pressed.clear();joy={x:0,y:0};look=0;drag=null
   $('stick').firstElementChild.style.transform=''
 }
 function show(id){
@@ -26,11 +29,11 @@ function show(id){
     $('card').scrollTop=0
   }
   const back=btn(started?'pause':'front','Back')
-  const go=btn('play','Back to the street')
+  const go=btn('play',s.room?'Back to the club':'Back to the street')
   switch(id){
     case 'guide':
       card('The Loop · Field notes','How to play',
-        '<p class="aside">Follow the rotating arrow. The white diamond marks your next stop. You can make the two deliveries in either order. Find the ladder on the north wall of each block.</p>'+
+        '<p class="aside">Follow the rotating arrow. The white diamond marks your next stop. You can make the two deliveries in either order. Inside the Paw, move with the arrows or stick. Spin the rack with Gag or walk around it. Use at the bar and exit. Roof ladders face north.</p>'+
         '<table><tr><td>W / S · ↑ / ↓</td><td>Forward / back. Hold Shift to run.</td></tr><tr><td>A / D · ← / →</td><td>Turn or steer. Drag to look. Q / R sidestep.</td></tr><tr><td>E · Use</td><td>Deliver, take the sedan, climb or descend.</td></tr><tr><td>Space · Gag</td><td>Spin past a doorman or brake the car.</td></tr><tr><td>L · M · Esc</td><td>Dispatch Pip, toggle map, pause.</td></tr></table>'+
         '<p class="aside">On touchscreens, push up to move and roll left or right to steer. Drag the scene to turn. Map symbols include × for rivals and ≡ for ladders.</p>',back);break
     case 'art':
@@ -39,6 +42,12 @@ function show(id){
       card('Reel I · The last tin','The Boss',
         '<p>“Three tins, kid. One for the Velvet Paw. One for the High Hat. Bring the last to the Blind Canary. And keep your nose out of my books.”</p>'+
         '<p class="aside">Go north on State. Follow ◆ and use E at the door. The sedan is just ahead on your left. Press L to hire Pip for one drop.</p>',btn('play','Take the satchel'));break
+    case 'alma':{
+      const {title,line,aside,choices}=alma(service(s),s.gag)
+      card('The Velvet Paw · Bandleader',title,'<p>'+line+'</p><p class="aside">'+aside+'</p>',
+        choices.map(c=>btn(c.id,c.label)).join(''))
+      break
+    }
     case 'ledger':ledger();break
     case 'pact':
       card('An unexpected enclosure','Pip, the newsboy',
@@ -52,7 +61,7 @@ function show(id){
       card('End of Reel I · '+s.pts+' gags · $'+s.cash,endings[s.ending][0],'<p>'+endings[s.ending][1]+'</p>',
         btn('free','Keep running the Loop')+btn('restart','Play another take')+btn('front','Title screen'));break
     case 'pause':
-      card('Projection stopped',streetName(s),'<p class="aside">'+(flatOnly?'Overhead mode · WebGL 2 unavailable':'Reel I · 24 frames per second')+'<br>Instrumental excerpt from Scott Joplin’s The Entertainer (1902).</p>',
+      card('Projection stopped',s.room?'The Velvet Paw':streetName(s),'<p class="aside">'+(flatOnly?'Overhead mode · WebGL 2 unavailable':'Reel I · 24 frames per second')+'<br>Instrumental excerpt from Scott Joplin’s The Entertainer (1902).</p>',
       go+btn('guide','How to play')+btn('wear',clean?'Enable grain & weave':'Disable grain & weave')+btn('mute',pit.muted?'Turn sound on':'Turn sound off')+btn('confirm','End this run'));break
     case 'confirm':card('The projection booth','End this run?','<p>Returning to the title will erase this take.</p>',btn('pause','Stay')+btn('front','Return to title'));break
   }
@@ -64,7 +73,7 @@ function ledger(){
   const row=(!s.free&&!s.crew&&s.stock>=2)?s.orders.map((done,i)=>done?'':'<button data-do="hire'+i+'">Pip → '+venues[i].name+' · $1</button>').join(''):''
   $('card').innerHTML='<div class="slug">The delivery ledger</div><h2>'+s.stock+' tins &nbsp; · &nbsp; $'+s.cash+'</h2><table>'+orders+'</table><p class="aside" id="timer">'+
     (s.free?'Deliver to the marked club. Collect fresh tins at the print shop.':s.crew?'Pip is en route.':'Pip can carry one tin for $1. Each drop pays $3. The street clock keeps running here.')+
-    '</p><div class="choices"><button data-do="play">Back to the street</button>'+row+'</div>'
+    '</p><div class="choices"><button data-do="play">Back to the '+(s.room?'club':'street')+'</button>'+row+'</div>'
 }
 function start(){
   started=true;s=create();clock={};overhead=flatOnly
@@ -81,13 +90,19 @@ function command(id){
   if(id==='wear'){clean=!clean;show('pause');return}
   if(id==='free'){s.free=true;s.stock=0;show('play');return}
   if(id==='hire0'||id==='hire1'){dispatch(s,Number(id.at(-1)));show('play');return}
-  if(['copy','quiet','boss','chorus','press'].includes(id)){choose(s,id);show(s.mode);return}
+  if(['give','later','copy','quiet','boss','chorus','press'].includes(id)){choose(s,id);show(s.mode);return}
   if(id==='map'){
     if(!flatOnly)overhead=!overhead
     else{s.toast='Overhead view · WebGL 2 unavailable';s.ttl=64}
     paint();return
   }
-  if(id==='use'){use(s);if(s.mode!==panel)show(s.mode);return}
+  if(id==='use'){
+    const room=s.room
+    use(s)
+    if(s.room!==room){clear();paint()}
+    if(s.mode!==panel)show(s.mode)
+    return
+  }
   if(id==='gag'){pratfall(s);return}
   show(id)
 }
@@ -96,7 +111,8 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return
   const k=e.code
   if(k==='Escape'){
-    if(panel==='play'||panel==='pause'||panel==='ledger')show(panel==='play'?'pause':'play')
+    if(panel==='alma')command('later')
+    else if(panel==='play'||panel==='pause'||panel==='ledger')show(panel==='play'?'pause':'play')
     else if(panel==='guide'||panel==='art'||panel==='confirm')show(started?'pause':'front')
     return
   }
@@ -124,9 +140,9 @@ function steer(e){
   joy={x:x/len,y:y/len}
   stick.firstElementChild.style.transform='translate('+joy.x*30+'px,'+joy.y*30+'px)'
 }
-stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);steer(e)}
-stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))steer(e)}
-stick.onlostpointercapture=()=>{joy={x:0,y:0};stick.firstElementChild.style.transform=''}
+stick.onpointerdown=e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)}
+stick.onpointermove=e=>{if(stickId===e.pointerId&&stick.hasPointerCapture(e.pointerId))steer(e)}
+stick.onlostpointercapture=e=>{if(stickId!==e.pointerId)return;stickId=null;joy={x:0,y:0};stick.firstElementChild.style.transform=''}
 const held=(...keys)=>Number(keys.some(k=>pressed.has(k)))
 function tick(){
   const crew=!!s.crew
@@ -140,15 +156,29 @@ function tick(){
 function paint(){
   $('chart').hidden=!overhead;$('scene').hidden=overhead
   if(overhead)drawMap($('chart'),s,true)
-  else render(s,clean)
+  else{
+    try{render(s,clean)}
+    catch(error){
+      if(!s.room)throw error
+      console.warn('The club set could not be projected',error)
+      recoverRoom(s);clear();overhead=flatOnly=true
+      return paint()
+    }
+  }
+  document.body.classList.toggle('club',!!s.room)
+  document.body.classList.toggle('plan',overhead)
   drawMap($('map'),s);const t=target(s),a=action(s)
-  $('dir').style.transform='rotate('+wrap(Math.atan2(t.x-s.x,s.z-t.z)-s.yaw)+'rad)'
+  $('dir').style.transform='rotate('+wrap(Math.atan2(t.x-s.x,s.z-t.z)-(s.room?0:s.yaw))+'rad)'
   label('goal',t.name);label('verb',t.action+' · '+Math.round(dist(s,t))+' m')
-  label('road',streetName(s)+(s.y>0?' · '+Math.round(s.y)+' m up':''))
+  label('road',s.room?'The Velvet Paw':streetName(s)+(s.y>0?' · '+Math.round(s.y)+' m up':''))
   label('money',s.stock+' tin'+(s.stock===1?'':'s')+'  ·  $'+s.cash)
   label('feedback',s.ttl?s.toast:s.crew?'Pip · '+Math.ceil(s.crew.time/HZ)+'s':'')
-  label('prompt',a?(s.climb?'':matchMedia('(pointer: coarse)').matches?'Use · ':'E  ·  ')+a:'')
-  label('keys',s.driving?'W S  Drive     ·     A D  Steer     ·     Space  Brake     ·     E  Exit':'W S  Move    ·    A D  Turn    ·    Shift  Run    ·    E  Use    ·    Space  Gag')
+  const touch=matchMedia('(pointer: coarse)').matches
+  const tip=atRack(s)?(touch?'Gag':'Space')+' · Spin the rack':
+    s.act?.kind==='spin'?(s.act.t<6?'Use to duck out':''):
+    s.room&&!s.gag&&!s.act&&s.z>1.8?'Try the rack or pass either side':''
+  label('prompt',a?(s.climb?'':touch?'Use · ':'E  ·  ')+a:tip)
+  label('keys',s.room?'Arrows  Move    ·    E  Use    ·    Space  Hat check':s.driving?'W S  Drive     ·     A D  Steer     ·     Space  Brake     ·     E  Exit':'W S  Move    ·    A D  Turn    ·    Shift  Run    ·    E  Use    ·    Space  Gag')
   label('gag',s.driving?'Brake':s.cool?Math.ceil(s.cool/HZ)+'s':'Gag')
 }
 function frame(now){
@@ -160,6 +190,7 @@ function frame(now){
     if(panel==='ledger'&&s.crew)label('timer','Pip arrives in '+Math.ceil(s.crew.time/HZ)+' seconds. The clock is running.')
     pit.cue(s.driving||s.roof!==null||s.pts>0&&s.heat>0)
   }else clock={}
+  while(s.events.length)playVelvet(pit,s.events.shift())
   while(s.sound.length)pit.effect(s.sound.shift())
 }
 requestAnimationFrame(frame)

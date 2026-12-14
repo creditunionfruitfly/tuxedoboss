@@ -1,3 +1,4 @@
+import {solids,counter,exit} from './velvet/room.js'
 import {blocks,avenues,streets,target,venues} from './sim.js'
 export function drawMap(canvas,s,big=false){
   if(big){
@@ -6,6 +7,7 @@ export function drawMap(canvas,s,big=false){
   }
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
   ctx.fillStyle='#131313';ctx.fillRect(0,0,w,h)
+  if(s.room)return clubMap(ctx,s,w,h,big)
   const k=big?Math.min(w,h)*.78/180:w/162
   ctx.save();ctx.translate(w/2,h/2+(big?h*.03:0));ctx.scale(k,k)
   function text(str,x,z,n=5,color='#fff'){
@@ -34,4 +36,49 @@ export function drawMap(canvas,s,big=false){
   ctx.translate(s.x,s.z);ctx.rotate(s.yaw)
   ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4.5,4);ctx.lineTo(0,2.3);ctx.lineTo(-4.5,4);ctx.closePath()
   ctx.fillStyle='#fff';ctx.strokeStyle='#111';ctx.lineWidth=1.15;ctx.stroke();ctx.fill();ctx.restore()
+}
+
+function clubMap(ctx,s,w,h,big){
+  const scale=big?Math.min(w/12,h/15):w/12
+  ctx.save()
+  ctx.translate(w/2,h/2)
+  ctx.scale(scale,scale)
+  const fill=(color,x,z,w,h)=>{
+    ctx.fillStyle=color
+    ctx.fillRect(x-w/2,z-h/2,w,h)
+  }
+  const text=(label,x,z,size=.5)=>{
+    ctx.fillStyle='#fff';ctx.textAlign='center'
+    ctx.font='bold '+size+'px Georgia'
+    ctx.fillText(label,x,z+size*.32)
+  }
+  fill('#eee',0,0,11.15,10.15)
+  fill('#595959',0,0,11,10)
+  for(const b of solids)fill('#202020',b.x,b.z,b.w,b.d)
+  for(const x of [-4.45,4.45]){
+    for(const z of [-1.5,1.35]){
+      ctx.fillStyle='#888';ctx.beginPath();ctx.arc(x,z,.49,0,7);ctx.fill()
+    }
+  }
+  text('ALMA  BELL',0,-4,.69)
+  fill('#222',0,exit.z,2.8,.94);text('EXIT',0,exit.z,.66)
+  if(big)text('HAT CHECK',0,-.87,.42)
+  const t=s.act?.t||0,spin=s.act?.kind==='spin',trade=s.act?.kind==='trade'
+  ctx.save()
+  ctx.rotate(-Math.PI*(s.gag==='spin'?1:spin?Math.min(1,Math.max(0,(t-6)/10)):0))
+  fill('#bbb',0,0,2.56,.11)
+  for(const side of [-1,1]){
+    const x=side*1.28,c=side<0?'#fff':'#111'
+    const y=s.act?.kind==='bypass'?-.36*Math.sin(Math.PI*t/18):0
+    fill('#999',x,y,.94,.62)
+    fill(c,x,y,.79,.52);fill(c,x,y+.23,1,.13)
+  }
+  ctx.restore()
+  const goal=target(s)
+  if(!trade)text('◆',goal.x,goal.z+(goal.z===counter.z?0:-.82),.55)
+  if(trade)text(t<14?'TIN':'$3',0,-2.78-.6*Math.sin(t/30*Math.PI),.47)
+  ctx.translate(s.x,s.z);ctx.rotate(s.yaw)
+  ctx.beginPath();ctx.moveTo(0,-.57);ctx.lineTo(.44,.4);ctx.lineTo(0,.26);ctx.lineTo(-.44,.4);ctx.closePath()
+  ctx.strokeStyle='#111';ctx.lineWidth=.12;ctx.stroke();ctx.fillStyle='#fff';ctx.fill()
+  ctx.restore()
 }

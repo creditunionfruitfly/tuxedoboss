@@ -53,3 +53,22 @@ body.modal #audio,body.modal #hud{visibility:hidden}
  #bill{width:48%}h1{font-size:min(9vw,13vh);margin:2vh 0}.tag{display:none}.links{margin:2vh 0 0}.links button{font-size:10px}.sub{margin:1vh 0 4vh}.ticket{padding:11px 12px;min-width:175px;font-size:11px}.print{display:none}
  #card{padding:12px 20px}#card p{margin:.65em auto;font-size:16px}#card h2{font-size:28px}.choices{margin-top:16px;gap:12px}.choices button{padding:8px}#mapBtn{width:70px;top:91px}#stick{width:92px;height:92px}#audio{bottom:14px}
 }
+
+/* Keep the action on the cutaway stage clear of the projected captions. */
+.club #prompt{bottom:10%;white-space:nowrap;font-size:17px;padding:7px 14px}
+.club #feedback{top:11%;font-size:16px}
+.club #mapBtn canvas{display:none}
+.club #mapBtn{width:auto;padding:12px 17px}
+.club #mapBtn span{display:block;font-size:11px}
+.club #mapBtn::before{content:'◆ ';font-size:11px}
+.club #mapBtn span{display:inline}
+@media(pointer:coarse),(max-width:760px){
+ .club #mapBtn{padding:8px}
+ .club #prompt{bottom:21%;font-size:15px;max-width:94%;white-space:normal;width:max-content}
+ .club #feedback{top:19%;width:max-content;max-width:86%}
+ #prompt{width:max-content;max-width:90%}
+}
+@media(max-height:540px){
+ .club #prompt{bottom:5%;font-size:14px;padding:5px 10px}
+ .club #feedback{top:5%;font-size:14px;padding:5px 10px}
+}
