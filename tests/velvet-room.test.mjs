@@ -1,7 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {loadCast} from '../src/cast/library.js'
 import {Scene} from 'three'
 import {spawn,exit,counter,pivot,landing,solids,walkable,buildRoom} from '../src/velvet/room.js'
+
+await loadCast()
 
 test('Velvet Paw · spawn, landing and exit are clear of walls and closed furniture',()=>{
   for(const p of [spawn,exit,landing,counter])assert.ok(walkable(p.x,p.z))

@@ -2,7 +2,9 @@ import {buildRoom} from './velvet/room.js'
 import {blackie} from './velvet/blackie.js'
 import {poseRoom,frameRoom} from './velvet/motion.js'
 import * as T from 'three'
-import {cat,sedan} from './actors.js'
+import {storyStage} from './cast/story.js'
+import {streetCast} from './cast/street.js'
+import {sedan} from './actors.js'
 import {construct} from './city.js'
 import {target,blocks,dist} from './sim.js'
 const vertexShader=`
@@ -45,15 +47,11 @@ export function projector(canvas){
   scene.background=new T.Color(0xd3d3d3);scene.fog=new T.FogExp2(0xbababa,.016)
   scene.add(new T.HemisphereLight(0xffffff,0xc4c4c4,1.7))
   const sun=new T.DirectionalLight(0xffffff,2.26);sun.position.set(-25,35,-20);scene.add(sun)
-  const key=new T.PointLight(0xffffff,14,8,1.6);scene.add(key)
-  function courier(stage,detail){
-    try{return blackie(stage,detail)}
-    catch(e){console.warn('Using original courier',e);return cat(stage)}
-  }
-  const animate=construct(scene),hero=courier(scene,12),car=sedan(scene)
+  const key=new T.PointLight(0xffffff,21,8,1.6);scene.add(key)
+  const animate=construct(scene),hero=blackie(scene,12),car=sedan(scene)
   const club=new T.Scene(),wide=new T.PerspectiveCamera()
   let cast,player
-  const rivals=Array.from({length:4},()=>cat(scene,false))
+  const troupe=streetCast(scene)
   const light=new T.MeshBasicMaterial({color:0xffffff})
   const goal=new T.Mesh(new T.TorusGeometry(1.12,.068,8,48),light);scene.add(goal);goal.rotation.x=1.57
   const diamond=new T.Mesh(new T.OctahedronGeometry(.35),light);scene.add(diamond)
@@ -62,41 +60,55 @@ export function projector(canvas){
   const uniforms={frame:{value:0},plate:{value:plate.texture},size:{value:new T.Vector2()},wear:{value:1}}
   const grade=new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false})
   post.add(new T.Mesh(new T.PlaneGeometry(2,2),grade))
-  let lastW=0,lastH=0
-  return (s,clean)=>{
-    if(lastW!==innerWidth||lastH!==innerHeight){
-      lastW=innerWidth;lastH=innerHeight
+  let lastW=0,lastH=0,story
+  return (s,clean,exposure=null)=>{
+    const width=canvas.clientWidth||innerWidth,height=canvas.clientHeight||innerHeight
+    if(lastW!==width||lastH!==height){
+      lastW=width;lastH=height
       const k=Math.min(devicePixelRatio,Math.sqrt(1650000/(lastW*lastH)))
       const w=Math.floor(lastW*k),h=Math.floor(lastH*k)
       renderer.setSize(w,h,false);plate.setSize(w,h);uniforms.size.value.set(w,h)
       cam.aspect=w/h;cam.fov=w<h?76:61;cam.updateProjectionMatrix()
     }
-    const f=s.frame
-    if(s.room){
-      if(!cast){cast=buildRoom(club);player=courier(club,8)}
+    const f=exposure??s.frame
+    let stage=scene,lens=cam
+    if(exposure!==null){
+      story??=storyStage()
+      ;({stage,lens}=story(s,f,cam.aspect))
+    }else if(s.room){
+      stage=club;lens=wide
+      if(!cast){cast=buildRoom(club);player=blackie(club,8)}
       player.pose(s,f)
       poseRoom(cast,player,s)
       frameRoom(wide,cam.aspect,s)
     }else street(s,f)
-    const stage=s.room?club:scene,lens=s.room?wide:cam
     uniforms.frame.value=f%16384;uniforms.wear.value=clean?0:1
     renderer.setRenderTarget(plate);renderer.render(stage,lens)
     renderer.setRenderTarget(null);renderer.render(post,flat)
   }
   function street(s,f){
-    hero.root.visible=!s.driving;hero.pose(s,f)
-    car.position.set(s.car.x,0,s.car.z);car.rotation.y=-s.car.yaw
-    for(let i=0;i<rivals.length;i++){
-      const r=s.rivals[i],actor=rivals[i]
-      actor.root.visible=dist(r,s)<43
-      if(actor.root.visible)actor.pose({...r,travel:!r.down,walk:f*.31},f)
+    hero.root.visible=true
+    hero.pose(s,f)
+    hero.lod(s.driving?1:0)
+    const cue=s.performance,elapsed=f-(cue?.start??-100)
+    const boarding=hero.action==='Board',leaving=hero.action==='Alight'
+    hero.root.scale.setScalar(1)
+    if(s.driving||leaving){
+      const {x,z,yaw}=s.car,c=Math.cos(yaw),b=Math.sin(yaw)
+      const u=boarding?T.MathUtils.smoothstep(elapsed,0,11):leaving?1-T.MathUtils.smoothstep(elapsed,0,11):1
+      const outside=boarding?cue:s
+      hero.root.scale.setScalar(1-.174*u)
+      hero.root.position.set(T.MathUtils.lerp(outside.x,x-.397*c-.028*b,u),
+        .528*u,T.MathUtils.lerp(outside.z,z-.397*b+.028*c,u))
     }
+    car.position.set(s.car.x,0,s.car.z);car.rotation.y=-s.car.yaw
+    troupe(s,f,hero)
     animate(f)
     const v=target(s),floor=v.roof==null?(v.action==='Descend'?s.y:0):blocks[v.roof].h
     goal.position.set(v.x,floor+.125,v.z)
     diamond.position.set(v.x,floor+2.45+Math.sin(f*.12)*.19,v.z);diamond.rotation.y=f*.081
     const dx=Math.sin(s.yaw),dz=-Math.cos(s.yaw)
-    let d=s.driving?6.65:4.65
+    let d=s.driving?5.96:3.97
     // Trim the boom at the first solid facade, independently of the player collider.
     for(let k=.25;k<d;k+=.2){
       const x=s.x-k*dx,z=s.z-k*dz
@@ -105,8 +117,8 @@ export function projector(canvas){
       }
     }
     if(d<1.03&&!s.driving)hero.root.visible=false
-    cam.position.set(s.x-d*dx,s.y+1.59+d*(s.driving?.335:.397),s.z-d*dz)
-    cam.lookAt(s.x+dx*3.65,s.y+1.13,s.z+dz*3.65)
+    cam.position.set(s.x-d*dx,s.y+1.45+d*(s.driving?.045:.394),s.z-d*dz)
+    cam.lookAt(s.x+dx*3.65,s.y+(s.driving?1.68:1.08),s.z+dz*3.65)
     key.position.set(s.x-dx*1.85+1.4,s.y+3.48,s.z-dz*1.85)
   }
 }

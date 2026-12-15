@@ -12,7 +12,7 @@ At midnight a tuxedo cat in a borrowed cap gets his first route. A theatre doorm
 
 **Reel I · The Last Tin** is playable. Take the sedan or run through a compressed sixteen-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Reloading starts over.
 
-This is the production specification and the first playable build. The concept plates establish the desired finish. The game currently uses jointed, procedural 3D models, a stylized street set and a synthesized pit band. The larger city, detailed fur, further interiors, persistent economy and full orchestral recording belong to the production plan below.
+This is the production specification and the first playable build. The concept plates establish the desired finish. This branch uses [fourteen rigged players](art/ensemble/README.md), a stylized street set and a synthesized pit band. Choose **The cast → Screen tests** from the title to rotate the players, change detail, play or scrub any of the [113 exported takes](art/ensemble/animations.md). The larger city, detailed fur, further interiors, persistent economy and full orchestral recording belong to the production plan below.
 
 ## Sprint 01 · The Velvet Paw
 
@@ -81,7 +81,7 @@ The open-city ambition comes from the freedom to abandon a job mid-route, explor
 | **Blackie** | Lean adult tuxedo shorthair. One white whisker pad climbs into an asymmetric nose blaze. White socks, high collar, narrow tie, herringbone cap between the ears. The strap runs diagonally across the back. | Looks where he meant to go, then at what he actually hit. He can answer the Boss honestly, evasively or with a receipt. |
 | **The Boss** | Stout, almost circular grey tabby with heavy cheeks, a dark double-breasted pinstripe, watch chain and white carnation. Small movements carry great weight. | Owns the routes, declines to explain the money. Never give him a first name. The audience learns what he did before they learn why. |
 | **Pip** | Angular newsboy, folded broadsheet, one torn ear. Moves in short bursts between long appraising stares. | Carries one order at a time. He can corroborate what he has seen. A copied page opens the printing decision. |
-| **The doormen** | Flat hat brims, square cuffs, broad shoulders. Their tails betray the direction of a turn. | Rivals who may become witnesses. The current four share one model. |
+| **The doormen** | Flat hat brims, square cuffs, broad shoulders. Their tails betray the direction of a turn. | Rivals who may become witnesses. State, Wabash, Washington and Clark each have their own model and actions. |
 | **Alma Bell** | Bandleader, silver ruff, rolled sleeves and one immaculate cuff. Counts missing wages on her claws. | Runs the exchange at the Paw. Her reaction depends on who served the club and which hats changed heads. |
 | **Mrs. Pike** · planned | Station attendant with a punch, a flat stare and a key ring longer than her forearm. | Knows which freight lift is running. Remembers every unpaid ride. |
 
@@ -95,7 +95,7 @@ The [photographic key art](art/marquee.png) and [costume sheet](art/cast.png) ar
 
 ### Reel I, implemented
 
-The opening command, Alma’s exchange, the rent book and the final handoff use silent intertitles. Walk away from an unfinished delivery as often as you like. The game reserves the final tin through the inventory rules.
+The opening command, Alma’s exchange, the rent book, the final handoff and each of the three endings pair a live performance with a silent intertitle. Walk away from an unfinished delivery as often as you like. The game reserves the final tin through the inventory rules.
 
 | Beat | Trigger | Choice and state change |
 | --- | --- | --- |
@@ -120,7 +120,7 @@ The playable ending changes the closing card and remaining cash. Night shift ret
 
 ### Dispatch, inventory and the street clock
 
-`src/sim.js` owns the stock and the clock. Each outstanding club has one of three effective states, open, reserved or served. Pip can take one order at a time. His State run costs 504 ticks and the roof run 768 ticks, or 21 and 32 seconds. He travels by timer in Reel I. The ledger remains live. Narrative cards, pause and focus loss stop play. Ratios and fees below are game balance values.
+`src/sim.js` owns the stock and the clock. Each outstanding club has one of three effective states, open, reserved or served. Pip can take one order at a time. His State run costs 504 ticks and the roof run 768 ticks, or 21 and 32 seconds. His route and club handoffs play against the reservation clock. The ledger remains live. Narrative cards, pause and focus loss stop play. Ratios and fees below are game balance values.
 
 The accounting invariant before the final choice is **tins carried + tins in transit + receipts = 3**. At the Velvet Paw the door never takes stock. Alma accepts the tin at tick 14 of the exchange. The newsboy’s card waits for the handoff to finish. The rack is optional and does not affect the price.
 
@@ -136,7 +136,7 @@ A personally delivered pair leaves $8. One hired trip leaves $7. Two sequential 
 
 ### Physical comedy
 
-A 16-tick spin with a 44-tick cooldown disarms the doorman’s dignity. Inside 3.35 game metres he tumbles for five seconds. Missing the timing can cost Blackie 18 ticks and increase pursuit range. A car encounter makes the rival dive aside. The player always keeps the tin. The current animator uses articulated swing, a rotating torso, a trailing tail and timed recovery.
+A 16-tick spin with a 44-tick cooldown disarms the doorman’s dignity. Inside 3.35 game metres he tumbles for five seconds. Missing the timing can cost Blackie 18 ticks and increase pursuit range. A car encounter makes the rival dive aside. The player always keeps the tin. The cast plays saved actions for the spin, pratfall, dive and timed recovery.
 
 For the production prop system, tag each setup with an approach lane, anticipation pose, contact point, safe landing volume and recovery pose. A four-frame ear flick and six-frame crouch can telegraph a slide. Reserve two frames for contact, eight for follow-through and twelve for the offended stare. Buffer the next movement during recovery. Reject a stunt when its landing space is occupied. Keep a player-controlled escape on either side. Cut to a wide view only after the approach and landing have both been validated.
 
@@ -198,7 +198,7 @@ For production, use a directed graph connecting sidewalk, alley, loading dock, l
 | Input | Keyboard and touch hold state, one-shot actions and accumulated horizontal drag | Timestamp each command with an integer simulation tick and sequence number. Apply once before movement. |
 | Clock | `advance` accumulates elapsed milliseconds × 24, consuming 1,000 units per tick, clamped to six steps per callback | Replay, network-free saves and film cues use tick IDs. Keep input responsive between frames. |
 | World | Pure state transitions for deliveries, crew, driving, climbing, pursuit, cooldowns and narrative | Seeded crowd and prop simulation, per-cell occupancy and deterministic event ordering. |
-| Pose and camera | Joint swings, head motion, tail delay and a chase arm trimmed when it meets a façade | Foot and paw IK, a swept camera volume, controlled staging cuts, height-aware obstruction fades. |
+| Pose and camera | Distance-sampled skinned gaits, baked paw contacts, staged performances and a chase arm trimmed at façades | Foot and paw IK, a swept camera volume, controlled staging cuts, height-aware obstruction fades. |
 | Scene | Instanced architecture, generated window maps, train, actor meshes, sky fog, hemisphere, sun, local key and contact shadows | Material atlas, distance LOD, baked occlusion, selective dynamic shadows and wet street highlights. |
 | Plate | Linear scene into a size-limited render target with up to two MSAA samples | Meter for the coat and shop window together. Test FP16 only where the bandwidth is justified. |
 | Film | Fullscreen shader converts to luminance, adds a bright halo approximation, curves exposure, weaves the gate and adds film wear | Compare the same shot against archive frame studies. Add shutter integration within the frame if profiling permits. |
@@ -287,14 +287,15 @@ npm run smoke
 npm start
 ```
 
-Open [the local game](http://127.0.0.1:4173/tuxedoboss/) or double-click `dist/index.html` after building. The source HTML is a template. The bundler injects the CSS, code, Three.js license and embedded PNGs. Rebuild after edits. On a bare Linux host use `npx playwright install --with-deps chromium` if the browser requires system packages. Smoke tests also accept `PLAY_URL` for a deployed URL.
+Open [the local game](http://127.0.0.1:4173/tuxedoboss/) or double-click `dist/index.html` after building. The source HTML is a template. The bundler injects the CSS, code, Three.js license and embedded PNGs and compressed GLBs. Rebuild after edits. On a bare Linux host use `npx playwright install --with-deps chromium` if the browser requires system packages. Smoke tests also accept `PLAY_URL` for a deployed URL.
 
 | Path | Responsibility |
 | --- | --- |
 | [src/sim.js](src/sim.js) | Deterministic state, coordinates, stock, crew, collision and story outcomes |
 | [src/main.js](src/main.js) and [src/look.css](src/look.css) | Input, focus, exhibition cards, touch interface and clock |
 | [src/projector.js](src/projector.js) | WebGL stages, resolution, camera and film treatment |
-| [src/actors.js](src/actors.js) and [src/city.js](src/city.js) | Jointed cats, vehicles, city geometry, materials and batches |
+| [src/cast](src/cast) and [art/ensemble](art/ensemble) | Skinned players, Blender sources, actions, street scenes, intertitles and screen tests |
+| [src/actors.js](src/actors.js) and [src/city.js](src/city.js) | Vehicles, props, city geometry, materials and batches |
 | [src/map.js](src/map.js) and [src/pit.js](src/pit.js) | Playable overhead fallback and instrumental audio |
 | [tests](tests) | Rule fixtures and desktop/mobile browser smoke |
 | [src-tauri](src-tauri) | Native shell, bundle identity and Rust entry points |

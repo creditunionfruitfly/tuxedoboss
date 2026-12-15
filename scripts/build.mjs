@@ -1,6 +1,24 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
+import {deflateSync} from 'node:zlib'
+import {roster,bytes} from '../src/cast/assets.js'
 import {rolldown} from 'rolldown'
-const bundle=await rolldown({input:'src/main.js',platform:'browser',treeshake:true})
+const models=Object.fromEntries(await Promise.all(roster.map(async name=>
+  [name,deflateSync(new Uint8Array(await bytes(name)),{level:9}).toString('base64')])))
+const embed={
+  name:'reel-one-negatives',
+  load(id){
+    if(!id.endsWith('/src/cast/assets.js'))return
+    return `const models=${JSON.stringify(models)}
+      export const roster=Object.keys(models)
+      export async function bytes(name){
+        const text=atob(models[name])
+        const bytes=new Uint8Array(text.length)
+        for(let i=0;i<bytes.length;i++)bytes[i]=text.charCodeAt(i)
+        return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
+      }`
+  }
+}
+const bundle=await rolldown({input:'src/main.js',platform:'browser',treeshake:true,plugins:[embed]})
 const {output}=await bundle.generate({format:'iife',minify:true})
 await bundle.close()
 if(output.length!==1)throw Error('Expected one program')

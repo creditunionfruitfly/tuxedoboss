@@ -93,3 +93,45 @@ body.modal #audio,body.modal #hud{visibility:hidden}
  .club:not(.plan) #prompt{left:20px;transform:none;max-width:18%}
  .club #feedback{top:26%;right:20px;left:auto;transform:none;max-width:18%}
 }
+
+/* A live two-shot and its silent card occupy separate parts of the gate. */
+.cinema #scene{width:55%;height:100%;inset:0 auto 0 0}
+.cinema #overlay{inset:0 0 0 auto;width:45%;background:#0c0c0c;backdrop-filter:none;padding:clamp(14px,2.6vw,45px)}
+.cinema #card{width:100%;padding:clamp(18px,3.5vh,43px) clamp(16px,2.4vw,42px);max-height:90dvh}
+.cinema #card h2{font-size:clamp(30px,4vw,54px)}
+.cinema #card p{font-size:clamp(16px,1.64vw,23px)}
+.cinema #card .aside{font-size:14px}
+.cinema .choices button{min-width:min(259px,100%);max-width:100%}
+.cinema #border{z-index:1}
+@media(max-aspect-ratio:1/1){
+ .cinema #scene{width:100%;height:42dvh}
+ .cinema #overlay{inset:42dvh 0 0;width:100%;height:58dvh;padding:16px 22px 24px}
+ .cinema #card{max-height:calc(58dvh - 44px);padding:16px}
+ .cinema #card h2{font-size:clamp(26px,6.7vw,39px)}
+ .cinema #card p{margin:.72em auto}
+ .cinema .choices{margin-top:17px;gap:13px}
+ .cinema .choices button{padding:10px 12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .cinema #card{padding:12px;max-height:calc(100dvh - 50px)}
+ .cinema .choices{margin-top:14px;gap:10px}
+ .cinema #card p{margin:.55em auto;font-size:15px}
+ .cinema #card h2{font-size:25px}
+ .cinema .choices button{padding:8px 12px}
+}
+
+.takes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cinema #card label{display:grid;min-width:0;gap:6px;text-align:left;margin:12px 0 0;font:11px/1.4 Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.takes select{width:100%;padding:9px 5px;border:1px solid #888;background:#151515;color:#eee;font:16px Georgia,serif}
+.cinema #card input{width:100%;accent-color:#eee;cursor:pointer;touch-action:none}
+@media(max-height:550px),(max-width:480px){
+ .takes{gap:0 8px}
+ .takes select{padding:6px 3px}
+ .cinema #card label{margin-top:8px;gap:2px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .cinema #card.audition .slug,.cinema #card.audition .fleur{display:none}
+ .cinema #card.audition h2{margin:0}
+ .cinema #card.audition .choices{flex-direction:row;gap:12px;margin-top:10px}
+ .cinema #card.audition button{flex:1;min-width:0;font-size:10px;padding:7px 3px;letter-spacing:.11em}
+}
