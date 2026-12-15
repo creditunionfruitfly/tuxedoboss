@@ -1,3 +1,4 @@
+import {bankClear,streetAddress,site} from '../river/district.js'
 import {east,south} from './measurements.js'
 
 export const avenues=['Franklin','Wells','LaSalle','Clark','Dearborn','State','Wabash','Michigan']
@@ -10,7 +11,9 @@ export function district({x,z}){
 export function nearest(axis,n){
   return axis.reduce((best,x,i)=>Math.abs(x-n)<Math.abs(axis[best]-n)?i:best,0)
 }
-export function streetName({x,z}){
+export function streetName(p){
+  const {x,z}=p
+  if(z< -78)return streetAddress(p,avenues)
   const stop=stops.find(p=>close(p,{x,z},4.4))
   if(stop)return stop.name+' & Madison'
   return avenues[nearest(east,x)]+' & '+streets[nearest(south,z)]
@@ -24,8 +27,8 @@ for(let j=0;j<7;j++)for(let i=0;i<7;i++){
   const w=east[i+1]-east[i]-12,d=south[j+1]-south[j]-12
   extensions.push({id:i+'-'+j,x,z,w,d,h:13+((i*17+j*11)%29),district:district({x,z}),i,j})
 }
-export function withinStreets(x,z,r){
-  return x>=bounds.left+r&&x<=bounds.right-r&&z>=bounds.top+r&&z<=bounds.bottom-r&&
+export function withinStreets(x,z,r,y=0,parade=false){
+  return x>=bounds.left+r&&x<=bounds.right-r&&bankClear(x,z,r,y,parade)&&z<=bounds.bottom-r&&
     !extensions.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)
 }
 // Enter and retire rings are separated to prevent churn at a district boundary.
@@ -41,9 +44,12 @@ export function stream(center,resident,attach,detach){
   }
 }
 export function streetMemory(s){
+  if(s.room==='river')return site(s.shopId)
+  if(s.room==='press')return {x:-4,z:3}
+  if(s.room==='home')return placeById(s.print.lease.id)
   if(s.room==='hat')return {x:12,z:4.7}
   if(s.room==='motor')return {x:-12,z:-4.7}
-  if(s.room==='finch')return {x:-4.65,z:13}
+  if(s.room==='finch')return placeById('finch')
   if(s.room==='velvet')return {x:3.3,z:-29.5}
   return s
 }

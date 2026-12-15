@@ -1,6 +1,6 @@
 # 4 · Print Room
 
-**Planned.** Start from merged [Street Department](../03/GOAL.md) on its own branch after hands-on approval. Use its addresses, vehicle titles and receipt IDs. Preserve earlier routes.
+**Ready for hands-on review.** The [candidate and walkthrough](REVIEW.md) start from merged [Street Department](../03/GOAL.md), PR #4 at `dea8bf23b988cf2caef81d44c878ce2f35c4f9ad`. The branch `phase/04-print-room` uses its addresses, titles and receipt history. The owner confirmed the direct Finch return and sampled the stationary turn and parts of the Washington drive. The eleventh review covers the 19 m Dearborn and Washington ladder after leaving the parked coupé. It retains both Loop Motor Works angles, the parked turn and Print Room window, all three apartment entrances and the High Hat and Madison ladder returns. Owner approval is pending.
 
 ## Keep the books
 

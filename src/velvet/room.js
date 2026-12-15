@@ -63,6 +63,8 @@ function parquet(g){
     g.fillStyle='#ddd';g.beginPath();g.moveTo(s*2.81,-1.99)
     g.lineTo(s*2.63,-1.64);g.lineTo(s*2.99,-1.64);g.fill()
   }
+  g.save();g.translate(4.34,4.06);g.fillStyle='#191919';g.fillRect(-.98,-.43,1.96,.86)
+  lettering(g,'ALLEY',.41,1.65,'#fff');g.restore()
   g.translate(exit.x,exit.z)
   g.fillStyle='#171717';g.fillRect(-1.25,-.5,2.5,1)
   g.strokeRect(-1.18,-.43,2.36,.86)

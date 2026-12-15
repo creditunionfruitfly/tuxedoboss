@@ -1,70 +1,122 @@
 import * as T from 'three'
 import {box,drum} from '../actors.js'
 import {blackie} from '../velvet/blackie.js'
-import {group,fixtures,hall,cargo,plaque} from './scenery.js'
+import {group,fixtures,hall,cargo,plaque,stairDoor,topHat} from './scenery.js'
+import {inside} from '../print/homes.js'
+import {printSet} from '../print/stage.js'
 import {aboard,levels} from './lift.js'
+import {well,stairPoint} from './routes.js'
 
-// A cutaway lens always looks north. The foreground wall is absent, and the
-// camera follows the occupied flight while the flights above it are cut away.
-export function frameHall(cam,aspect,type='hall',y=0){
-  const room=type==='hall'
-  const h=Math.max(room?12.9:7.8,(room?14.8:12.8)/aspect)
+// The lens tracks continuously in height and depth. No flight changes
+// visibility or swaps sets as the player rounds the corner.
+export function frameHall(cam,aspect,type='hall',y=0,z=0){
+  const room=type==='hall',stairs=type==='stairs'
+  const h=Math.max(room?12.9:stairs?11.6:7.8,(room?14.8:12.8)/aspect)
   cam.top=h/2;cam.bottom=-h/2;cam.left=-h/2*aspect;cam.right=h/2*aspect
-  const focus=room?2.04:y+1.02
-  cam.position.set(0,focus+(room?17.3:4.1),21)
-  cam.lookAt(0,focus,0);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  const focus=room?2.04:y+(stairs?.4:1.02)
+  cam.position.set(0,focus+(room?17.3:stairs?3.57:4.1),21+z)
+  cam.lookAt(0,focus,z);cam.updateProjectionMatrix();cam.updateMatrixWorld()
 }
-export function stairPose(c){
-  const up=c.to>c.from
-  const tick=up?c.t:c.n-c.t
-  const k=Math.min(3,Math.floor(tick/36)),u=(tick-k*36)/36
-  const sign=k%2?-1:1,dir=up?sign:-sign
-  return {x:sign*(u*2-1)*3.34,y:Math.min(c.to,c.from)*14+3.5*(k+u),z:.18,
-    face:dir*Math.PI/2,take:'Walk',tick:(c.t*6.68/36)/1.71*24,loop:true,flight:k}
+
+// Two-link solve in actor space. Keep the short hock at rest and aim the
+// knee forward, so the white socks stay horizontal even on the return trip.
+function plant(actor,side,point){
+  const joint=name=>actor.joint(name+(side>0?'.L':'.R'))
+  const hip=joint('Thigh'),knee=joint('Shin'),hock=joint('Hock'),paw=joint('Foot')
+  paw.position.set(side*.023,-.135,.032)
+  paw.quaternion.identity();joint('Toes').quaternion.identity()
+  const axis=actor.root.worldToLocal(point).sub(paw.position).sub(hip.position).sub(hip.parent.position)
+  const a=knee.position.length(),b=hock.position.length(),reach=Math.min(axis.length(),a+b-.00001)
+  axis.normalize()
+  const along=(reach*reach+a*a-b*b)/(2*reach)
+  const bend=new T.Vector3(side*.16,.1,1)
+  bend.addScaledVector(axis,-bend.dot(axis)).setLength(Math.sqrt(Math.max(0,a*a-along*along)))
+  const pivot=bend.addScaledVector(axis,along)
+  hip.quaternion.setFromUnitVectors(knee.position.clone().normalize(),pivot.clone().normalize())
+  const shin=new T.Quaternion().setFromUnitVectors(hock.position.clone().normalize(),axis.multiplyScalar(reach).sub(pivot).normalize())
+  knee.quaternion.copy(hip.quaternion).invert().multiply(shin)
+  hock.quaternion.copy(shin).invert()
 }
-function stairs(parent){
-  const stage=group(parent),steps=[]
+export function stairPose(actor,c,path=stairPoint,total=12*well.ticks){
+  const {q,dir}=c,pace=q/4,n=Math.round(pace),u=pace-n+.5
+  const foot=n%2?-1:1
+  actor.place({...path(q,dir),noShadow:true})
+  actor.play('Walk',dir*pace*12+5,true)
+  actor.joint('Pelvis').position.set(0,.67+.054*Math.sin(Math.PI*u),0)
+  // Lift the curling tip clear of the uphill nosings on the way down.
+  actor.joint('Tail0').rotation.set(.75,0,0)
+  actor.joint('Tail1').rotation.set(dir<0?.7:.15,0,0)
+  actor.joint('Tail2').rotation.set(dir<0?.48:.1,0,0)
+  function contact(i,side){
+    const p=path(i*4,dir)
+    return new T.Vector3(p.x-side*.14*Math.cos(p.yaw),p.y+.056,p.z-side*.14*Math.sin(p.yaw))
+  }
+  plant(actor,foot,contact(n,foot))
+  // Swing over the next nosing before transferring weight to the other paw.
+  const swing=contact(n-1,-foot).lerp(contact(n+1,-foot),u*u*(3-2*u))
+  const endpoint=Math.min(q,total-q)
+  swing.y+=.188*Math.sin(Math.PI*u)*Math.min(1,endpoint/4)
+  plant(actor,-foot,swing)
+}
+export function stairSet(parent){
+  const stage=group(parent)
+  const {run,rise,radius}=well
   fixtures(stage,g=>{
-    box(g,111,0,21,-2.12,13,54,.32)
-    for(let i=-1;i<14;i++){
-      const y=i*3.5
-      box(g,113,0,y,-1.86,13,.075,.19)
+    // The north wall has sash windows with a second plane of lights and
+    // stepped silhouettes behind the steel mullions.
+    box(g,75,0,21,-22,13.7,56,.3)
+    for(let i=-1;i<=13;i++){
+      const y=3.5*i-.17*(21-2*radius*i)
+      box(g,134,0,y,-21.79,13,.07,.12)
       for(const side of [-1,1]){
-        box(g,23,3.58*side,y+1.69,-1.84,1.92,2.86,.22)
-        box(g,156,3.58*side,y+1.69,-1.69,1.64,2.51,.03)
-        for(let j=-1;j<=1;j++)box(g,50,3.58*side,y+1.69+j*.59,-1.61,1.72,.066,.061)
-        box(g,41,3.58*side,y+1.69,-1.6,.061,2.52,.09)
-        box(g,34,5.41*side,y+1.73,-1.86,.239,3.59,.31)
-        drum(g,172,5.35*side,y+1.73,-1.58,.049,3.59)
+        const x=side*2.42
+        box(g,37,x,y+1.74,-21.72,3.88,2.97,.17)
+        box(g,189,x,y+1.74,-21.61,3.62,2.73,.06)
+        for(let k=-2;k<=2;k++){
+          const top=.75+((i*3+k*side+13)%7)*.143
+          box(g,111,x+.63*k,y+.36+top*.5,-21.55,.628,top,.04)
+          for(let j=0;j<2;j++)box(g,188,x+.63*k+.11*side,y+top-.18*j,-21.51,.147,.087,.04)
+        }
+        for(let j=-1;j<=1;j++)box(g,48,x,y+1.74+j*.67,-21.44,3.71,.053,.062)
+        for(let j=-1;j<=1;j++)box(g,48,x+j*.91,y+1.74,-21.43,.064,2.8,.09)
+        box(g,39,side*5.95,y+1.75,-21.72,.58,3.5,.24)
+        for(let j=-1;j<=1;j++)box(g,148,side*5.95+j*.15,y+1.74,-21.55,.045,3.48,.09)
       }
     }
-  })
-  for(let i=0;i<12;i++){
-    const step=group(stage,0,i*3.5,0)
-    const d=i%2?-1:1
-    steps.push(step)
-    fixtures(step,g=>{
-      box(g,101,-d*4.07,-.145,0,1.49,.29,2.6)
-      for(let j=0;j<20;j++){
-        const x=d*(-3.34+.334*(j+.5)),y=.175*j
-        box(g,54,x,y-.095,0,.338,.218,2.27)
-        box(g,193,x,y+.019,0,.343,.045,2.35)
-        if(j%2===0)drum(g,158,x,y+.51,-1,.035,1.04)
+    for(let i=0;i<=12;i++){
+      const side=i%2?1:-1,y=i*3.5,z=-2*i*radius
+      const x=side*4.33
+      // One landing shared by the incoming and departing runs. Its span
+      // covers the entire arc, including the outer foot and carried parcel.
+      box(g,86,x,y-.15,z,2.32,.256,4*radius)
+      box(g,128,x,y-.022,z,2.32,.044,4*radius)
+      drum(g,62,side*5.29,y+.57,z,.046,1.14)
+      drum(g,208,side*5.29,y+1.2,z,.124,.21)
+      if(i%4===0)stairDoor(g,x,y,z-1.48)
+      else{
+        // A gentleman has left his hat on a light. At each landing nearer
+        // Millinery another one appears on the ever more precarious stack.
+        const pile=group(g,side*5.29,y+1.32,z)
+        pile.rotation.z=side*.12
+        for(let k=0;k<i%4;k++)topHat(pile,0,k*.52,0,k%2===0?36:143)
       }
-      for(const z of [-1,1.1])box(g,28,0,1.45,z,7.57,.221,.13).rotation.z=d*.483
-      box(g,220,0,2.79,-1,7.61,.078,.091).rotation.z=d*.483
-      drum(g,127,-d*4.65,.68,1,.059,1.37)
-      drum(g,238,-d*4.65,1.44,1,.12,.236)
-      box(g,116,d*4.06,3.36,0,1.5,.28,2.58)
-    })
-    if(i%4===0)plaque(stage,levels[i/4].toUpperCase(),0,i*3.5+2.8,-1.89,4.1,.71,true)
-  }
-  return {stage,pose(c){
-    const mark=stairPose(c)
-    const current=Math.min(c.to,c.from)*4+mark.flight
-    steps.forEach((g,i)=>{g.visible=i<=current&&i>=current-2})
-    return mark
-  }}
+      if(i===12)break
+      const lane=z-radius
+      for(let j=1;j<20;j++){
+        const a=side*(10-j)*run,b=y+j*rise
+        box(g,60,a,b-.119,lane,run,.184,1.53)
+        box(g,129,a,b-.016,lane,run,.032,1.57)
+        box(g,215,a,b-.016,lane+.79,run,.036,.023)
+        if(j%2===1)drum(g,96,a,b+.49,lane-.697,.034,.984)
+      }
+      const slope=-side*Math.atan(rise/run),length=19*Math.hypot(rise,run)
+      box(g,32,0,y+1.49,lane+.714,length,.16,.08).rotation.z=slope
+      box(g,196,0,y+2.73,lane-.697,length,.054,.085).rotation.z=slope
+    }
+  })
+  for(let i=0;i<4;i++)
+    plaque(stage,levels[i].toUpperCase(),-4.33,i*14+2.74,-i*8*radius-1.17,2.26,.52,true)
+  return {stage}
 }
 function shaft(parent){
   const stage=group(parent)
@@ -135,18 +187,20 @@ export function highStage(){
   scene.add(follow)
   const actor=blackie(scene,8),parcel=cargo(actor)
   const sets=new Map()
+  let inWell=false
   return (s,aspect)=>{
     const h=s.high,car=h.lift
     const type=h.stairs?'stairs':aboard(car)?'lift':'hall'
-    const id=type==='hall'?s.room+h.floor:type
-    if(!sets.has(id))sets.set(id,type==='stairs'?stairs(scene):type==='lift'?shaft(scene):hall(scene,s.room,h.floor))
+    const id=inside(s)?(s.room==='press'?'press':s.print.lease.id):type==='hall'?s.room+h.floor:type
+    if(!sets.has(id))sets.set(id,inside(s)?printSet(scene,id):type==='stairs'?stairSet(scene):type==='lift'?shaft(scene):hall(scene,s.room,h.floor))
     const set=sets.get(id)
     for(const v of sets.values())v.stage.visible=v===set
-    bulbs.forEach(l=>{l.position.y=type==='hall'?3.63:s.y+3.34})
-    if(type==='stairs'){
-      const mark=set.pose(h.stairs)
-      actor.place(mark);actor.play(mark.take,mark.tick,true)
-    }
+    bulbs.forEach(l=>{l.position.y=type==='hall'?3.63:s.y+3.34;l.position.z=h.stairs?s.z+1.7:-2.3})
+    // Leave the adjusted walk cycle before sampling the first indoor stride.
+    // The mixer otherwise skips values that match its last authored frame.
+    if(inWell&&type!=='stairs')actor.play('Idle',0)
+    inWell=type==='stairs'
+    if(inWell)stairPose(actor,h.stairs)
     else if(type==='lift'){
       set.pose(car)
       actor.pose({x:0,y:car.y,z:0,face:0},s.frame)
@@ -157,8 +211,8 @@ export function highStage(){
     }
     const pos=actor.root.position
     follow.position.set(pos.x+1.32,pos.y+2.56,pos.z+1.49)
-    parcel(h.box==='carry')
-    frameHall(lens,aspect,type,s.y)
+    parcel(h.box==='carry'||!!s.print?.parcel)
+    frameHall(lens,aspect,type,s.y,h.stairs?s.z:0)
     return {stage:scene,lens}
   }
 }

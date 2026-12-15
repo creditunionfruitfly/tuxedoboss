@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {placeById} from '../loop/grid.js'
 import {box,drum} from '../actors.js'
 import {group,topHat,hatbox,fixtures} from './scenery.js'
 
@@ -61,7 +62,8 @@ function entrance(parent,x,z,yaw,name,sign,light,hat){
 export function washington(city,sign,light){
   entrance(city,12,5.82,Math.PI,'HIGH HAT  •  LOBBY',sign,light,true)
   entrance(city,24,5.82,Math.PI,'SHIPPING',sign,light,false)
-  entrance(city,-5.85,13,Math.PI/2,'FINCH ROOMS',sign,light,false)
+  const finch=placeById('finch')
+  entrance(city,finch.x-1.43,finch.z,Math.PI/2,finch.name.toUpperCase(),sign,light,false)
   entrance(city,-12,-5.83,0,'LOOP MOTOR WORKS',sign,light,false)
   for(const y of [14,28]){
     // Leave the ladder clear. The fire escape has a side landing at each cross aisle.
@@ -117,7 +119,10 @@ export function roofSet(scene,sign,light){
     for(const d of [-1,1])box(g,46,11.5+d*1.25,.018,16.31,.082,.002,11.53)
     // The ladder, two doors and roof host all meet on a striped carpet.
     box(g,72,18,.022,16.79,4,.037,15.5)
-    box(g,84,14.2,.021,16,7.18,.039,2.8)
+    // End the side runner at the west edge of the main strip. Both tops
+    // sit at the same height, so overlapping faces flicker in motion.
+    const start=10.61,edge=16
+    box(g,84,(start+edge)/2,.021,16,edge-start,.039,2.8)
     for(const d of [-1,1]){
       box(g,190,18+1.78*d,.046,16.79,.063,.012,15.5)
       box(g,169,13.4,.049,16+1.19*d,5.55,.017,.065)

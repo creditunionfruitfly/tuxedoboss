@@ -100,9 +100,15 @@ export function cargo(actor){
   return active=>{
     parcel.visible=active
     if(!active)return
-    actor.root.worldToLocal(actor.joint('Hand.L').getWorldPosition(parcel.position))
-    parcel.position.x+=.17;parcel.position.y-=.177
-    parcel.position.z+=.06
+    // Sling it over one shoulder on the ladder so both paws can grip
+    // and the drum clears the rungs on ascent and descent.
+    if(['Mount','Dismount','LadderUp','LadderDown'].includes(actor.action))
+      parcel.position.set(.21,.96,-.347)
+    else{
+      actor.root.worldToLocal(actor.joint('Hand.L').getWorldPosition(parcel.position))
+      parcel.position.x+=.17;parcel.position.y-=.177
+      parcel.position.z+=.06
+    }
     parcel.quaternion.copy(actor.root.quaternion).invert()
   }
 }
@@ -159,13 +165,21 @@ function cart(g){
     drum(g,30,i*.55,.8,0,.244,.055)
   }
 }
+// The same pair of swing doors faces the hall and the stair landing.
+export function stairDoor(g,x,y,z){
+  box(g,34,x,y+1.47,z,2.28,2.94,.16)
+  for(const d of [-1,1]){
+    const a=x+d*.5
+    box(g,117,a,y+1.28,z+.12,.96,2.56,.08)
+    box(g,50,a,y+1.62,z+.17,.78,1.45,.04)
+    for(let k=-2;k<=2;k++)box(g,177,a+.14*k,y+1.62,z+.2,.049,1.34,.03)
+    for(let j=0;j<3;j++)box(g,72,a,y+.32+j*.17,z+.17,.72-j*.15,.103,.04)
+    drum(g,213,x+d*.125,y+.88,z+.31,.042,.55)
+  }
+}
 function towerFloor(g,index){
   for(const x of [-4.2,0,4.2])portal(g,x)
-  for(let j=0;j<8;j++){
-    box(g,96+j*8,-4.2,.094+j*.284,-3.46-j*.118,2.45,.22,.29)
-    box(g,210,-4.2,.205+j*.284,-3.33-j*.118,2.45,.018,.052)
-  }
-  for(const x of [-5.36,-3.04])box(g,195,x,1.72,-3.78,.067,2.98,.071).rotation.x=-.398
+  stairDoor(g,-4.2,0,-4.16)
   for(const x of [3.61,4.79])box(g,183,x,1.53,-3.97,.079,3,.088)
   for(let i=0;i<8;i++)box(g,220,4.2,i*.383+.24,-3.96,1.26,.062,.087)
   const rack=group(g,5.86,0,1);rack.rotation.y=-Math.PI/2
@@ -247,6 +261,7 @@ export function hall(parent,room,index){
       const car=sedan(stage);car.scale.setScalar(.815);car.position.set(d*4.72,.32,-.8)
       car.rotation.y=d*-.14
     }
+    plaque(stage,'ALLEY',4.53,.019,3.52,2.24,.72,true,true)
     plaque(stage,'E X I T',0,.013,3.76,3.04,.71,true,true)
     return {stage,pose(){}}
   }

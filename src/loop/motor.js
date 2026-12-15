@@ -1,3 +1,5 @@
+import {post} from '../print/dispatch.js'
+import {bankStreets,lower,roadHeight,onRamp,access} from '../river/district.js'
 import {east,south} from './measurements.js'
 import {nearest,close,streetMemory,places} from './grid.js'
 import {parked,trafficClear} from './motion.js'
@@ -22,7 +24,8 @@ export function onTrack(p){
 }
 export function curb(s,clear){
   const ref=streetMemory(s)
-  const x=east[nearest(east,ref.x)],z=south[nearest(south,ref.z)]
+  const axes=ref.z< -78?bankStreets:south
+  const x=east[nearest(east,ref.x)],z=axes[nearest(axes,ref.z)]
   const horizontal=Math.abs(ref.z-z)<=Math.abs(ref.x-x)
   for(const along of [horizontal,!horizontal]){
     for(const step of [0,5,-5,10,-10,15,-15,20,-20]){
@@ -30,7 +33,12 @@ export function curb(s,clear){
       for(const sign of nearSide?[-1,1]:[1,-1]){
         const p=along?{x:ref.x+step,z:z+3.28*sign,yaw:sign*Math.PI/2}:
           {x:x+3.28*sign,z:ref.z+step,yaw:sign<0?Math.PI:0}
-        if(onTrack(p)||close(ref,p,3.04)||!clear(p.x,p.z,2.19)||!trafficClear(s,p.x,p.z,2.05))continue
+        if(p.z< -78){
+          if(onRamp(p.x,p.z)||access.some(a=>close(a,p,3.16)))continue
+          p.y=roadHeight(p.x,p.z,ref.y)
+          if(p.y===lower&&ref.y!==lower)continue
+        }
+        if(onTrack(p)||close(ref,p,3.04)||!clear(p.x,p.z,2.19,p.y)||!trafficClear(s,p.x,p.z,2.05))continue
         if(parked(s).some(car=>close(car,p,5.16))||places.some(a=>close(a,p,3.2)))continue
         return p
       }
@@ -50,13 +58,13 @@ export function select(s,key){
 export function closest(s){
   const g=s.loop.garage
   return Object.entries({...g.parked,[g.selected]:s.car})
-    .filter(([,p])=>close(s,p,4.4))
+    .filter(([,p])=>close(s,p,4.4)&&Math.abs((s.y||0)-(p.y||0))<1.6)
     .sort((a,b)=>Math.hypot(s.x-a[1].x,s.z-a[1].z)-Math.hypot(s.x-b[1].x,s.z-b[1].z))[0]?.[0]
 }
 // Quotes carry the ledger version. Replaying an old click cannot settle twice.
 export function settle(s,command,key,seq,clear){
   const g=s.loop.garage,old=g.selected
-  if(s.driving||s.loop.ride||s.climb||s.roof!==null||seq!==g.seq||!Object.hasOwn(fleet,key))return false
+  if(s.print?.trip||s.driving||s.loop.ride||s.climb||s.roof!==null||seq!==g.seq||!Object.hasOwn(fleet,key))return false
   const buying=command==='buy'||command==='trade',sale=command==='sell'
   if(!buying&&!sale&&command!=='select'&&command!=='recall')return false
   if(buying&&(key==='boss'||g.titles[key]))return false
@@ -77,7 +85,7 @@ export function settle(s,command,key,seq,clear){
     delete g.parked[old]
   }
   if(command==='recall')s.car=spot
-  s.cash+=allowance-paid
+  if(buying||sale)post(s,allowance-paid,'motor',g.seq+1)
   g.seq++
   if(buying||sale)g.sales.push({id:g.seq,command,key,old,paid,allowance,balance:s.cash})
   s.loop.pin=sale?'':'car'

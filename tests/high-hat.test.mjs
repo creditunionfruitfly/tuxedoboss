@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {OrthographicCamera,PerspectiveCamera,Vector3} from 'three'
 import {create,step,advance,use,action,choose,pratfall,dispatch,openRoad,tower,target,dist} from '../src/sim.js'
-import {doors,stalls,enterHall,locate,terrace,parcel,routeStatus} from '../src/hat/routes.js'
+import {doors,stalls,enterHall,locate,terrace,parcel,routeStatus,well,stairPoint,startEscape,stepEscape} from '../src/hat/routes.js'
 import {request,liftState,cancel,moveLift,aboard} from '../src/hat/lift.js'
 import {routeCard,afterword} from '../src/hat/story.js'
 import {capture,restore} from '../src/hat/mark.js'
-import {frameHall,stairPose} from '../src/hat/stage.js'
+import {frameHall} from '../src/hat/stage.js'
 import {roofCamera,roofClear,roofBoxes,sweep} from '../src/hat/camera.js'
 
 const start=()=>Object.assign(create(),{mode:'play'})
@@ -35,15 +35,25 @@ function landing(s,i){
   assert.equal(s.climb,null)
   assert.equal(s.high.lift.waiting,0)
 }
-function replay(s,seconds){
+function replay(s,seconds,input){
   const raw=capture(s)
-  run(s,24*seconds)
+  run(s,24*seconds,input)
   for(const hz of [24,30,60,90,120,144]){
     const copy=restore(raw),clock={}
     assert.ok(copy)
-    for(let i=0;i<=hz*seconds;i++)advance(clock,i*1000/hz,()=>step(copy))
+    for(let i=0;i<=hz*seconds;i++)advance(clock,i*1000/hz,()=>step(copy,input))
     assert.equal(capture(copy),capture(s),'resume at '+hz+' Hz')
   }
+}
+function takeStairs(s,to){
+  const from=s.high.floor
+  step(s);use(s);use(s)
+  assert.equal(s.mode,'play')
+  assert.equal(s.high.stairs.q,from*4*well.ticks)
+  run(s,Math.abs(to-from)*4*well.ticks,{forward:Math.sign(to-from)})
+  assert.match(action(s),/^Enter /)
+  use(s);use(s)
+  landing(s,to)
 }
 
 test('normal Reel I start to every floor by stairs in both directions, two street doors, no lift',()=>{
@@ -53,8 +63,7 @@ test('normal Reel I start to every floor by stairs in both directions, two stree
   use(s);landing(s,0)
   walk(s,stalls[0])
   for(const i of [1,2,3,2,1,0]){
-    select(s,'to'+i)
-    run(s,144);landing(s,i)
+    takeStairs(s,i)
     if(i===3){
       walk(s,stalls[5]);use(s);assert.equal(s.roof,10)
       step(s);use(s);landing(s,3);walk(s,stalls[0])
@@ -90,21 +99,76 @@ test('escape reaches both intermediate stops and both terminals independently of
   assert.deepEqual(s.high.lift,liftState())
 })
 
-test('service stairs reverse without a jump or duplicate command, then resume mid-flight both ways',()=>{
+test('an occupied Washington curb holds the last rung, survives a save and allows either return',()=>{
+  const s=start();startEscape(s,1,0)
+  for(let i=0;i<60;i++){
+    s.frame++
+    stepEscape(s,()=>false)
+    assert.ok(s.y>0&&s.climb.t<s.climb.frames)
+  }
+  const wait=restore(capture(s)),back=restore(capture(s))
+  assert.ok(wait&&back)
+  stepEscape(wait,()=>true)
+  assert.equal(wait.y,0)
+  assert.equal(wait.climb,null)
+  use(back);use(back)
+  assert.equal(back.climb.to,1)
+  run(back,41);landing(back,1)
+})
+
+test('one roller skate gag at the High Hat and after each ending on the same Washington patrol',()=>{
+  // Use the High Hat start and the Print Room input route to the Canary.
+  const s=Object.assign(start(),{x:doors[0].x,z:doors[0].z-.95,yaw:Math.PI})
+  s.high.first=true;s.rivals[2].x=doors[1].x
+  const stationary=structuredClone(s)
+  run(stationary,480)
+  assert.equal(stationary.slips,1)
+  assert.ok(stationary.rivals[2].skateContact)
+  assert.equal(action(stationary),'Enter High Hat lobby')
+  run(s,57);run(s,31,{side:-1});dispatch(s,0)
+  use(s);run(s,128);run(s,64,{forward:1});use(s);step(s);choose(s,'copy')
+  run(s,64,{forward:-1});run(s,260);use(s);run(s,126)
+  for(const [key,n] of [['forward',22],['side',44],['side',40],['forward',44],['forward',23]]){
+    pratfall(s);run(s,n,{[key]:1})
+  }
+  assert.equal(action(s),'Knock twice')
+  use(s)
+  for(const ending of ['boss','chorus','press']){
+    const night=structuredClone(s)
+    choose(night,ending)
+    assert.equal(night.mode,'end')
+    assert.equal(night.stock,0)
+    Object.assign(night,{free:true,mode:'play'})
+    run(night,100,{forward:-1});run(night,75,{side:-1})
+    assert.equal(action(night),'Climb up')
+    const count=night.slips
+    run(night,30)
+    assert.ok(night.rivals[2].skateContact)
+    const saved=restore(capture(night))
+    run(saved,480)
+    assert.deepEqual([saved.ending,saved.stun,saved.slips],[ending,0,count+1])
+    assert.equal(action(saved),'Climb up')
+    use(saved)
+    assert.equal(saved.climb.i,tower.i)
+  }
+})
+
+test('service stairs stop on release, reverse a landing and resume mid-flight both ways',()=>{
   const s=start();enterHall(s,1,stalls[0])
-  for(const to of [0,2]){
-    select(s,'to'+to)
-    run(s,61)
-    const a=stairPose(s.high.stairs)
+  for(const forward of [-1,1]){
+    step(s);use(s)
+    run(s,144,{forward})
+    const a={x:s.x,y:s.y,z:s.z,q:s.high.stairs.q}
     use(s);use(s)
-    const b=stairPose(s.high.stairs)
-    assert.equal(s.high.stairs.to,1)
-    assert.ok(dist(a,b)<1e-6&&Math.abs(a.y-b.y)<1e-6)
-    replay(s,3);landing(s,1)
+    replay(s,3)
+    assert.deepEqual({x:s.x,y:s.y,z:s.z,q:s.high.stairs.q},a)
+    replay(s,3,{forward:-forward,run:true})
+    use(s);landing(s,1)
   }
   for(const to of [2,1]){
-    select(s,'to'+to)
-    run(s,47);replay(s,5);landing(s,to)
+    step(s);use(s)
+    const input={forward:to-s.high.floor,run:true}
+    run(s,104,input);replay(s,5,input);use(s);landing(s,to)
   }
 })
 
@@ -190,7 +254,7 @@ test('unpaid return by freight and stairs, both desk answers and the choice to l
     run(s,40,{forward:-1});use(s);landing(s,3)
     if(option==='seal'){
       walk(s,stalls[0])
-      for(const i of [2,1,0]){select(s,'to'+i);run(s,144);landing(s,i)}
+      for(const i of [2,1,0])takeStairs(s,i)
     }else{
       walk(s,stalls[1]);select(s,'to0');run(s,375);landing(s,0)
     }
@@ -205,7 +269,7 @@ test('unpaid return by freight and stairs, both desk answers and the choice to l
 })
 
 test('stale or illegal cards, repeated gag input and corrupted marks do not create rewards',()=>{
-  const s=start();enterHall(s,0,stalls[0])
+  const s=start();enterHall(s,0,stalls[2])
   step(s);use(s);assert.equal(choose(s,'to3'),false)
   assert.equal(choose(s,'lining'),false);choose(s,'back')
   walk(s,stalls[3])
@@ -228,13 +292,13 @@ test('cutaway contains player, bag and feet in the halls, on every flight and in
     frameHall(camera,aspect)
     for(const x of [-6.32,6.32])for(const z of [-3.56,4.35])
       for(const y of [0,2.05])inView(camera,x,y,z)
-    for(let i=0;i<3;i++)for(let t=0;t<144;t++){
-      const c={from:i,to:i+1,t,n:144},p=stairPose(c)
-      assert.ok(Math.abs(p.y-14*(i+t/144))<1e-6)
+    for(let q=0;q<=well.ticks*12;q++){
+      const p=stairPoint(q)
       for(const type of ['stairs','lift']){
-        frameHall(camera,aspect,type,p.y)
+        const z=type==='stairs'?p.z:0
+        frameHall(camera,aspect,type,p.y,z)
         for(const dx of [-.56,.56])for(const y of [0,2.05])
-          inView(camera,(type==='stairs'?p.x:0)+dx,p.y+y,.18)
+          inView(camera,(type==='stairs'?p.x:0)+dx,p.y+y,z)
       }
     }
   }

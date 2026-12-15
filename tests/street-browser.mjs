@@ -118,7 +118,7 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
   if(!record){
     await click('pause');await click('mark')
     await p.reload()
-    await click('mute');await click('resume');await tick(2)
+    assert.equal(await p.locator('#audio').textContent(),'Sound off');await click('resume');await tick(2)
     await book('keys');assert.match(await p.locator('#card').innerText(),/Panel van[\s\S]*Club coupé[\s\S]*Panel van[\s\S]*\$4 available/i)
     await pick('select','select-coupe-2');await tick(2)
     await log('restored',/Keys · Club coupé/)

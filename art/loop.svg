@@ -1,246 +1,461 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1100" viewBox="0 0 1440 1100" role="img" aria-label="Loop field guide. Forty-nine blocks, sixteen ladders, the elevated circuit and four Madison stops.">
-<rect x="0" y="0" width="1440" height="1100" fill="#efefef"/>
-<rect x="15" y="15" width="1410" height="1070" stroke="#333" stroke-width="2" fill="none"/>
-<rect x="23" y="23" width="1394" height="1054" stroke="#333" stroke-width="1" fill="none"/>
-<text x="58" y="76" font-size="31" fill="#222" text-anchor="start" font-family="Georgia,serif">THE   LOOP     /     STREET   DEPARTMENT</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1562" viewBox="0 0 1440 1562" role="img" aria-label="Loop field guide. Seventy blocks, four bridges, two Wacker drives, sixteen accessible roofs and four Madison stops.">
+<rect x="0" y="0" width="1440" height="1562" fill="#efefef"/>
+<rect x="15" y="15" width="1410" height="1532" stroke="#333" stroke-width="2" fill="none"/>
+<rect x="23" y="23" width="1394" height="1516" stroke="#333" stroke-width="1" fill="none"/>
+<text x="58" y="76" font-size="31" fill="#222" text-anchor="start" font-family="Georgia,serif">THE   LOOP     /     RIVER   BUSINESS</text>
 <text x="1380" y="74" font-size="17" fill="#222" text-anchor="end" font-family="sans-serif">PROJECT TALKIE     •     CHICAGO     1928</text>
 <rect x="55" y="91" width="1330" height="2" fill="#333"/>
 <text x="149.7735" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">Franklin</text>
-<text x="119" y="168.79999999999998" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Lake</text>
-<rect x="149.2735" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="163.29999999999998" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="630.8" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Lake</text>
+<rect x="149.2735" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="625.3" width="822" height="1" fill="#bdbdbd"/>
 <text x="276.114" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">Wells</text>
-<text x="119" y="271.4" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Randolph</text>
-<rect x="275.614" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="265.9" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="733.4" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Randolph</text>
+<rect x="275.614" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="727.9" width="822" height="1" fill="#bdbdbd"/>
 <text x="401.28599999999994" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">LaSalle</text>
-<text x="119" y="374" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Washington</text>
-<rect x="400.78599999999994" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="368.5" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="836" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Washington</text>
+<rect x="400.78599999999994" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="830.5" width="822" height="1" fill="#bdbdbd"/>
 <text x="526.8" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">Clark</text>
-<text x="119" y="476.6" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Madison</text>
-<rect x="526.3" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="471.1" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="938.6" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Madison</text>
+<rect x="526.3" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="933.1" width="822" height="1" fill="#bdbdbd"/>
 <text x="629.4" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">Dearborn</text>
-<text x="119" y="579.2" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Monroe</text>
-<rect x="628.9" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="573.7" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="1041.2" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Monroe</text>
+<rect x="628.9" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="1035.7" width="822" height="1" fill="#bdbdbd"/>
 <text x="732" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">State</text>
-<text x="119" y="708.2765" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Adams</text>
-<rect x="731.5" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="702.7765" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="1170.2765" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Adams</text>
+<rect x="731.5" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="1164.7765" width="822" height="1" fill="#bdbdbd"/>
 <text x="834.6" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">Wabash</text>
-<text x="119" y="837.0965000000001" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Jackson</text>
-<rect x="834.1" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="831.5965000000001" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="1299.0965" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Jackson</text>
+<rect x="834.1" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="1293.5965" width="822" height="1" fill="#bdbdbd"/>
 <text x="937.2" y="129" font-size="18" fill="#222" text-anchor="middle" font-family="Georgia,serif">Michigan</text>
-<text x="119" y="965.9165" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Van Buren</text>
-<rect x="936.7" y="145" width="1" height="836" fill="#bdbdbd"/>
-<rect x="132" y="960.4165" width="822" height="1" fill="#bdbdbd"/>
-<rect x="166.87350000000004" y="180.9" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
-<rect x="293.21399999999994" y="180.9" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
-<rect x="418.3859999999999" y="180.9" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
-<rect x="166.87350000000004" y="283.5" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
-<rect x="293.21399999999994" y="283.5" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
-<rect x="418.3859999999999" y="283.5" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
-<rect x="166.87350000000004" y="386.1" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
-<rect x="293.21399999999994" y="386.1" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
-<rect x="418.3859999999999" y="386.1" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
-<rect x="166.87350000000004" y="488.7" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
-<rect x="293.21399999999994" y="488.7" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
-<rect x="418.3859999999999" y="488.7" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
-<rect x="166.87350000000004" y="591.3" width="92.14049999999996" height="94.87650000000002" fill="#d4d4d4"/>
-<rect x="293.21399999999994" y="591.3" width="90.97200000000001" height="94.87650000000002" fill="#d4d4d4"/>
-<rect x="418.3859999999999" y="591.3" width="91.31400000000002" height="94.87650000000002" fill="#d4d4d4"/>
-<rect x="543.9" y="591.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
-<rect x="646.5" y="591.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
-<rect x="749.1" y="591.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
-<rect x="851.7" y="591.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
-<rect x="166.87350000000004" y="720.3765000000001" width="92.14049999999996" height="94.62" fill="#d4d4d4"/>
-<rect x="293.21399999999994" y="720.3765000000001" width="90.97200000000001" height="94.62" fill="#d4d4d4"/>
-<rect x="418.3859999999999" y="720.3765000000001" width="91.31400000000002" height="94.62" fill="#d4d4d4"/>
-<rect x="543.9" y="720.3765000000001" width="68.4" height="94.62" fill="#d4d4d4"/>
-<rect x="646.5" y="720.3765000000001" width="68.4" height="94.62" fill="#d4d4d4"/>
-<rect x="749.1" y="720.3765000000001" width="68.4" height="94.62" fill="#d4d4d4"/>
-<rect x="851.7" y="720.3765000000001" width="68.4" height="94.62" fill="#d4d4d4"/>
-<rect x="166.87350000000004" y="849.1965" width="92.14049999999996" height="94.61999999999998" fill="#d4d4d4"/>
-<rect x="293.21399999999994" y="849.1965" width="90.97200000000001" height="94.61999999999998" fill="#d4d4d4"/>
-<rect x="418.3859999999999" y="849.1965" width="91.31400000000002" height="94.61999999999998" fill="#d4d4d4"/>
-<rect x="543.9" y="849.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
-<rect x="646.5" y="849.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
-<rect x="749.1" y="849.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
-<rect x="851.7" y="849.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
-<rect x="543.9" y="180.9" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="578.1" y="219.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">29 m</text>
-<rect x="571.1" y="175.62" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="178.62" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="181.62" width="14" height="1.7" fill="#111"/>
-<rect x="646.5" y="180.9" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="680.7" y="219.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">46 m</text>
-<rect x="673.7" y="175.62" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="178.62" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="181.62" width="14" height="1.7" fill="#111"/>
-<rect x="749.1" y="180.9" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="783.3" y="219.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">22 m</text>
-<rect x="776.3" y="175.62" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="178.62" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="181.62" width="14" height="1.7" fill="#111"/>
-<rect x="851.7" y="180.9" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="885.9" y="219.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">38 m</text>
-<rect x="878.9" y="175.62" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="178.62" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="181.62" width="14" height="1.7" fill="#111"/>
-<rect x="543.9" y="283.5" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="578.1" y="321.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">16 m</text>
-<rect x="571.1" y="278.22" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="281.22" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="284.22" width="14" height="1.7" fill="#111"/>
-<rect x="646.5" y="283.5" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="680.7" y="321.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">32 m</text>
-<rect x="673.7" y="278.22" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="281.22" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="284.22" width="14" height="1.7" fill="#111"/>
-<rect x="749.1" y="283.5" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="783.3" y="321.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">24 m</text>
-<rect x="776.3" y="278.22" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="281.22" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="284.22" width="14" height="1.7" fill="#111"/>
-<rect x="851.7" y="283.5" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="885.9" y="321.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">51 m</text>
-<rect x="878.9" y="278.22" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="281.22" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="284.22" width="14" height="1.7" fill="#111"/>
-<rect x="543.9" y="386.1" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="578.1" y="424.3" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">44 m</text>
-<rect x="571.1" y="380.82" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="383.82" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="386.82" width="14" height="1.7" fill="#111"/>
-<rect x="646.5" y="386.1" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="680.7" y="424.3" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">19 m</text>
-<rect x="673.7" y="380.82" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="383.82" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="386.82" width="14" height="1.7" fill="#111"/>
-<rect x="749.1" y="386.1" width="68.4" height="68.4" fill="#555"/>
-<text x="783.3" y="424.3" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">42 m</text>
-<rect x="776.3" y="380.82" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="383.82" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="386.82" width="14" height="1.7" fill="#111"/>
-<rect x="851.7" y="386.1" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="885.9" y="424.3" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">17 m</text>
-<rect x="878.9" y="380.82" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="383.82" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="386.82" width="14" height="1.7" fill="#111"/>
-<rect x="543.9" y="488.7" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="578.1" y="526.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">25 m</text>
-<rect x="571.1" y="483.42" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="486.42" width="14" height="1.7" fill="#111"/>
-<rect x="571.1" y="489.42" width="14" height="1.7" fill="#111"/>
-<rect x="646.5" y="488.7" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="680.7" y="526.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">39 m</text>
-<rect x="673.7" y="483.42" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="486.42" width="14" height="1.7" fill="#111"/>
-<rect x="673.7" y="489.42" width="14" height="1.7" fill="#111"/>
-<rect x="749.1" y="488.7" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="783.3" y="526.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">28 m</text>
-<rect x="776.3" y="483.42" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="486.42" width="14" height="1.7" fill="#111"/>
-<rect x="776.3" y="489.42" width="14" height="1.7" fill="#111"/>
-<rect x="851.7" y="488.7" width="68.4" height="68.4" fill="#bfbfbf"/>
-<text x="885.9" y="526.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">35 m</text>
-<rect x="878.9" y="483.42" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="486.42" width="14" height="1.7" fill="#111"/>
-<rect x="878.9" y="489.42" width="14" height="1.7" fill="#111"/>
-<polygon points="307.5,163.8 313.2,163.8 318.9,163.8 324.6,163.8 330.3,163.8 336.0,163.8 341.7,163.8 347.4,163.8 353.1,163.8 358.8,163.8 364.5,163.8 370.2,163.8 375.9,163.8 381.6,163.8 387.3,163.8 393.0,163.8 398.7,163.8 404.4,163.8 410.1,163.8 415.8,163.8 421.5,163.8 427.2,163.8 432.9,163.8 438.6,163.8 444.3,163.8 450.0,163.8 455.7,163.8 461.4,163.8 467.1,163.8 472.8,163.8 478.5,163.8 484.2,163.8 489.9,163.8 495.6,163.8 501.3,163.8 507.0,163.8 512.7,163.8 518.4,163.8 524.1,163.8 529.8,163.8 535.5,163.8 541.2,163.8 546.9,163.8 552.6,163.8 558.3,163.8 564.0,163.8 569.7,163.8 575.4,163.8 581.1,163.8 586.8,163.8 592.5,163.8 598.2,163.8 603.9,163.8 609.6,163.8 615.3,163.8 621.0,163.8 626.7,163.8 632.4,163.8 638.1,163.8 643.8,163.8 649.5,163.8 655.2,163.8 660.9,163.8 666.6,163.8 672.3,163.8 678.0,163.8 683.7,163.8 689.4,163.8 695.1,163.8 700.8,163.8 706.5,163.8 712.2,163.8 717.9,163.8 723.6,163.8 729.3,163.8 735.0,163.8 740.7,163.8 746.4,163.8 752.1,163.8 757.8,163.8 763.5,163.8 769.2,163.8 774.9,163.8 780.6,163.8 786.3,163.8 792.0,163.8 797.7,163.8 803.4,163.8 809.0,164.3 814.5,165.9 819.6,168.4 824.2,171.8 828.1,176.0 831.1,180.8 833.3,186.1 834.4,191.6 834.6,197.3 834.6,203.0 834.6,208.7 834.6,214.4 834.6,220.1 834.6,225.8 834.6,231.5 834.6,237.2 834.6,242.9 834.6,248.6 834.6,254.3 834.6,260.0 834.6,265.7 834.6,271.4 834.6,277.1 834.6,282.8 834.6,288.5 834.6,294.2 834.6,299.9 834.6,305.6 834.6,311.3 834.6,317.0 834.6,322.7 834.6,328.4 834.6,334.1 834.6,339.8 834.6,345.5 834.6,351.2 834.6,356.9 834.6,362.6 834.6,368.3 834.6,374.0 834.6,379.7 834.6,385.4 834.6,391.1 834.6,396.8 834.6,402.5 834.6,408.2 834.6,413.9 834.6,419.6 834.6,425.3 834.6,431.0 834.6,436.7 834.6,442.4 834.6,448.1 834.6,453.8 834.6,459.5 834.6,465.2 834.6,470.9 834.6,476.6 834.6,482.3 834.6,488.0 834.6,493.7 834.6,499.4 834.6,505.1 834.6,510.8 834.6,516.5 834.6,522.2 834.6,527.9 834.6,533.6 834.6,539.3 834.6,545.0 834.6,550.7 834.6,556.4 834.6,562.1 834.6,567.8 834.6,573.5 834.6,579.2 834.6,584.9 834.6,590.6 834.6,596.3 834.6,602.0 834.6,607.7 834.6,613.4 834.6,619.1 834.6,624.8 834.6,630.5 834.6,636.2 834.6,641.9 834.6,647.6 834.6,653.3 834.6,659.0 834.6,664.7 834.6,670.4 834.6,676.1 834.6,681.8 834.6,687.5 834.6,693.2 834.6,698.9 834.6,704.6 834.6,710.3 834.6,716.0 834.6,721.7 834.6,727.4 834.6,733.1 834.6,738.8 834.6,744.5 834.6,750.2 834.6,755.9 834.6,761.6 834.6,767.3 834.6,773.0 834.6,778.7 834.6,784.4 834.6,790.1 834.6,795.8 834.6,801.5 834.6,807.2 834.6,812.9 834.6,818.6 834.6,824.3 834.6,830.0 834.6,835.7 834.6,841.4 834.6,847.1 834.6,852.8 834.6,858.5 834.6,864.2 834.6,869.9 834.6,875.6 834.6,881.3 834.6,887.0 834.6,892.7 834.6,898.4 834.6,904.1 834.6,909.8 834.6,915.5 834.6,921.2 834.6,926.9 834.5,932.6 833.4,938.2 831.3,943.5 828.3,948.4 824.5,952.6 820.0,956.1 815.0,958.7 809.5,960.3 803.8,960.9 798.1,960.9 792.4,960.9 786.7,960.9 781.0,960.9 775.3,960.9 769.6,960.9 763.9,960.9 758.2,960.9 752.5,960.9 746.8,960.9 741.1,960.9 735.4,960.9 729.7,960.9 724.0,960.9 718.3,960.9 712.6,960.9 706.9,960.9 701.2,960.9 695.5,960.9 689.8,960.9 684.1,960.9 678.4,960.9 672.7,960.9 667.0,960.9 661.3,960.9 655.6,960.9 649.9,960.9 644.2,960.9 638.5,960.9 632.8,960.9 627.1,960.9 621.4,960.9 615.7,960.9 610.0,960.9 604.3,960.9 598.6,960.9 592.9,960.9 587.2,960.9 581.5,960.9 575.8,960.9 570.1,960.9 564.4,960.9 558.7,960.9 553.0,960.9 547.3,960.9 541.6,960.9 535.9,960.9 530.2,960.9 524.5,960.9 518.8,960.9 513.1,960.9 507.4,960.9 501.7,960.9 496.0,960.9 490.3,960.9 484.6,960.9 478.9,960.9 473.2,960.9 467.5,960.9 461.8,960.9 456.1,960.9 450.4,960.9 444.7,960.9 439.0,960.9 433.3,960.9 427.6,960.9 421.9,960.9 416.2,960.9 410.5,960.9 404.8,960.9 399.1,960.9 393.4,960.9 387.7,960.9 382.0,960.9 376.3,960.9 370.6,960.9 364.9,960.9 359.2,960.9 353.5,960.9 347.8,960.9 342.1,960.9 336.4,960.9 330.7,960.9 325.0,960.9 319.3,960.9 313.6,960.9 307.9,960.9 302.3,960.5 296.8,959.0 291.6,956.6 287.0,953.3 283.0,949.2 279.9,944.5 277.6,939.2 276.4,933.7 276.1,928.0 276.1,922.3 276.1,916.6 276.1,910.9 276.1,905.2 276.1,899.5 276.1,893.8 276.1,888.1 276.1,882.4 276.1,876.7 276.1,871.0 276.1,865.3 276.1,859.6 276.1,853.9 276.1,848.2 276.1,842.5 276.1,836.8 276.1,831.1 276.1,825.4 276.1,819.7 276.1,814.0 276.1,808.3 276.1,802.6 276.1,796.9 276.1,791.2 276.1,785.5 276.1,779.8 276.1,774.1 276.1,768.4 276.1,762.7 276.1,757.0 276.1,751.3 276.1,745.6 276.1,739.9 276.1,734.2 276.1,728.5 276.1,722.8 276.1,717.1 276.1,711.4 276.1,705.7 276.1,700.0 276.1,694.3 276.1,688.6 276.1,682.9 276.1,677.2 276.1,671.5 276.1,665.8 276.1,660.1 276.1,654.4 276.1,648.7 276.1,643.0 276.1,637.3 276.1,631.6 276.1,625.9 276.1,620.2 276.1,614.5 276.1,608.8 276.1,603.1 276.1,597.4 276.1,591.7 276.1,586.0 276.1,580.3 276.1,574.6 276.1,568.9 276.1,563.2 276.1,557.5 276.1,551.8 276.1,546.1 276.1,540.4 276.1,534.7 276.1,529.0 276.1,523.3 276.1,517.6 276.1,511.9 276.1,506.2 276.1,500.5 276.1,494.8 276.1,489.1 276.1,483.4 276.1,477.7 276.1,472.0 276.1,466.3 276.1,460.6 276.1,454.9 276.1,449.2 276.1,443.5 276.1,437.8 276.1,432.1 276.1,426.4 276.1,420.7 276.1,415.0 276.1,409.3 276.1,403.6 276.1,397.9 276.1,392.2 276.1,386.5 276.1,380.8 276.1,375.1 276.1,369.4 276.1,363.7 276.1,358.0 276.1,352.3 276.1,346.6 276.1,340.9 276.1,335.2 276.1,329.5 276.1,323.8 276.1,318.1 276.1,312.4 276.1,306.7 276.1,301.0 276.1,295.3 276.1,289.6 276.1,283.9 276.1,278.2 276.1,272.5 276.1,266.8 276.1,261.1 276.1,255.4 276.1,249.7 276.1,244.0 276.1,238.3 276.1,232.6 276.1,226.9 276.1,221.2 276.1,215.5 276.1,209.8 276.1,204.1 276.1,198.4 276.2,192.7 277.2,187.1 279.1,181.7 282.0,176.8 285.8,172.5 290.2,169.0 295.2,166.3 300.6,164.6 306.3,163.8" fill="none" stroke="#323232" stroke-width="6" stroke-dasharray="6 4"/>
-<rect x="761.2" y="377.395" width="10" height="10" fill="#fff"/>
-<rect x="763.2" y="379.395" width="6" height="6" fill="#111"/>
-<rect x="795.4" y="377.395" width="10" height="10" fill="#fff"/>
-<rect x="797.4" y="379.395" width="6" height="6" fill="#111"/>
-<rect x="713.7475" y="401.05" width="10" height="10" fill="#fff"/>
-<rect x="715.7475" y="403.05" width="6" height="6" fill="#111"/>
-<rect x="692.8" y="350.605" width="10" height="10" fill="#fff"/>
-<rect x="694.8" y="352.605" width="6" height="6" fill="#111"/>
-<text x="683.55" y="340.5" font-size="12" fill="#222" text-anchor="middle" font-family="Georgia,serif">Motor</text>
-<text x="680.7" y="406.05" font-size="12" fill="#222" text-anchor="middle" font-family="Georgia,serif">Finch</text>
-<text x="769.05" y="403.2" font-size="11" fill="#fff" text-anchor="middle" font-family="Georgia">Lobby</text>
-<text x="800.4" y="403.2" font-size="11" fill="#fff" text-anchor="middle" font-family="Georgia">Ship</text>
-<rect x="179.10000000000002" y="469.6" width="535.8000000000001" height="1.75" fill="#171717"/>
-<rect x="179.10000000000002" y="473.6" width="535.8000000000001" height="1.75" fill="#171717"/>
-<circle cx="697.2015" cy="471.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="697.2015" y="476.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
-<text x="680.7" y="454.5" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">State</text>
-<circle cx="480.54449999999997" cy="471.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="480.54449999999997" y="476.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
-<text x="464.04299999999995" y="454.5" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">Clark</text>
-<circle cx="355.20149999999995" cy="471.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="355.20149999999995" y="476.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
-<text x="338.7" y="454.5" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">LaSalle</text>
-<circle cx="229.44525" cy="471.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="229.44525" y="476.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
-<text x="212.94375000000002" y="454.5" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">Franklin</text>
-<circle cx="739" cy="377.55" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="739" y="382.55" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">S</text>
-<circle cx="1016" cy="153" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="158" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">S</text>
-<text x="1043" y="158" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Start on State</text>
-<text x="1043" y="182" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">The Boss’s sedan is ahead.</text>
-<circle cx="741.405" cy="284.925" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="741.405" y="289.925" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">1</text>
-<circle cx="1016" cy="226" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="231" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">1</text>
-<text x="1043" y="231" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The Velvet Paw</text>
-<text x="1043" y="255" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Enter on State. Ask for Alma.</text>
-<circle cx="783.3" cy="434.55" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="783.3" y="439.55" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">2</text>
-<circle cx="1016" cy="299" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="304" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">2</text>
-<text x="1043" y="304" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The High Hat</text>
-<text x="1043" y="328" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Lift, stairs or escape.</text>
-<circle cx="821.49" cy="323.4" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="821.49" y="328.4" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">3</text>
-<circle cx="1016" cy="372" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="377" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">3</text>
-<text x="1043" y="377" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The Blind Canary</text>
-<text x="1043" y="401" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Meet beneath the tracks.</text>
-<circle cx="713.6" cy="377.55" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="713.6" y="382.55" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">P</text>
-<circle cx="1016" cy="445" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="450" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">P</text>
-<text x="1043" y="450" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The print shop</text>
-<text x="1043" y="474" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Night run refills.</text>
-<circle cx="162.74099999999999" cy="530.025" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="162.74099999999999" y="535.025" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">A</text>
-<circle cx="1016" cy="518" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="523" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">A</text>
-<text x="1043" y="523" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The Clarion</text>
-<text x="1043" y="547" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Room notice on Franklin.</text>
-<circle cx="692.1" cy="716.6715" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="692.1" y="721.6715" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">B</text>
-<circle cx="1016" cy="591" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="596" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">B</text>
-<text x="1043" y="596" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Arcade Flats</text>
-<text x="1043" y="620" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Room notice on Adams.</text>
-<circle cx="414.111" cy="314.85" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="414.111" y="319.85" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">C</text>
-<circle cx="1016" cy="664" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="669" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">C</text>
-<text x="1043" y="669" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Exchange</text>
-<text x="1043" y="693" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">LaSalle south of Randolph.</text>
-<circle cx="289.3665" cy="767.6865" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="289.3665" y="772.6865" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">D</text>
-<circle cx="1016" cy="737" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="742" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">D</text>
-<text x="1043" y="742" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Quincy</text>
-<text x="1043" y="766" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">On Wells under the elevated.</text>
-<circle cx="598.05" cy="947.949" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="598.05" y="952.949" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">E</text>
-<circle cx="1016" cy="810" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
-<text x="1016" y="815" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">E</text>
-<text x="1043" y="815" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Van Buren</text>
-<text x="1043" y="839" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Printing depot west of State.</text>
-<text x="1002" y="902" font-size="20" fill="#222" text-anchor="start" font-family="Georgia,serif">▪    Walk-in door      ≡    Roof ladder</text>
-<text x="1002" y="935" font-size="20" fill="#222" text-anchor="start" font-family="Georgia,serif">┄┄  Elevated circuit</text>
-<text x="1002" y="968" font-size="20" fill="#222" text-anchor="start" font-family="Georgia,serif">═   Madison line   /   28   Stop</text>
-<rect x="55" y="1006" width="1330" height="1" fill="#777"/>
-<text x="60" y="1044" font-size="15" fill="#222" text-anchor="start" font-family="sans-serif">NORTH IS UP    /    BLOCKS COMPRESSED    /    HEIGHTS IN GAME METRES    /    FICTIONAL ADDRESSES</text>
-<text x="1378" y="1044" font-size="18" fill="#222" text-anchor="end" font-family="Georgia,serif">Plate 03</text>
+<text x="119" y="1427.9165" font-size="14" fill="#222" text-anchor="end" font-family="Georgia,serif">Van Buren</text>
+<rect x="936.7" y="145" width="1" height="1298" fill="#bdbdbd"/>
+<rect x="132" y="1422.4165" width="822" height="1" fill="#bdbdbd"/>
+<text x="119" y="169.10000000000002" font-size="15" fill="#222" text-anchor="end" font-family="Georgia,serif">Grand</text>
+<rect x="132" y="163.60000000000002" width="822" height="1" fill="#aaa"/>
+<text x="119" y="271.69999999999993" font-size="15" fill="#222" text-anchor="end" font-family="Georgia,serif">Illinois</text>
+<rect x="132" y="266.19999999999993" width="822" height="1" fill="#aaa"/>
+<text x="119" y="374.3" font-size="15" fill="#222" text-anchor="end" font-family="Georgia,serif">Kinzie</text>
+<rect x="132" y="368.8" width="822" height="1" fill="#aaa"/>
+<text x="119" y="528.2" font-size="15" fill="#222" text-anchor="end" font-family="Georgia,serif">Wacker</text>
+<rect x="132" y="522.7" width="822" height="1" fill="#aaa"/>
+<rect x="132" y="386.4" width="822" height="119.7" fill="#3a3a3a"/>
+<rect x="133.7735" y="386.4" width="32" height="119.7" fill="#eee"/>
+<rect x="137.7735" y="386.4" width="2" height="119.7" fill="#555"/>
+<rect x="161.7735" y="386.4" width="2" height="119.7" fill="#555"/>
+<rect x="260.114" y="386.4" width="32" height="119.7" fill="#eee"/>
+<rect x="264.114" y="386.4" width="2" height="119.7" fill="#555"/>
+<rect x="288.114" y="386.4" width="2" height="119.7" fill="#555"/>
+<rect x="716" y="386.4" width="32" height="119.7" fill="#eee"/>
+<rect x="720" y="386.4" width="2" height="119.7" fill="#555"/>
+<rect x="744" y="386.4" width="2" height="119.7" fill="#555"/>
+<rect x="921.2" y="386.4" width="32" height="119.7" fill="#eee"/>
+<rect x="925.2" y="386.4" width="2" height="119.7" fill="#555"/>
+<rect x="949.2" y="386.4" width="2" height="119.7" fill="#555"/>
+<text x="504" y="453.25" font-size="20" fill="#fff" text-anchor="middle" font-family="Georgia">C H I C A G O       R I V E R</text>
+<rect x="132" y="508.95" width="822" height="28.5" fill="#a6a6a6"/>
+<text x="119" y="545.2" font-size="12" fill="#222" text-anchor="end" font-family="Georgia,serif">Two decks</text>
+<rect x="166.87350000000004" y="181.19999999999993" width="92.14049999999996" height="68.4" fill="#ccc"/>
+<rect x="293.21399999999994" y="181.19999999999993" width="90.97200000000001" height="68.4" fill="#ccc"/>
+<rect x="418.3859999999999" y="181.19999999999993" width="91.31400000000002" height="68.4" fill="#ccc"/>
+<rect x="543.9" y="181.19999999999993" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="646.5" y="181.19999999999993" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="749.1" y="181.19999999999993" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="851.7" y="181.19999999999993" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="166.87350000000004" y="283.79999999999995" width="92.14049999999996" height="68.4" fill="#ccc"/>
+<rect x="293.21399999999994" y="283.79999999999995" width="90.97200000000001" height="68.4" fill="#ccc"/>
+<rect x="418.3859999999999" y="283.79999999999995" width="91.31400000000002" height="68.4" fill="#ccc"/>
+<rect x="543.9" y="283.79999999999995" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="646.5" y="283.79999999999995" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="749.1" y="283.79999999999995" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="851.7" y="283.79999999999995" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="166.87350000000004" y="540.3" width="92.14049999999996" height="68.4" fill="#ccc"/>
+<rect x="293.21399999999994" y="540.3" width="90.97200000000001" height="68.4" fill="#ccc"/>
+<rect x="418.3859999999999" y="540.3" width="91.31400000000002" height="68.4" fill="#ccc"/>
+<rect x="543.9" y="540.3" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="646.5" y="540.3" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="749.1" y="540.3" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="851.7" y="540.3" width="68.4" height="68.4" fill="#ccc"/>
+<rect x="389.28599999999994" y="540.3" width="24" height="68.4" fill="#555"/>
+<text x="401.28599999999994" y="580.5" font-size="22" fill="#fff" text-anchor="middle" font-family="sans-serif">↑</text>
+<rect x="822.6" y="540.3" width="24" height="68.4" fill="#555"/>
+<text x="834.6" y="580.5" font-size="22" fill="#fff" text-anchor="middle" font-family="sans-serif">↑</text>
+<text x="318.75" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">≡</text>
+<text x="341.55" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">↕</text>
+<text x="606.6" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">≡</text>
+<text x="558.15" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">↕</text>
+<text x="717.75" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">≡</text>
+<text x="754.8" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">↕</text>
+<text x="883.05" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">≡</text>
+<text x="905.85" y="521.5" font-size="20" fill="#222" text-anchor="middle" font-family="Georgia,serif">↕</text>
+<rect x="766.05" y="609.69" width="6" height="6" fill="#555"/>
+<rect x="766.05" y="276.80999999999995" width="6" height="6" fill="#555"/>
+<rect x="660.6" y="533.31" width="6" height="6" fill="#555"/>
+<rect x="566.55" y="533.31" width="6" height="6" fill="#555"/>
+<rect x="555.15" y="276.80999999999995" width="6" height="6" fill="#555"/>
+<rect x="595.05" y="353.19" width="6" height="6" fill="#555"/>
+<rect x="446.79299999999995" y="609.69" width="6" height="6" fill="#555"/>
+<rect x="321.45" y="609.69" width="6" height="6" fill="#555"/>
+<rect x="195.69375000000002" y="609.69" width="6" height="6" fill="#555"/>
+<rect x="195.69375000000002" y="276.80999999999995" width="6" height="6" fill="#555"/>
+<rect x="321.45" y="276.80999999999995" width="6" height="6" fill="#555"/>
+<rect x="446.79299999999995" y="276.80999999999995" width="6" height="6" fill="#555"/>
+<rect x="868.65" y="276.80999999999995" width="6" height="6" fill="#555"/>
+<rect x="766.05" y="174.20999999999992" width="6" height="6" fill="#555"/>
+<rect x="446.79299999999995" y="250.59000000000003" width="6" height="6" fill="#555"/>
+<rect x="663.45" y="250.59000000000003" width="6" height="6" fill="#555"/>
+<rect x="195.69375000000002" y="250.59000000000003" width="6" height="6" fill="#555"/>
+<rect x="868.65" y="609.69" width="6" height="6" fill="#555"/>
+<rect x="321.45" y="174.20999999999992" width="6" height="6" fill="#555"/>
+<rect x="224.19374999999997" y="533.31" width="6" height="6" fill="#555"/>
+<circle cx="777.6" cy="536.31" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="777.6" y="541.31" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">4</text>
+<circle cx="1016" cy="148" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="153" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">4</text>
+<text x="1043" y="152" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Pike’s Ticket Office</text>
+<text x="1043" y="172" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Upper Wacker · Start with ticket 16.</text>
+<text x="783.3" y="568.81" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Pike</text>
+<circle cx="769.05" cy="356.19" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="769.05" y="361.19" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">5</text>
+<circle cx="1016" cy="200" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="205" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">5</text>
+<text x="1043" y="204" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Kinzie Wharf</text>
+<text x="1043" y="224" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Kinzie · Pick one of the hats.</text>
+<text x="783.3" y="331.69" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Wharf</text>
+<circle cx="689.25" cy="536.31" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="689.25" y="541.31" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">6</text>
+<circle cx="1016" cy="252" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="257" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">6</text>
+<text x="1043" y="256" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Pay Window</text>
+<text x="1043" y="276" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Lower Wacker · Settle the wages.</text>
+<text x="680.7" y="568.81" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Pay</text>
+<circle cx="706.35" cy="511.8" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="706.35" y="516.8" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">7</text>
+<circle cx="1016" cy="304" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="309" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">7</text>
+<text x="1043" y="308" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Parade Stand</text>
+<text x="1043" y="328" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Upper Wacker · Look for Pip.</text>
+<text x="706.35" y="490.15" font-size="14" fill="#fff" text-anchor="middle" font-family="Georgia">Pip</text>
+<circle cx="583.8" cy="536.31" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="583.8" y="541.31" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">8</text>
+<circle cx="1016" cy="356" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="361" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">8</text>
+<text x="1043" y="360" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Rotary Press</text>
+<text x="1043" y="380" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Lower Wacker · Pick up proofs.</text>
+<text x="578.1" y="568.81" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Press</text>
+<circle cx="680.7" cy="356.19" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="680.7" y="361.19" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">9</text>
+<circle cx="1016" cy="408" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="413" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">9</text>
+<text x="1043" y="412" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Vacant Lot</text>
+<text x="1043" y="432" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Kinzie · Turn the sign around.</text>
+<text x="680.7" y="331.69" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Lot</text>
+<circle cx="578.1" cy="356.19" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="578.1" y="361.19" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">10</text>
+<circle cx="1016" cy="460" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="465" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">10</text>
+<text x="1043" y="464" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Moonlight Theatre</text>
+<text x="1043" y="484" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Kinzie · Decide who holds the key.</text>
+<text x="578.1" y="331.69" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Show</text>
+<circle cx="578.1" cy="279.80999999999995" r="10" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="578.1" y="284.80999999999995" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">11</text>
+<circle cx="1016" cy="512" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="517" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">11</text>
+<text x="1043" y="516" font-size="21" fill="#222" text-anchor="start" font-family="Georgia,serif">Calico House</text>
+<text x="1043" y="536" font-size="15" fill="#555" text-anchor="start" font-family="sans-serif">Illinois · Find beds for six.</text>
+<text x="578.1" y="312.30999999999995" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Beds</text>
+<rect x="457.25" y="532.31" width="8" height="8" fill="#222"/>
+<text x="464.04299999999995" y="568.81" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Fish</text>
+<rect x="363.2" y="532.31" width="8" height="8" fill="#222"/>
+<text x="338.7" y="568.81" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Records</text>
+<rect x="209.29999999999995" y="532.31" width="8" height="8" fill="#222"/>
+<text x="212.94375000000002" y="560.26" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Lunch</text>
+<rect x="212.14999999999998" y="352.19" width="8" height="8" fill="#222"/>
+<text x="212.94375000000002" y="331.69" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Wash</text>
+<rect x="331.84999999999997" y="352.19" width="8" height="8" fill="#222"/>
+<text x="338.7" y="331.69" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Clock</text>
+<rect x="460.09999999999997" y="352.19" width="8" height="8" fill="#222"/>
+<text x="464.04299999999995" y="331.69" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Hats</text>
+<rect x="881.9" y="352.19" width="8" height="8" fill="#222"/>
+<text x="885.9" y="331.69" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Tea</text>
+<rect x="776.45" y="249.59000000000003" width="8" height="8" fill="#222"/>
+<text x="783.3" y="229.09000000000003" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Photo</text>
+<rect x="457.25" y="173.20999999999992" width="8" height="8" fill="#222"/>
+<text x="464.04299999999995" y="209.70999999999992" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Bells</text>
+<rect x="676.7" y="173.20999999999992" width="8" height="8" fill="#222"/>
+<text x="680.7" y="209.70999999999992" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Tailor</text>
+<rect x="209.29999999999995" y="173.20999999999992" width="8" height="8" fill="#222"/>
+<text x="212.94375000000002" y="209.70999999999992" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Bakery</text>
+<rect x="859.1" y="532.31" width="8" height="8" fill="#222"/>
+<text x="885.9" y="568.81" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Brass</text>
+<rect x="331.84999999999997" y="249.59000000000003" width="8" height="8" fill="#222"/>
+<text x="338.7" y="229.09000000000003" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Rope</text>
+<rect x="200.75" y="532.31" width="8" height="8" fill="#222"/>
+<text x="212.94375000000002" y="585.91" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia">Coal</text>
+<text x="1002" y="562" font-size="19" fill="#222" text-anchor="start" font-family="Georgia,serif">≡  Stairs     ↕  Lift     ↑  Freight ramp</text>
+<text x="1002" y="584" font-size="15" fill="#222" text-anchor="start" font-family="Georgia,serif">Small squares mark shop and side doors.</text>
+<rect x="1002" y="596" width="369" height="1" fill="#777"/>
+<rect x="166.87350000000004" y="642.9" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
+<rect x="293.21399999999994" y="642.9" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
+<rect x="418.3859999999999" y="642.9" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
+<rect x="166.87350000000004" y="745.5" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
+<rect x="293.21399999999994" y="745.5" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
+<rect x="418.3859999999999" y="745.5" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
+<rect x="166.87350000000004" y="848.1" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
+<rect x="293.21399999999994" y="848.1" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
+<rect x="418.3859999999999" y="848.1" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
+<rect x="166.87350000000004" y="950.7" width="92.14049999999996" height="68.4" fill="#d4d4d4"/>
+<rect x="293.21399999999994" y="950.7" width="90.97200000000001" height="68.4" fill="#d4d4d4"/>
+<rect x="418.3859999999999" y="950.7" width="91.31400000000002" height="68.4" fill="#d4d4d4"/>
+<rect x="166.87350000000004" y="1053.3" width="92.14049999999996" height="94.87650000000002" fill="#d4d4d4"/>
+<rect x="293.21399999999994" y="1053.3" width="90.97200000000001" height="94.87650000000002" fill="#d4d4d4"/>
+<rect x="418.3859999999999" y="1053.3" width="91.31400000000002" height="94.87650000000002" fill="#d4d4d4"/>
+<rect x="543.9" y="1053.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
+<rect x="646.5" y="1053.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
+<rect x="749.1" y="1053.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
+<rect x="851.7" y="1053.3" width="68.4" height="94.87650000000002" fill="#d4d4d4"/>
+<rect x="166.87350000000004" y="1182.3765" width="92.14049999999996" height="94.62" fill="#d4d4d4"/>
+<rect x="293.21399999999994" y="1182.3765" width="90.97200000000001" height="94.62" fill="#d4d4d4"/>
+<rect x="418.3859999999999" y="1182.3765" width="91.31400000000002" height="94.62" fill="#d4d4d4"/>
+<rect x="543.9" y="1182.3765" width="68.4" height="94.62" fill="#d4d4d4"/>
+<rect x="646.5" y="1182.3765" width="68.4" height="94.62" fill="#d4d4d4"/>
+<rect x="749.1" y="1182.3765" width="68.4" height="94.62" fill="#d4d4d4"/>
+<rect x="851.7" y="1182.3765" width="68.4" height="94.62" fill="#d4d4d4"/>
+<rect x="166.87350000000004" y="1311.1965" width="92.14049999999996" height="94.61999999999998" fill="#d4d4d4"/>
+<rect x="293.21399999999994" y="1311.1965" width="90.97200000000001" height="94.61999999999998" fill="#d4d4d4"/>
+<rect x="418.3859999999999" y="1311.1965" width="91.31400000000002" height="94.61999999999998" fill="#d4d4d4"/>
+<rect x="543.9" y="1311.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
+<rect x="646.5" y="1311.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
+<rect x="749.1" y="1311.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
+<rect x="851.7" y="1311.1965" width="68.4" height="94.61999999999998" fill="#d4d4d4"/>
+<rect x="543.9" y="642.9" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="578.1" y="681.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">29 m</text>
+<rect x="571.1" y="637.62" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="640.62" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="643.62" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="710.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="713.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="716.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="646.5" y="642.9" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="680.7" y="681.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">46 m</text>
+<rect x="673.7" y="637.62" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="640.62" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="643.62" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="710.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="713.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="716.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="749.1" y="642.9" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="783.3" y="681.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">22 m</text>
+<rect x="776.3" y="637.62" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="640.62" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="643.62" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="710.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="713.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="716.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="851.7" y="642.9" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="885.9" y="681.1" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">38 m</text>
+<rect x="878.9" y="637.62" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="640.62" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="643.62" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="710.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="713.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="716.5799999999999" width="14" height="1.7" fill="#111"/>
+<rect x="543.9" y="745.5" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="578.1" y="783.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">16 m</text>
+<rect x="571.1" y="740.22" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="743.22" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="746.22" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="813.18" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="816.18" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="819.18" width="14" height="1.7" fill="#111"/>
+<rect x="646.5" y="745.5" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="680.7" y="783.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">32 m</text>
+<rect x="673.7" y="740.22" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="743.22" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="746.22" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="813.18" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="816.18" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="819.18" width="14" height="1.7" fill="#111"/>
+<rect x="749.1" y="745.5" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="783.3" y="783.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">24 m</text>
+<rect x="776.3" y="740.22" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="743.22" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="746.22" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="813.18" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="816.18" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="819.18" width="14" height="1.7" fill="#111"/>
+<rect x="851.7" y="745.5" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="885.9" y="783.7" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">51 m</text>
+<rect x="878.9" y="740.22" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="743.22" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="746.22" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="813.18" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="816.18" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="819.18" width="14" height="1.7" fill="#111"/>
+<rect x="543.9" y="848.1" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="578.1" y="886.3" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">44 m</text>
+<rect x="571.1" y="842.82" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="845.82" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="848.82" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="915.78" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="918.78" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="921.78" width="14" height="1.7" fill="#111"/>
+<rect x="646.5" y="848.1" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="680.7" y="886.3" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">19 m</text>
+<rect x="673.7" y="842.82" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="845.82" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="848.82" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="915.78" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="918.78" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="921.78" width="14" height="1.7" fill="#111"/>
+<rect x="749.1" y="848.1" width="68.4" height="68.4" fill="#555"/>
+<text x="783.3" y="886.3" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">42 m</text>
+<rect x="776.3" y="842.82" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="845.82" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="848.82" width="14" height="1.7" fill="#111"/>
+<rect x="851.7" y="848.1" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="885.9" y="886.3" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">17 m</text>
+<rect x="878.9" y="842.82" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="845.82" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="848.82" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="915.78" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="918.78" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="921.78" width="14" height="1.7" fill="#111"/>
+<rect x="543.9" y="950.7" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="578.1" y="988.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">25 m</text>
+<rect x="571.1" y="945.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="948.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="571.1" y="951.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="1018.38" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="1021.38" width="14" height="1.7" fill="#111"/>
+<rect x="554" y="1024.38" width="14" height="1.7" fill="#111"/>
+<rect x="646.5" y="950.7" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="680.7" y="988.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">39 m</text>
+<rect x="673.7" y="945.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="948.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="673.7" y="951.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="1018.38" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="1021.38" width="14" height="1.7" fill="#111"/>
+<rect x="656.6" y="1024.38" width="14" height="1.7" fill="#111"/>
+<rect x="749.1" y="950.7" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="783.3" y="988.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">28 m</text>
+<rect x="776.3" y="945.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="948.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="776.3" y="951.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="1018.38" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="1021.38" width="14" height="1.7" fill="#111"/>
+<rect x="759.2" y="1024.38" width="14" height="1.7" fill="#111"/>
+<rect x="851.7" y="950.7" width="68.4" height="68.4" fill="#bfbfbf"/>
+<text x="885.9" y="988.9" font-size="14" fill="#444" text-anchor="middle" font-family="sans-serif">35 m</text>
+<rect x="878.9" y="945.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="948.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="878.9" y="951.4200000000001" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="1018.38" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="1021.38" width="14" height="1.7" fill="#111"/>
+<rect x="861.8" y="1024.38" width="14" height="1.7" fill="#111"/>
+<polygon points="307.5,625.8 313.2,625.8 318.9,625.8 324.6,625.8 330.3,625.8 336.0,625.8 341.7,625.8 347.4,625.8 353.1,625.8 358.8,625.8 364.5,625.8 370.2,625.8 375.9,625.8 381.6,625.8 387.3,625.8 393.0,625.8 398.7,625.8 404.4,625.8 410.1,625.8 415.8,625.8 421.5,625.8 427.2,625.8 432.9,625.8 438.6,625.8 444.3,625.8 450.0,625.8 455.7,625.8 461.4,625.8 467.1,625.8 472.8,625.8 478.5,625.8 484.2,625.8 489.9,625.8 495.6,625.8 501.3,625.8 507.0,625.8 512.7,625.8 518.4,625.8 524.1,625.8 529.8,625.8 535.5,625.8 541.2,625.8 546.9,625.8 552.6,625.8 558.3,625.8 564.0,625.8 569.7,625.8 575.4,625.8 581.1,625.8 586.8,625.8 592.5,625.8 598.2,625.8 603.9,625.8 609.6,625.8 615.3,625.8 621.0,625.8 626.7,625.8 632.4,625.8 638.1,625.8 643.8,625.8 649.5,625.8 655.2,625.8 660.9,625.8 666.6,625.8 672.3,625.8 678.0,625.8 683.7,625.8 689.4,625.8 695.1,625.8 700.8,625.8 706.5,625.8 712.2,625.8 717.9,625.8 723.6,625.8 729.3,625.8 735.0,625.8 740.7,625.8 746.4,625.8 752.1,625.8 757.8,625.8 763.5,625.8 769.2,625.8 774.9,625.8 780.6,625.8 786.3,625.8 792.0,625.8 797.7,625.8 803.4,625.8 809.0,626.3 814.5,627.9 819.6,630.4 824.2,633.8 828.1,638.0 831.1,642.8 833.3,648.1 834.4,653.6 834.6,659.3 834.6,665.0 834.6,670.7 834.6,676.4 834.6,682.1 834.6,687.8 834.6,693.5 834.6,699.2 834.6,704.9 834.6,710.6 834.6,716.3 834.6,722.0 834.6,727.7 834.6,733.4 834.6,739.1 834.6,744.8 834.6,750.5 834.6,756.2 834.6,761.9 834.6,767.6 834.6,773.3 834.6,779.0 834.6,784.7 834.6,790.4 834.6,796.1 834.6,801.8 834.6,807.5 834.6,813.2 834.6,818.9 834.6,824.6 834.6,830.3 834.6,836.0 834.6,841.7 834.6,847.4 834.6,853.1 834.6,858.8 834.6,864.5 834.6,870.2 834.6,875.9 834.6,881.6 834.6,887.3 834.6,893.0 834.6,898.7 834.6,904.4 834.6,910.1 834.6,915.8 834.6,921.5 834.6,927.2 834.6,932.9 834.6,938.6 834.6,944.3 834.6,950.0 834.6,955.7 834.6,961.4 834.6,967.1 834.6,972.8 834.6,978.5 834.6,984.2 834.6,989.9 834.6,995.6 834.6,1001.3 834.6,1007.0 834.6,1012.7 834.6,1018.4 834.6,1024.1 834.6,1029.8 834.6,1035.5 834.6,1041.2 834.6,1046.9 834.6,1052.6 834.6,1058.3 834.6,1064.0 834.6,1069.7 834.6,1075.4 834.6,1081.1 834.6,1086.8 834.6,1092.5 834.6,1098.2 834.6,1103.9 834.6,1109.6 834.6,1115.3 834.6,1121.0 834.6,1126.7 834.6,1132.4 834.6,1138.1 834.6,1143.8 834.6,1149.5 834.6,1155.2 834.6,1160.9 834.6,1166.6 834.6,1172.3 834.6,1178.0 834.6,1183.7 834.6,1189.4 834.6,1195.1 834.6,1200.8 834.6,1206.5 834.6,1212.2 834.6,1217.9 834.6,1223.6 834.6,1229.3 834.6,1235.0 834.6,1240.7 834.6,1246.4 834.6,1252.1 834.6,1257.8 834.6,1263.5 834.6,1269.2 834.6,1274.9 834.6,1280.6 834.6,1286.3 834.6,1292.0 834.6,1297.7 834.6,1303.4 834.6,1309.1 834.6,1314.8 834.6,1320.5 834.6,1326.2 834.6,1331.9 834.6,1337.6 834.6,1343.3 834.6,1349.0 834.6,1354.7 834.6,1360.4 834.6,1366.1 834.6,1371.8 834.6,1377.5 834.6,1383.2 834.6,1388.9 834.5,1394.6 833.4,1400.2 831.3,1405.5 828.3,1410.4 824.5,1414.6 820.0,1418.1 815.0,1420.7 809.5,1422.3 803.8,1422.9 798.1,1422.9 792.4,1422.9 786.7,1422.9 781.0,1422.9 775.3,1422.9 769.6,1422.9 763.9,1422.9 758.2,1422.9 752.5,1422.9 746.8,1422.9 741.1,1422.9 735.4,1422.9 729.7,1422.9 724.0,1422.9 718.3,1422.9 712.6,1422.9 706.9,1422.9 701.2,1422.9 695.5,1422.9 689.8,1422.9 684.1,1422.9 678.4,1422.9 672.7,1422.9 667.0,1422.9 661.3,1422.9 655.6,1422.9 649.9,1422.9 644.2,1422.9 638.5,1422.9 632.8,1422.9 627.1,1422.9 621.4,1422.9 615.7,1422.9 610.0,1422.9 604.3,1422.9 598.6,1422.9 592.9,1422.9 587.2,1422.9 581.5,1422.9 575.8,1422.9 570.1,1422.9 564.4,1422.9 558.7,1422.9 553.0,1422.9 547.3,1422.9 541.6,1422.9 535.9,1422.9 530.2,1422.9 524.5,1422.9 518.8,1422.9 513.1,1422.9 507.4,1422.9 501.7,1422.9 496.0,1422.9 490.3,1422.9 484.6,1422.9 478.9,1422.9 473.2,1422.9 467.5,1422.9 461.8,1422.9 456.1,1422.9 450.4,1422.9 444.7,1422.9 439.0,1422.9 433.3,1422.9 427.6,1422.9 421.9,1422.9 416.2,1422.9 410.5,1422.9 404.8,1422.9 399.1,1422.9 393.4,1422.9 387.7,1422.9 382.0,1422.9 376.3,1422.9 370.6,1422.9 364.9,1422.9 359.2,1422.9 353.5,1422.9 347.8,1422.9 342.1,1422.9 336.4,1422.9 330.7,1422.9 325.0,1422.9 319.3,1422.9 313.6,1422.9 307.9,1422.9 302.3,1422.5 296.8,1421.0 291.6,1418.6 287.0,1415.3 283.0,1411.2 279.9,1406.5 277.6,1401.2 276.4,1395.7 276.1,1390.0 276.1,1384.3 276.1,1378.6 276.1,1372.9 276.1,1367.2 276.1,1361.5 276.1,1355.8 276.1,1350.1 276.1,1344.4 276.1,1338.7 276.1,1333.0 276.1,1327.3 276.1,1321.6 276.1,1315.9 276.1,1310.2 276.1,1304.5 276.1,1298.8 276.1,1293.1 276.1,1287.4 276.1,1281.7 276.1,1276.0 276.1,1270.3 276.1,1264.6 276.1,1258.9 276.1,1253.2 276.1,1247.5 276.1,1241.8 276.1,1236.1 276.1,1230.4 276.1,1224.7 276.1,1219.0 276.1,1213.3 276.1,1207.6 276.1,1201.9 276.1,1196.2 276.1,1190.5 276.1,1184.8 276.1,1179.1 276.1,1173.4 276.1,1167.7 276.1,1162.0 276.1,1156.3 276.1,1150.6 276.1,1144.9 276.1,1139.2 276.1,1133.5 276.1,1127.8 276.1,1122.1 276.1,1116.4 276.1,1110.7 276.1,1105.0 276.1,1099.3 276.1,1093.6 276.1,1087.9 276.1,1082.2 276.1,1076.5 276.1,1070.8 276.1,1065.1 276.1,1059.4 276.1,1053.7 276.1,1048.0 276.1,1042.3 276.1,1036.6 276.1,1030.9 276.1,1025.2 276.1,1019.5 276.1,1013.8 276.1,1008.1 276.1,1002.4 276.1,996.7 276.1,991.0 276.1,985.3 276.1,979.6 276.1,973.9 276.1,968.2 276.1,962.5 276.1,956.8 276.1,951.1 276.1,945.4 276.1,939.7 276.1,934.0 276.1,928.3 276.1,922.6 276.1,916.9 276.1,911.2 276.1,905.5 276.1,899.8 276.1,894.1 276.1,888.4 276.1,882.7 276.1,877.0 276.1,871.3 276.1,865.6 276.1,859.9 276.1,854.2 276.1,848.5 276.1,842.8 276.1,837.1 276.1,831.4 276.1,825.7 276.1,820.0 276.1,814.3 276.1,808.6 276.1,802.9 276.1,797.2 276.1,791.5 276.1,785.8 276.1,780.1 276.1,774.4 276.1,768.7 276.1,763.0 276.1,757.3 276.1,751.6 276.1,745.9 276.1,740.2 276.1,734.5 276.1,728.8 276.1,723.1 276.1,717.4 276.1,711.7 276.1,706.0 276.1,700.3 276.1,694.6 276.1,688.9 276.1,683.2 276.1,677.5 276.1,671.8 276.1,666.1 276.1,660.4 276.2,654.7 277.2,649.1 279.1,643.7 282.0,638.8 285.8,634.5 290.2,631.0 295.2,628.3 300.6,626.6 306.3,625.8" fill="none" stroke="#323232" stroke-width="6" stroke-dasharray="6 4"/>
+<rect x="761.2" y="839.395" width="10" height="10" fill="#fff"/>
+<rect x="763.2" y="841.395" width="6" height="6" fill="#111"/>
+<rect x="795.4" y="839.395" width="10" height="10" fill="#fff"/>
+<rect x="797.4" y="841.395" width="6" height="6" fill="#111"/>
+<rect x="713.7475" y="863.05" width="10" height="10" fill="#fff"/>
+<rect x="715.7475" y="865.05" width="6" height="6" fill="#111"/>
+<rect x="692.8" y="812.605" width="10" height="10" fill="#fff"/>
+<rect x="694.8" y="814.605" width="6" height="6" fill="#111"/>
+<text x="683.55" y="802.5" font-size="12" fill="#222" text-anchor="middle" font-family="Georgia,serif">Motor</text>
+<text x="680.7" y="868.05" font-size="12" fill="#222" text-anchor="middle" font-family="Georgia,serif">Finch</text>
+<text x="769.05" y="865.2" font-size="11" fill="#fff" text-anchor="middle" font-family="Georgia">Lobby</text>
+<text x="800.4" y="865.2" font-size="11" fill="#fff" text-anchor="middle" font-family="Georgia">Ship</text>
+<rect x="179.10000000000002" y="931.6" width="535.8000000000001" height="1.75" fill="#171717"/>
+<rect x="179.10000000000002" y="935.6" width="535.8000000000001" height="1.75" fill="#171717"/>
+<circle cx="697.2015" cy="933.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="697.2015" y="938.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
+<text x="680.7" y="919.35" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">State</text>
+<circle cx="480.54449999999997" cy="933.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="480.54449999999997" y="938.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
+<text x="464.04299999999995" y="919.35" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">Clark</text>
+<circle cx="355.20149999999995" cy="933.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="355.20149999999995" y="938.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
+<text x="338.7" y="919.35" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">LaSalle</text>
+<circle cx="229.44525" cy="933.6" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="229.44525" y="938.6" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">28</text>
+<text x="212.94375000000002" y="919.35" font-size="14" fill="#222" text-anchor="middle" font-family="Georgia,serif">Franklin</text>
+<circle cx="739" cy="839.55" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="739" y="844.55" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">S</text>
+<circle cx="1016" cy="621" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="626" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">S</text>
+<text x="1043" y="626" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Start on State</text>
+<text x="1043" y="650" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">The Boss’s sedan is ahead.</text>
+<circle cx="741.405" cy="746.925" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="741.405" y="751.925" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">1</text>
+<circle cx="1016" cy="686" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="691" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">1</text>
+<text x="1043" y="691" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The Velvet Paw</text>
+<text x="1043" y="715" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Enter on State. Ask for Alma.</text>
+<circle cx="783.3" cy="896.55" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="783.3" y="901.55" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">2</text>
+<circle cx="1016" cy="751" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="756" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">2</text>
+<text x="1043" y="756" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The High Hat</text>
+<text x="1043" y="780" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Lift, stairs or escape.</text>
+<circle cx="821.49" cy="785.4" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="821.49" y="790.4" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">3</text>
+<circle cx="1016" cy="816" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="821" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">3</text>
+<text x="1043" y="821" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The Blind Canary</text>
+<text x="1043" y="845" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Meet beneath the tracks.</text>
+<circle cx="713.6" cy="839.55" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="713.6" y="844.55" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">P</text>
+<circle cx="1016" cy="881" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="886" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">P</text>
+<text x="1043" y="886" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The Print Room</text>
+<text x="1043" y="910" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Freight, leases and night refills.</text>
+<circle cx="162.74099999999999" cy="992.025" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="162.74099999999999" y="997.025" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">A</text>
+<circle cx="1016" cy="946" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="951" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">A</text>
+<text x="1043" y="951" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">The Clarion</text>
+<text x="1043" y="975" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Franklin · $2, cab to Madison.</text>
+<circle cx="692.1" cy="1178.6715" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="692.1" y="1183.6715" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">B</text>
+<circle cx="1016" cy="1011" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="1016" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">B</text>
+<text x="1043" y="1016" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Arcade Flats</text>
+<text x="1043" y="1040" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Adams · $3, cab to the Canary.</text>
+<circle cx="414.111" cy="776.85" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="414.111" y="781.85" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">C</text>
+<circle cx="1016" cy="1076" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="1081" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">C</text>
+<text x="1043" y="1081" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Exchange</text>
+<text x="1043" y="1105" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">LaSalle south of Randolph.</text>
+<circle cx="289.3665" cy="1229.6865" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="289.3665" y="1234.6865" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">D</text>
+<circle cx="1016" cy="1141" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="1146" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">D</text>
+<text x="1043" y="1146" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Quincy</text>
+<text x="1043" y="1170" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">On Wells under the elevated.</text>
+<circle cx="598.05" cy="1409.949" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="598.05" y="1414.949" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">E</text>
+<circle cx="1016" cy="1206" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="1211" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">E</text>
+<text x="1043" y="1211" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Van Buren</text>
+<text x="1043" y="1235" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">Printing depot west of State.</text>
+<circle cx="711.7475" cy="868.05" r="11" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="711.7475" y="873.05" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">F</text>
+<circle cx="1016" cy="1271" r="13" stroke="#eee" stroke-width="1.5" fill="#171717"/>
+<text x="1016" y="1276" font-size="14" fill="#fff" text-anchor="middle" font-family="sans-serif">F</text>
+<text x="1043" y="1276" font-size="23" fill="#222" text-anchor="start" font-family="Georgia,serif">Finch Rooms</text>
+<text x="1043" y="1300" font-size="16" fill="#555" text-anchor="start" font-family="sans-serif">State · $1, cab to the High Hat.</text>
+<text x="1002" y="1364" font-size="20" fill="#222" text-anchor="start" font-family="Georgia,serif">▪    Walk-in door      ≡    Roof ladder</text>
+<text x="1002" y="1397" font-size="20" fill="#222" text-anchor="start" font-family="Georgia,serif">┄┄  Elevated circuit</text>
+<text x="1002" y="1430" font-size="20" fill="#222" text-anchor="start" font-family="Georgia,serif">═   Madison line   /   28   Stop</text>
+<rect x="55" y="1468" width="1330" height="1" fill="#777"/>
+<text x="60" y="1506" font-size="15" fill="#222" text-anchor="start" font-family="sans-serif">NORTH IS UP    /    BLOCKS COMPRESSED    /    HEIGHTS IN GAME METRES    /    FICTIONAL ADDRESSES</text>
+<text x="1378" y="1506" font-size="18" fill="#222" text-anchor="end" font-family="Georgia,serif">Plate 05</text>
 </svg>

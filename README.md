@@ -12,7 +12,25 @@ At midnight a tuxedo cat in a borrowed cap gets his first route. A theatre doorm
 
 **Reel I · The Last Tin** is playable. Take the sedan or run through a compressed 49-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Pause to save a checkpoint, then choose **Resume checkpoint** after a reload in the same tab.
 
-This is the production specification and the first playable build. The concept plates establish the desired finish. This branch uses [fourteen rigged players](art/ensemble/README.md), a stylized street set and a synthesized pit band. Choose **The cast → Screen tests** from the title to rotate the players, change detail, play or scrub any of the [113 exported takes](art/ensemble/animations.md). The larger city, detailed fur, further interiors, persistent economy and full orchestral recording belong to the production plan below.
+This is the production specification and the first playable build. The concept plates establish the desired finish. This branch uses [fourteen rigged players](art/ensemble/README.md), a stylized street set and a synthesized pit band. Choose **The cast → Screen tests** from the title to rotate the players, change detail, play or scrub any of the [113 exported takes](art/ensemble/animations.md). The local candidate extends the Loop, its interiors and the campaign accounts. Detailed fur and a full orchestral recording remain production targets.
+
+## Phase 5 · River Business · local screening
+
+Choose **Play Reel I → River Business · Reels II–IV** at the local title screen. Blackie begins outside Pike’s Ticket Office. To carry over your first reel, finish at the Canary and select **Reel II · The Wrong Hat**. From a saved night shift, use **G → River Book → Begin The Wrong Hat**. Campaigns carry their dispatches, keys, debts, stock and motor titles with them.
+
+The direct start is a screening shortcut. In **Phase 7 · Exhibition**, a fresh campaign will start at Reel I. Each campaign save will unlock the next Reel as you complete the current one. You can resume a Reel you have reached, but you cannot skip ahead to a Reel that save has yet to unlock. See the [Exhibition checklist](TODO.md#phase-7--exhibition).
+
+Take a payroll hat across State Bridge, go under a parade on Lower Wacker and find six beds for the company. Use **G → River Book** for addresses, day jobs and the terms of earlier choices. Walk up to the counter in each shop and use **E**. The front door is below, the second door up the right aisle. Hold **↓** to descend stairs and **↑** to ascend. The LaSalle and Wabash ramps connect Lake to the lower road. **B → Apartments** now sends a cab through the streets. Use **E** for an early curb stop.
+
+[Walkthrough and owner checks](docs/sprints/05/REVIEW.md) · [Reels II–IV](docs/sprints/05/STORY.md) · [Route plate](art/loop.svg) · [Dates and placement](docs/sprints/05/SOURCES.md) · [Next gates](docs/sprints/05/GOAL.md)
+
+## Phase 4 · Print Room
+
+Choose **Play Reel I → Print Room**, or press **B** during a run. Try **Dispatch board** with Dot and Lou. Each runner carries one tin. Both can work while Blackie travels. The board runs live, while a quote holds the clock for your decision. Send a tin to each of two different clubs. Check **Signed slips → Cash journal** to see the payments. Set type if you run out of cash.
+
+Visit **The editor’s desk** for a story about a second rent roll. Meet the tenants after your first receipt. Look under **Apartments** for a room on State, Franklin or Adams. Each key comes with a different cab ride. Step down to the exit and use the door to leave. At Finch, **E** or **Use** at the same door returns you to your apartment while your key is current. Choose **Visit Finch lobby** inside for the landlady. After two minutes of play, renew a lease to keep using the room. Arrears never take a car.
+
+Pause and choose **Save campaign · device** to continue after a restart in the same browser profile and at the same address. **Resume campaign** loads the latest intact take. **Save checkpoint** still works in one tab. [Play the three outcomes and check the accounts](docs/sprints/04/REVIEW.md).
 
 ## Phase 3 · Street Department
 
@@ -20,13 +38,13 @@ Choose **Play Reel I → Street Department** to start beside car 28. **Use** the
 
 Open **Streets** with **G**. Set a compass destination in the directory, check the dispatch, or order a vehicle under **Keys & titles**. Loop Motor Works also takes orders in person. Blackie can park several cars, select a title, recall its vehicle to a clear curb, trade in the selected vehicle or sell it. Save a checkpoint in the pause menu to keep the take in this tab. Use **Follow Reel I** to clear a street mark.
 
-See the [owner walkthrough and evidence](docs/sprints/03/REVIEW.md), [new route plate](art/loop.svg), [survey and rights ledger](docs/sprints/03/SOURCES.md) and [Blender streetcar study](art/streetcar/study.png). The [Print Room](docs/sprints/04/GOAL.md) follows review and merge. The notices on Franklin and Adams are leads for that phase.
+See the [owner walkthrough and evidence](docs/sprints/03/REVIEW.md), [new route plate](art/loop.svg), [survey and rights ledger](docs/sprints/03/SOURCES.md) and [Blender streetcar study](art/streetcar/study.png). The Franklin and Adams notices point to two of the [rental addresses](docs/sprints/04/REVIEW.md).
 
 ## Phase 2 · The High Hat
 
 Select **Play Reel I → Start at High Hat** for a short walk to the lobby, or choose **Take the satchel** for the original State Street start. Use the arrows or stick to walk between the three marked doors at the back of each floor. Try **Gag** beside the hat trolley. Follow the pale runner from the roof gallery to Hat Check and bring the missing payroll back to the bell desk. The box travels separately from the three tins.
 
-The freight car serves one load at a time. Use again to cancel before boarding. On the stairs, Use reverses your climb. On the long outside ladder, Use requests the next landing. The pause menu keeps one checkpoint per tab, including a climb in progress. If the browser denies session storage the mark lasts until reload.
+The freight car serves one load at a time. Use again to cancel before boarding. Hold ↑ or ↓ on the stairs, release to stop and use E at a floor landing to enter. On the long outside ladder, Use requests the next landing. The pause menu keeps one checkpoint per tab, including a climb in progress. If the browser denies session storage the mark lasts until reload.
 
 See the [High Hat review](docs/sprints/02/REVIEW.md) and [acceptance criteria](docs/sprints/02/GOAL.md).
 
@@ -61,6 +79,7 @@ Choose **Play Reel I**, then **Take the satchel**. The white arrow indicates the
 | Physical gag or brake | Space | Gag or Brake |
 | Manage the route | L or Ledger | Ledger |
 | Street directory, dispatch and keys | G or Streets | Streets |
+| Couriers, newspaper and leases | B or Print | Print |
 | Board, cancel a wait, ring for next stop | E | Use |
 | Toggle the overhead view | M or click the map | Tap the map |
 | Pause, sound, film wear, exit | Esc or Ⅱ | Ⅱ |
@@ -74,7 +93,7 @@ You can stop film wear in the pause menu. Reduced-motion preference disables gra
 3. Alternatively, pay Pip a dollar in the ledger to take one of the drops. Watch the time and keep moving. You can deliver the other tin during his run.
 4. After the first receipt, answer Pip. After both receipts, find **The Blind Canary** under the Wabash tracks. The last tin is yours to deal with.
 
-![Route chart of the sixteen blocks, five avenues, five cross streets and north-facing roof ladders.](art/loop.svg)
+![Route chart of seventy blocks, four crossings, two decks and sixteen accessible roofs.](art/loop.svg)
 
 The diagram comes from the simulation. Rebuild it with `node scripts/plate-map.mjs`. The S and P symbols are offset slightly to keep both visible.
 
@@ -132,7 +151,7 @@ The opening command, Alma’s exchange, the rent book, the final handoff and eac
 | The House Wins | Choose the band | At dawn the Boss is holding the largest tip jar. | Alma opens a backstage entrance. The Boss calls in a debt. |
 | Extra! Extra! | Choose print with the copy and $4 | A stout tabby applies for a job at the newly independent clubs. | A cooperative runs the route. A rival starts buying the paper supply. |
 
-The playable ending changes the closing card and remaining cash. Night shift retains the current take and rotates the three club destinations. Collect three tins for free at the print shop whenever empty. There is no persistent campaign save yet.
+The playable ending changes the closing card and remaining cash. Night shift retains the current take and rotates the three club destinations. Collect three tins for free at the print shop whenever empty. A campaign save also preserves the night shift, vehicle titles and any freight still on the road.
 
 </details>
 
@@ -143,6 +162,8 @@ The playable ending changes the closing card and remaining cash. Night shift ret
 The accounting invariant before the final choice is **tins carried + tins in transit + receipts = 3**. At the Velvet Paw the door never takes stock. Alma accepts the tin at tick 14 of the exchange. The newsboy’s card waits for the handoff to finish. The rack is optional and does not affect the price.
 
 A personally delivered pair leaves $8. One hired trip leaves $7. Two sequential hires leave $6. A dispatched order cannot also be claimed at the door. The press option spends $4 exactly once. There is no interest, real money or purchase system.
+
+**Print Room rules.** The press starts with four separate tins and each of three clubs holds one. The market checks service every 120 ticks. One new tin can enter the press every 360 ticks, up to four including outstanding loads. The clock starts on the first Print visit. The board shows live demand. In the overhead street view, D and L mark the couriers. Choose a runner on the board to inspect, cancel or recall a trip. The safe handoff is at the press.
 
 **Production RTS design.** Run a market update every 120 simulation ticks. Persist integer cents, sealed tins and slot reservations. Club records hold target stock, on-hand stock, inbound commitments, due tick, service interval, trust and a preferred door. Runner records hold capacity, location, stamina, next safe stop and a route revision. The overhead map becomes a dispatch desk. Select a runner, compare arrival and shortfall, then confirm a route.
 
@@ -288,7 +309,7 @@ Sprints are exit-gated. Each one ends in a playable build, a short recorded rout
 | 4 · The print room | Persistent dispatch, multiple couriers, club consumption, shortfalls, saves and recovery. | Replay and accounting invariants across district unload and save migration. |
 | 5 · River business | Two-level Wacker, river crossings and the next three reels. | Date review, branch coverage and at least one return consequence for each ending. |
 | 6 · Last call | Late campaign, final ownership decisions, orchestra and foley pass, accessibility and localization. | Fully muted completion, sound review, read-speed tests and saved campaigns through every ending. |
-| 7 · Exhibition | Profile assets and build signed release candidates for distribution. | On-device smoke matrix, third-party rights inventory, rollback rehearsal and human release sign-off. |
+| 7 · Exhibition | [Restrict Reel access to the active save](TODO.md#phase-7--exhibition), profile assets and build signed release candidates for distribution. | Campaign progression checks, on-device smoke matrix, third-party rights inventory, rollback rehearsal and human release sign-off. |
 
 ## Build, test and release
 

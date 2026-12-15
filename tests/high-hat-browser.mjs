@@ -79,7 +79,8 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
   const open=async (high=true)=>{
     await p.goto(url)
     if(url.startsWith('file:'))await c.setOffline(true)
-    await click('mute');await click('start')
+    if(await p.locator('#audio').textContent()==='Sound on')await click('mute')
+    await click('start')
     if(record)await p.waitForTimeout(1200)
     await click(high?'high':'play');await tick(1)
     assert.equal(await p.locator('#chart').isVisible(),flat)
@@ -98,18 +99,45 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
   await tick(13);await log('hats',/Hats away/)
   await tick(24);await move('w',18)
   await log('stair-door',/Service stairs/)
-  await use();await click('route-to1');await tick(53)
+  // Optional comparison with the archived Phase 4 file. At 36 ticks the
+  // walk reaches the first turn below Millinery. Compare the next exposure
+  // with the same turn below in the continuous well.
+  if(process.env.LEGACY_STAIRS==='1'){
+    await use();await click('route-to1');await tick(145)
+    await use();await click('route-to0');await tick(35)
+    await log('down-before',/Service stairs/)
+    await tick(1);await log('down-turn',/Service stairs/)
+    await tick(1);await log('down-after',/Service stairs/)
+    assert.deepEqual(errors,[])
+    await c.close()
+    continue
+  }
+  await use();await tick(2)
+  const up=n=>move('w',mobile?n/2:n)
+  await log('foot',/Enter Lobby/)
+  await up(94);await log('first-flight',/Service stairs/)
+  await up(18);await log('turn',/Service stairs/)
+  await up(32);await log('second-flight',/Service stairs/)
+  await move('s',48);await log('reverse',/Service stairs/)
+  await up(66)
   const before=await log('stairs',/Service stairs/)
+  await tick(24)
+  assert.equal(await p.locator('#road').textContent(),before.road)
   await click('pause');await click('mark')
   await log('mark')
   if(!record){
     await p.reload()
-    await click('mute')
+    assert.equal(await p.locator('#audio').textContent(),'Sound off')
   }
   await click('resume');await p.locator('[data-do="pause"]:visible').waitFor()
   const resumed=await log('restored')
   assert.equal(resumed.road,before.road)
-  await tick(96);await log('millinery',/Millinery/)
+  await tick(2);await up(286);await log('millinery-door',/Enter Millinery/)
+  await use();await tick(2);await log('millinery',/Millinery/)
+  await use();await move('s',94);await log('down-before',/Service stairs/)
+  await move('s',18);await log('down-turn',/Service stairs/)
+  await move('s',20);await log('down-after',/Service stairs/)
+  await up(132);await use();await tick(2)
   await move('d',22);await use()
   await log('call')
   if(record)await p.waitForTimeout(1000)
