@@ -10,13 +10,21 @@
 
 At midnight a tuxedo cat in a borrowed cap gets his first route. A theatre doorman wants to see his invitation. A newsboy wants to see his accounts. His employer, a grey tabby who takes up most of the back seat, would prefer that nobody sees anything.
 
-**Reel I · The Last Tin** is playable. Take the sedan or run through a compressed sixteen-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Reloading starts over.
+**Reel I · The Last Tin** is playable. Take the sedan or run through a compressed sixteen-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Pause to save a checkpoint, then choose **Resume checkpoint** after a reload in the same tab.
 
 This is the production specification and the first playable build. The concept plates establish the desired finish. This branch uses [fourteen rigged players](art/ensemble/README.md), a stylized street set and a synthesized pit band. Choose **The cast → Screen tests** from the title to rotate the players, change detail, play or scrub any of the [113 exported takes](art/ensemble/animations.md). The larger city, detailed fur, further interiors, persistent economy and full orchestral recording belong to the production plan below.
 
+## Phase 2 · The High Hat
+
+Select **Play Reel I → Start at High Hat** for a short walk to the lobby, or choose **Take the satchel** for the original State Street start. Use the arrows or stick to walk between the three marked doors at the back of each floor. Try **Gag** beside the hat trolley. Follow the pale runner from the roof gallery to Hat Check and bring the missing payroll back to the bell desk. The box travels separately from the three tins.
+
+The freight car serves one load at a time. Use again to cancel before boarding. On the stairs, Use reverses your climb. On the long outside ladder, Use requests the next landing. The pause menu keeps one checkpoint per tab, including a climb in progress. If the browser denies session storage the mark lasts until reload.
+
+See the [playable review](docs/sprints/02/REVIEW.md), [High Hat acceptance criteria](docs/sprints/02/GOAL.md) and [route plate](art/loop.svg). The [Street Department](docs/sprints/03/GOAL.md) follows approval and merge of this phase. The [Print Room](docs/sprints/04/GOAL.md) depends on its districts, transit and vehicle records.
+
 ## Sprint 01 · The Velvet Paw
 
-On the sprint branch the Paw has a playable interior. Walk in, turn the hat rack or slip around it, then trade one tin for Alma’s receipt. The ledger still lets you send Pip. See [the sprint results](docs/sprints/01/RESULTS.md) and [integration contract](docs/sprints/01/CONTRACT.md).
+The Paw has a playable interior. Walk in, turn the hat rack or slip around it, then trade one tin for Alma’s receipt. The ledger still lets you send Pip. See [the sprint results](docs/sprints/01/RESULTS.md) and [integration contract](docs/sprints/01/CONTRACT.md).
 
 ### Original sprint handoff
 
@@ -52,7 +60,7 @@ You can stop film wear in the pause menu. Reduced-motion preference disables gra
 ### A first run without spoilers
 
 1. Head north from State and Washington. The car is on your left. Use it within reach, steer while moving, and leave it before calling at a door. Head for **The Velvet Paw** at Randolph. Park first. On the east sidewalk, press **E** or **Use** at the lit door. Inside the Paw, the arrows, WASD or stick move in screen directions. Walk up to the hat rack and press **Space** or **Gag** to swap the porters’ hats. Either side aisle leads to Alma. **Use** at the bar and choose whether to hand over a tin. Return to **EXIT** at the bottom of the room and **Use** again. Pip can finish his delivery while you watch.
-2. Return south to Washington. Go east halfway to Wabash and face the ladder on the south side of the street. Climb to **The High Hat**. Walk forward across the roof. Use the same ladder to descend. You can visit this club first.
+2. Return south to Washington. Go east halfway to Wabash and face the ladder on the south side of the street. Climb to **The High Hat** or enter its lobby west of the ladder. Walk across the roof to the host. Return by ladder or through the gallery. You can visit this club first.
 3. Alternatively, pay Pip a dollar in the ledger to take one of the drops. Watch the time and keep moving. You can deliver the other tin during his run.
 4. After the first receipt, answer Pip. After both receipts, find **The Blind Canary** under the Wabash tracks. The last tin is yours to deal with.
 
@@ -179,7 +187,7 @@ Convert measured coordinates into engine metres relative to State and Madison fo
 
 ### From pavement to roof
 
-Today each of 16 collision blocks has a north-wall climb and a bounded walkable roof. The ascent takes one tick per 1/24 second at roughly 8 game metres per second. Roof heights range from 16 to 51 metres. The High Hat stands 42 metres above the street. The train, parked street dressing and water tanks are scenery. The sedan and the building envelopes have collision, while minor props still need physical proxies. There is no jump across streets in this build.
+Today each of 16 collision blocks has a north-wall climb and a bounded walkable roof. The ascent takes one tick per 1/24 second at roughly 8 game metres per second. Roof heights range from 16 to 51 metres. The High Hat stands 42 metres above the street. The train and parked street dressing are scenery. The sedan, building envelopes and High Hat roof fixtures have collision. Other roofs and minor street props still need physical proxies. There is no jump across streets in this build.
 
 For production, use a directed graph connecting sidewalk, alley, loading dock, lobby, stair landing, lift, adjacent roof, water-tower platform and station. Edges specify clearance, movement class, permission, duration and reservation. Blackie, freight, cars and crowds have separate traversal profiles. A locked lift leaves an independent stair or exterior route. Never load a roof without the return edge. Sweep the camera and the satchel against parapets, pillars and overhangs. Keep collisions resident for at least one stopping distance beyond the visible district.
 

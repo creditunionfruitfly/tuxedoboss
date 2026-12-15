@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {windowBay,washington,roofSet} from './hat/district.js'
 import { blocks } from './sim.js'
 import {box,drum,sedan} from './actors.js'
 
@@ -86,6 +87,7 @@ function batch(source,parent){
 export function construct(scene){
   const city=new T.Group(),street=new T.Group(),rail=new T.Group()
   const glass=new T.MeshBasicMaterial({color:0xd3d3d3}),light=new T.MeshBasicMaterial({color:0xffffff})
+  const pane=new T.MeshStandardMaterial({color:0xbebebe,transparent:true,opacity:.26,depthWrite:false,roughness:.18,metalness:.39})
   const shops=['MILLINERY','THE PRESS','THEATRE','GLOVES','DUNN & CO.','HABERDASHER','THE BLIND CANARY','TICKETS','POST OFFICE','W. FINCH','HIGH HAT','LUGGAGE','NIGHT OWL','CLEANERS','SILVER FOX','COFFEE']
   const pavement=canvasMap(512,512,(g,w,h)=>{
     g.fillStyle='#515151';g.fillRect(0,0,w,h)
@@ -108,18 +110,20 @@ export function construct(scene){
   for(const {x,z,h,i} of blocks){
     const k=(i*13+Math.floor(i/4))%4
     box(street,138,x,.025,z,27.7,.09,27.7)
-    box(city,55,x,1.97,z,24,3.8,24)
+    box(city,55,x,1.97,z,22.06,3.8,22.06)
+    box(city,79,x,.213,z,24,.396,24)
     box(city,skins[k][h<24?0:h<38?1:2],x,(h+3.8)*.5,z,24,h-3.8,24)
     for(let side=0;side<4;side++){
       const g=new T.Group();g.position.set(x,0,z);g.rotation.y=side*Math.PI/2;city.add(g)
       for(let j=-10;j<=10;j+=4){
-        if(i===6&&side===3&&j===-10)continue
-        box(g,((j+i)%3===0)?glass:84,j,1.6,12.04,3.32,2.38,.09)
-        box(g,41,j,1.62,12.11,.096,2.45,.07)
-        box(g,41,j,2.18,12.11,3.4,.08,.07)
+        const door=i===6&&side===3&&j===-10||i===10&&side===2&&Math.abs(j)===6||
+          i===9&&side===1&&j===6||i===5&&side===0&&j===6
+        box(g,75,j,3.42,11.65,4,.979,1.01)
+        if(door)continue
+        windowBay(g,j,i+side,pane,(j+i+side)%3!==0)
         box(g,128,j-1.9,1.9,12.08,.34,3.79,.27)
       }
-      if(side===0 || side===1 || (side===3 && i===2)){
+      if((side===0&&i!==5)||(side===1&&i!==9)||(side===3&&i===2)){
         sign(g,shops[i],0,3.32,12.37,0,8,.99,i%3===0)
       }
       box(g,100,0,4.09,12.1,24.3,.42,.39)
@@ -145,6 +149,8 @@ export function construct(scene){
       drum(street,light,lx,3.98,lz,.22,.45);drum(street,32,lx,4.25,lz,.328,.12)
     }
   }
+  washington(city,sign,light)
+  const dressRoof=roofSet(scene,sign,light)
   velvetDoor(city,light)
   sign(city,'PRINT SHOP',-5.62,3.2,9.4,Math.PI/2,5.4,.9,true)
   sign(city,'THE HIGH HAT',18,44.1,25.2,Math.PI,6.9,1.16,true)
@@ -183,5 +189,8 @@ export function construct(scene){
   for(const [x,z] of [[-39,11],[69,-44],[-69,-54],[38,45],[2.8,51],[-31,-39]]){
     const parked=sedan(scene);parked.position.set(x,0,z)
   }
-  return frame=>train.position.set(36,7.92,((frame*.49)%220)-126)
+  return (frame,s,hidden)=>{
+    dressRoof(s,hidden)
+    train.position.set(36,7.92,((frame*.49)%220)-126)
+  }
 }

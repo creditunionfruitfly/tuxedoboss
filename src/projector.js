@@ -1,3 +1,7 @@
+import {special} from './hat/routes.js'
+import {highStage} from './hat/stage.js'
+import {cargo} from './hat/scenery.js'
+import {roofCamera} from './hat/camera.js'
 import {buildRoom} from './velvet/room.js'
 import {blackie} from './velvet/blackie.js'
 import {poseRoom,frameRoom} from './velvet/motion.js'
@@ -50,7 +54,8 @@ export function projector(canvas){
   const key=new T.PointLight(0xffffff,21,8,1.6);scene.add(key)
   const animate=construct(scene),hero=blackie(scene,12),car=sedan(scene)
   const club=new T.Scene(),wide=new T.PerspectiveCamera()
-  let cast,player
+  let cast,player,high,clubBox
+  const streetBox=cargo(hero)
   const troupe=streetCast(scene)
   const light=new T.MeshBasicMaterial({color:0xffffff})
   const goal=new T.Mesh(new T.TorusGeometry(1.12,.068,8,48),light);scene.add(goal);goal.rotation.x=1.57
@@ -75,11 +80,15 @@ export function projector(canvas){
     if(exposure!==null){
       story??=storyStage()
       ;({stage,lens}=story(s,f,cam.aspect))
+    }else if(special(s)){
+      high??=highStage()
+      ;({stage,lens}=high(s,cam.aspect))
     }else if(s.room){
       stage=club;lens=wide
-      if(!cast){cast=buildRoom(club);player=blackie(club,8)}
+      if(!cast){cast=buildRoom(club);player=blackie(club,8);clubBox=cargo(player)}
       player.pose(s,f)
       poseRoom(cast,player,s)
+      clubBox(s.high.box==='carry')
       frameRoom(wide,cam.aspect,s)
     }else street(s,f)
     uniforms.frame.value=f%16384;uniforms.wear.value=clean?0:1
@@ -103,10 +112,15 @@ export function projector(canvas){
     }
     car.position.set(s.car.x,0,s.car.z);car.rotation.y=-s.car.yaw
     troupe(s,f,hero)
-    animate(f)
+    streetBox(s.high.box==='carry')
+    const roof=s.roof===10&&!s.climb?roofCamera(s):null
+    animate(f,s,roof?.hidden)
     const v=target(s),floor=v.roof==null?(v.action==='Descend'?s.y:0):blocks[v.roof].h
     goal.position.set(v.x,floor+.125,v.z)
-    diamond.position.set(v.x,floor+2.45+Math.sin(f*.12)*.19,v.z);diamond.rotation.y=f*.081
+    diamond.visible=!s.climb
+    goal.visible=!s.climb
+    const marker=s.roof===10&&v.action!=='Descend'?3.84:2.45
+    diamond.position.set(v.x,floor+marker+Math.sin(f*.12)*.19,v.z);diamond.rotation.y=f*.081
     const dx=Math.sin(s.yaw),dz=-Math.cos(s.yaw)
     let d=s.driving?5.96:3.97
     // Trim the boom at the first solid facade, independently of the player collider.
@@ -119,6 +133,17 @@ export function projector(canvas){
     if(d<1.03&&!s.driving)hero.root.visible=false
     cam.position.set(s.x-d*dx,s.y+1.45+d*(s.driving?.045:.394),s.z-d*dz)
     cam.lookAt(s.x+dx*3.65,s.y+(s.driving?1.68:1.08),s.z+dz*3.65)
+    if(!s.driving&&!s.climb&&s.roof===null&&d>=1.75&&d<3.97){
+      // Keep Blackie's feet in frame with a short boom under a canopy.
+      const focus=(d-1.75)/2.22
+      cam.position.y=Math.min(2.54,cam.position.y)
+      cam.lookAt(s.x+dx*focus*3.65,1.08,s.z+dz*focus*3.65)
+    }
+    if(roof){
+      const p=roof
+      hero.root.visible=true
+      cam.position.set(p.x,p.y,p.z);cam.lookAt(p.tx,p.ty,p.tz)
+    }
     key.position.set(s.x-dx*1.85+1.4,s.y+3.48,s.z-dz*1.85)
   }
 }

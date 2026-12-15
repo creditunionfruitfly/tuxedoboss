@@ -1,3 +1,7 @@
+import {roofClear} from './hat/camera.js'
+import {highState,special,highAction,highGag,roomTarget,useHigh,hallWalkable,
+  tickHigh,stepEscape,startEscape,changeEscape,roofDoor,doors} from './hat/routes.js'
+import {routeChoice} from './hat/story.js'
 import {velvetState,enter,leave,begin,updateAct,service,receipt} from './velvet/state.js'
 import {walkable,counter,spawn,landing,exit} from './velvet/room.js'
 // The simulation never reads a clock, touches the DOM, or draws a frame.
@@ -24,7 +28,7 @@ export function streetName(p){
   return avenues[x+2]+' & '+streets[z+2]
 }
 export function create(){
-  return {...velvetState(),frame:0,x:0,z:3,y:0,yaw:0,speed:0,roof:null,climb:null,driving:false,
+  return {...velvetState(),high:highState(),frame:0,x:0,z:3,y:0,yaw:0,speed:0,roof:null,climb:null,driving:false,
     car:{x:-2.8,z:-2,yaw:0},stock:3,cash:2,orders:[false,false],crew:null,
     choice:'',ending:'',mode:'brief',heat:0,cool:0,dodge:0,stun:0,slips:0,pts:0,
     walk:0,travel:0,toast:'',ttl:0,sound:[],free:false,bonus:0,
@@ -47,20 +51,30 @@ export const endings={
 }
 export function objective(s){
   if(s.free) return s.stock?{...venues[s.bonus%3],action:'Night run'}:{...depot,action:'Restock'}
+  if((s.high.first||s.room==='hat'||s.roof===tower.i)&&!s.orders[1]&&s.crew?.to!==1)return {...venues[1],action:'Deliver catnip'}
   if(!s.orders[0] && s.crew?.to!==0)return {...venues[0],action:'Deliver catnip'}
   if(!s.orders[1] && s.crew?.to!==1)return {...venues[1],action:'Deliver catnip'}
   return {...venues[2],action:s.crew?'Rendezvous':'Take the last tin'}
 }
 export function target(s){
+  if(s.climb?.i===tower.i)return {...tower.ladder,action:'Fire escape',name:['Washington','Millinery','Mail room','Roof terrace'][s.climb.to]}
+  if(special(s))return roomTarget(s,objective(s).roof===tower.i)
+  if(s.roof===tower.i&&s.high.box==='carry')return {...roofDoor,roof:tower.i,action:'Descend'}
+  if(s.roof===null&&!s.room&&!s.climb&&s.high.box==='carry')return {...doors[0],action:'Return box'}
   if(s.room)return service(s)==='open'
     ?{...counter,name:'Alma Bell',action:'Deliver tin'}
     :{...exit,name:'State Street',action:'Exit'}
   const v=objective(s)
   if(s.roof!==null && v.roof!==s.roof)return {...blocks[s.roof].landing,action:'Descend',name:'Fire escape'}
-  if(v.roof!=null && s.roof!==v.roof)return {...blocks[v.roof].ladder,action:'Climb',name:'High Hat ladder'}
+  if(v.roof===tower.i&&s.roof===null&&!s.climb&&!s.driving&&dist(s,doors[0])<4)
+    return {...doors[0],action:'Enter'}
+  if(v.roof!=null && s.roof!==v.roof)return {...blocks[v.roof].ladder,action:'Climb',name:'High Hat · lobby or ladder'}
   return v
 }
 export function action(s){
+  if(s.climb?.i===tower.i)return 'Climbing…'
+  const hall=highAction(s)
+  if(special(s)||hall)return hall
   if(s.room){
     if(s.act&&s.act.kind!=='bypass')return ''
     if(dist(s,exit)<=1.15)return 'Exit to State'
@@ -96,6 +110,7 @@ export function dispatch(s,to){
   return true
 }
 export function choose(s,id){
+  if(s.mode==='route')return routeChoice(s,id)
   if(s.mode==='alma'&&s.room){
     if(id==='later'){perform(s,'Decline');s.mode='play'}
     if(id==='give'&&dist(s,counter)<=1.35&&begin(s,'trade')){
@@ -110,7 +125,10 @@ export function choose(s,id){
   }
 }
 export function use(s){
-  if(s.mode!=='play'||s.climb||s.stun||s.cut===s.frame)return
+  if(s.mode!=='play'||s.stun||s.cut===s.frame)return
+  if(s.climb){changeEscape(s);return}
+  if(useHigh(s,(x,z)=>safe(x,z,s.car)))return
+  if(special(s))return
   const a=action(s)
   if(s.room){
     if(s.act?.kind==='spin'&&s.act.t<6)s.interrupt=true
@@ -135,6 +153,7 @@ export function use(s){
     s.sound.push('bang')
   }else if(a==='Climb up'||a==='Climb down'){
     const up=s.roof===null,b=up?blocks.find(b=>dist(s,b.ladder)<3.2):blocks[s.roof]
+    if(b===tower){startEscape(s,up?0:3,up?3:0);return}
     s.climb={i:b.i,t:0,up,frames:Math.ceil(b.h*HZ/8)}
     Object.assign(s,b.ladder,{yaw:Math.PI,speed:0})
     s.sound.push('click')
@@ -150,6 +169,7 @@ export function use(s){
 }
 export function pratfall(s){
   if(s.mode!=='play'||s.cool||s.climb||s.stun)return
+  if(special(s)){highGag(s);return}
   if(s.room){
     if(s.act?.kind==='spin'&&s.act.t<6)s.interrupt=true
     else if(atRack(s)){
@@ -171,6 +191,7 @@ function clearOfCar(p,car){
   const dx=p.x-car.x,dz=p.z-car.z,c=Math.cos(car.yaw),b=Math.sin(car.yaw)
   return Math.abs(dx*c+dz*b)>1.55||Math.abs(dz*c-dx*b)>2.55
 }
+function safe(x,z,car){return openRoad(x,z)&&clearOfCar({x,z},car)}
 function streetLanding(s){
   const clear=p=>p&&openRoad(p.x,p.z)&&clearOfCar(p,s.car)&&
     dist(p,{x:4.98,z:-31.02})>.75&&s.rivals.every(r=>dist(r,p)>1.65)
@@ -183,6 +204,7 @@ function streetLanding(s){
 }
 export function recoverRoom(s){
   if(!s.room)return
+  if(special(s))return // The floor plan can continue the exact journey without WebGL.
   leave(s,streetLanding(s),true);s.cut=s.frame
   s.toast='Curtain jammed · Enter again in overhead view'
   s.ttl=96
@@ -200,11 +222,12 @@ function indoorStep(s,input){
   const dx=(input.turn||0)+(input.side||0),dz=-(input.forward||0)
   const scale=4.5/HZ/Math.max(1,Math.hypot(dx,dz))
   const {x,z}=s
-  if(walkable(x+dx*scale,z))s.x+=dx*scale
-  if(walkable(s.x,z+dz*scale))s.z+=dz*scale
+  const legal=special(s)?(a,b)=>hallWalkable(s.room,a,b):walkable
+  if(legal(x+dx*scale,z))s.x+=dx*scale
+  if(legal(s.x,z+dz*scale))s.z+=dz*scale
   if(dx||dz)s.yaw=Math.atan2(dx,-dz)
   recordStride(s,x,z)
-  if(!s.act&&!s.gag&&s.z<=0)begin(s,'bypass')
+  if(s.room==='velvet'&&!s.act&&!s.gag&&s.z<=0)begin(s,'bypass')
 }
 function recordStride(s,x,z){
   const dx=s.x-x,dz=s.z-z
@@ -221,7 +244,9 @@ function recordStride(s,x,z){
 function place(s,dx,dz){
   if(s.roof!==null){
     const b=blocks[s.roof]
-    s.x=clamp(s.x+dx,b.x-11.3,b.x+11.3);s.z=clamp(s.z+dz,b.z-11.3,b.z+11.3)
+    const x=clamp(s.x+dx,b.x-11.3,b.x+11.3),z=clamp(s.z+dz,b.z-11.3,b.z+11.3)
+    if(b!==tower||roofClear(x,s.z))s.x=x
+    if(b!==tower||roofClear(s.x,z))s.z=z
     return
   }
   const r=s.driving?1.95:.46
@@ -241,6 +266,7 @@ export function step(s,input={}){
   s.frame++
   for(const k of ['cool','dodge','stun','ttl'])s[k]=Math.max(0,s[k]-1)
   if(s.crew && --s.crew.time<=0){deliver(s,s.crew.to,'Pip');s.crew=null}
+  if(tickHigh(s))return
   const locked=s.act&&s.act.kind!=='bypass'
   if(s.act){
     updateAct(s,{interrupt:s.interrupt,clear:walkable(landing.x,landing.z),pay:()=>payAlma(s)})
@@ -250,6 +276,7 @@ export function step(s,input={}){
   if(locked)return
   if(s.room)return indoorStep(s,input)
   if(s.climb){
+    if(s.climb.i===tower.i){stepEscape(s,(x,z)=>safe(x,z,s.car));return}
     const c=s.climb,b=blocks[c.i],u=++c.t/c.frames
     s.y=b.h*(c.up?u:1-u);s.walk+=.53
     if(c.t>=c.frames){
