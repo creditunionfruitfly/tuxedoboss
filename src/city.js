@@ -1,8 +1,11 @@
 import * as T from 'three'
 import {windowBay,washington,roofSet} from './hat/district.js'
 import { blocks } from './sim.js'
+import {cameraGrid} from './loop/camera.js'
 import {buildLoop} from './loop/scene.js'
 import {box,drum} from './actors.js'
+
+export const sidewalkHeight=.07
 
 function canvasMap(w,h,paint){
   const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h)
@@ -110,7 +113,7 @@ export function construct(scene){
   const skins=[0,1,2,3].map(i=>[facade(i,5),facade(i,10),facade(i,14)])
   for(const {x,z,h,i} of blocks){
     const k=(i*13+Math.floor(i/4))%4
-    box(street,138,x,.025,z,27.7,.09,27.7)
+    box(street,138,x,sidewalkHeight-.045,z,27.7,.09,27.7)
     box(city,55,x,1.97,z,22.06,3.8,22.06)
     box(city,79,x,.213,z,24,.396,24)
     box(city,skins[k][h<24?0:h<38?1:2],x,(h+3.8)*.5,z,24,h-3.8,24)
@@ -153,7 +156,8 @@ export function construct(scene){
   washington(city,sign,light)
   const dressRoof=roofSet(scene,sign,light)
   velvetDoor(city,light)
-  sign(city,'PRINT SHOP',-5.62,3.2,9.4,Math.PI/2,5.4,.9,true)
+  // The press pickup is around the corner on Washington, north of the Finch entrance.
+  sign(city,'←  PRINT ROOM',-8,3.28,5.66,Math.PI,3.91,.79,true,T.FrontSide)
   sign(city,'THE HIGH HAT',18,44.1,25.2,Math.PI,6.9,1.16,true)
   for(const x of [15.1,20.9])box(city,89,x,43,25.34,.15,3.41,.15)
   // A theatre blade facing south on State, just north of Randolph.
@@ -169,9 +173,11 @@ export function construct(scene){
     }
   }
   batch(city,scene);batch(street,scene)
-  const loop=buildLoop(scene,{sign,skins})
-  return (frame,s,hidden)=>{
+  const obstacles=cameraGrid()
+  const loop=buildLoop(scene,{sign,skins,obstacles})
+  function animate(frame,s,hidden){
     dressRoof(s,hidden)
     loop(frame,s)
   }
+  return {animate,obstacles}
 }

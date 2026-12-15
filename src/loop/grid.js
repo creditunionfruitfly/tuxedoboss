@@ -41,9 +41,11 @@ export function stream(center,resident,attach,detach){
   }
 }
 export function streetMemory(s){
+  if(s.room==='press')return {x:-4,z:3}
+  if(s.room==='home')return placeById(s.print.lease.id)
   if(s.room==='hat')return {x:12,z:4.7}
   if(s.room==='motor')return {x:-12,z:-4.7}
-  if(s.room==='finch')return {x:-4.65,z:13}
+  if(s.room==='finch')return placeById('finch')
   if(s.room==='velvet')return {x:3.3,z:-29.5}
   return s
 }

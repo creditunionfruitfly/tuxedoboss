@@ -1,11 +1,13 @@
+import {placeById} from '../loop/grid.js'
 import {liftState,request,moveLift,aboard,cancel,queueLabel,levels,height} from './lift.js'
 
 // Fictional addresses on the existing 36 m grid. Door points lie on the pavement.
 // Local room coordinates face the open fourth wall. North on the room map is up.
+const finch=placeById('finch')
 export const doors=[
   {room:'hat',x:12,z:4.7,yaw:0,name:'High Hat lobby'},
   {room:'hat',x:24,z:4.7,yaw:0,name:'High Hat shipping'},
-  {room:'finch',x:-4.65,z:13,yaw:Math.PI/2,name:'Finch Rooms'},
+  {room:finch.id,x:finch.x,z:finch.z,yaw:Math.PI/2,name:finch.name},
   {room:'motor',x:-12,z:-4.7,yaw:Math.PI,name:'Loop Motor Works'}
 ]
 export const roofDoor={x:11.5,z:11.5,name:'Roof gallery'}

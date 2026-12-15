@@ -1,3 +1,6 @@
+import {post,newOffice,clubs,order,tickMarket} from './print/dispatch.js'
+import {inside,busy,floorClear,tickHome,homeDoor,enterSet,leaveSet,roomName,setAction,late} from './print/homes.js'
+import {boardLive,openDesk} from './print/desk.js'
 import {withinStreets,spot,places} from './loop/grid.js'
 import {openBook,guide,streetState,spotAction} from './loop/book.js'
 import {tickStreet,ring,trafficClear,parked} from './loop/motion.js'
@@ -27,7 +30,7 @@ export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 export function create(){
-  return {...velvetState(),high:highState(),loop:streetState(),frame:0,x:0,z:3,y:0,yaw:0,speed:0,roof:null,climb:null,driving:false,
+  return {...velvetState(),print:null,high:highState(),loop:streetState(),frame:0,x:0,z:3,y:0,yaw:0,speed:0,roof:null,climb:null,driving:false,
     car:{x:-2.8,z:-2,yaw:0},stock:3,cash:2,orders:[false,false],crew:null,
     choice:'',ending:'',mode:'brief',heat:0,cool:0,dodge:0,stun:0,slips:0,pts:0,
     walk:0,travel:0,toast:'',ttl:0,sound:[],free:false,bonus:0,
@@ -56,6 +59,9 @@ export function objective(s){
   return {...venues[2],action:s.crew?'Rendezvous':'Take the last tin'}
 }
 export function target(s){
+  if(inside(s))return {name:roomName(s),x:0,z:-2,action:s.room==='home'?'Lease':'Desk'}
+  if(s.print?.parcel&&s.print.route&&!s.room&&!s.climb&&s.roof===null)
+    return {...clubs[order(s.print,s.print.parcel).club],action:'B · Deliver'}
   if(s.climb?.i===tower.i)return {...tower.ladder,action:'Fire escape',name:['Washington','Millinery','Mail room','Roof terrace'][s.climb.to]}
   if(special(s))return roomTarget(s,objective(s).roof===tower.i)
   if(s.roof===tower.i&&s.high.box==='carry')return {...roofDoor,roof:tower.i,action:'Descend'}
@@ -73,6 +79,8 @@ export function target(s){
   return v
 }
 export function action(s){
+  if(busy(s)||inside(s))return setAction(s)
+  if(homeDoor(s))return s.print.lease.id==='finch'?'Enter Finch apartment':'Enter apartment'
   if(s.loop.ride)return {wait:'Cancel wait',ride:'Ring for next stop',enter:'Boarding…',exit:'Alighting…'}[s.loop.ride.phase]
   if(s.climb?.i===tower.i)return 'Climbing…'
   const hall=highAction(s)
@@ -100,17 +108,18 @@ export function action(s){
     if(key)return 'Drive '+(key==='boss'?'sedan':fleet[key].name)
   }
   if(s.free && !s.stock && dist(s,depot)<3.8 && s.roof===null)return 'Collect tins'
+  if(s.roof===null&&dist(s,depot)<1.85)return 'Enter Print Room'
   return ''
 }
 function deliver(s,i,by){
-  s.orders[i]=true;s.cash+=3
+  s.orders[i]=true;post(s,3,'club',i)
   if(i===0){receipt(s,by);s.toast=by+' · Velvet Paw receipt · +$3';s.ttl=54}
   else say(s,by+' served '+venues[i].name+'  ·  +$3','clap')
 }
 export function dispatch(s,to){
   if(s.act?.kind==='trade'||s.mode==='alma'||s.crew||s.free||s.cash<1||s.stock<2||![0,1].includes(to)||s.orders[to])return false
   const duration=(to===1?32:21)*HZ
-  s.stock--;s.cash--;s.crew={to,time:duration,duration}
+  s.stock--;post(s,-1,'pip',to);s.crew={to,time:duration,duration}
   perform(s,'Dispatch')
   say(s,'Pip took one tin to '+venues[to].name)
   return true
@@ -126,12 +135,20 @@ export function choose(s,id){
     s.choice=id;s.mode='play';perform(s,id==='quiet'?'Quiet':'Copy')
     say(s,id==='copy'?'Pip has a copy of the rent book.':'The envelope stays sealed.')
   }else if(s.mode==='final'&&endings[id]&&(id!=='press'||(s.choice==='copy'&&s.cash>=4))){
-    if(id==='press')s.cash-=4
+    if(id==='press')post(s,-4,'reel')
     s.stock--;s.ending=id;s.mode='end';s.sound.push('clap')
   }
 }
 export function use(s){
   if(s.mode!=='play'||s.stun||s.cut===s.frame)return
+  if(busy(s))return
+  if(inside(s)){
+    if(s.z>3.04&&Math.abs(s.x)<1.66)leaveSet(s,(x,z)=>safe(x,z,s))
+    else if(s.room==='home'&&s.x< -1.6&&!late(s.print))s.print.rest=120
+    else openDesk(s,s.room==='home'?'rent':'desk')
+    return
+  }
+  if(homeDoor(s)){enterSet(s,'home');return}
   if(s.loop.ride){ring(s);s.cut=s.frame;return}
   if(s.climb){changeEscape(s);return}
   const address=spot(s)
@@ -143,6 +160,7 @@ export function use(s){
   if(useHigh(s,(x,z)=>safe(x,z,s)))return
   if(special(s))return
   const a=action(s)
+  if(a==='Enter Print Room'){s.print??=newOffice(s);enterSet(s,'press');return}
   if(s.room){
     if(s.act?.kind==='spin'&&s.act.t<6)s.interrupt=true
     if(a==='Exit to State'){
@@ -180,11 +198,12 @@ export function use(s){
   }else if(a==='Collect tins'){
     perform(s,'Collect');s.stock=3;say(s,'Three more tins. The press rolls on.')
   }else if(a==='Make the drop'){
-    perform(s,'NightDrop');s.stock--;s.cash+=3;s.bonus++;say(s,'Night run paid  ·  +$3','clap')
+    perform(s,'NightDrop');s.stock--;post(s,3,'night',s.bonus);s.bonus++;say(s,'Night run paid  ·  +$3','clap')
   }else if(a)say(s,a)
 }
 export function pratfall(s){
   if(s.mode!=='play'||s.cool||s.climb||s.stun||s.loop.ride)return
+  if(busy(s)||inside(s))return
   if(special(s)){highGag(s);return}
   if(s.room){
     if(s.act?.kind==='spin'&&s.act.t<6)s.interrupt=true
@@ -222,7 +241,7 @@ function streetLanding(s){
 }
 export function recoverRoom(s){
   if(!s.room)return
-  if(special(s))return // The floor plan can continue the exact journey without WebGL.
+  if(special(s)||inside(s))return // The floor plan can continue the exact journey without WebGL.
   leave(s,streetLanding(s),true);s.cut=s.frame
   s.toast='Curtain jammed · Enter again in overhead view'
   s.ttl=96
@@ -231,7 +250,7 @@ function payAlma(s){
   if(!s.room||dist(s,counter)>1.35||service(s)!=='open')return false
   s.stock--
   if(s.free){
-    s.bonus++;s.cash+=3;receipt(s,'Blackie');s.toast='Night drop · +$3';s.ttl=54
+    s.bonus++;post(s,3,'night',s.bonus);receipt(s,'Blackie');s.toast='Night drop · +$3';s.ttl=54
   }else deliver(s,0,'Blackie')
   return true
 }
@@ -240,7 +259,7 @@ function indoorStep(s,input){
   const dx=(input.turn||0)+(input.side||0),dz=-(input.forward||0)
   const scale=4.5/HZ/Math.max(1,Math.hypot(dx,dz))
   const {x,z}=s
-  const legal=special(s)?(a,b)=>hallWalkable(s.room,a,b):walkable
+  const legal=inside(s)?floorClear:special(s)?(a,b)=>hallWalkable(s.room,a,b):walkable
   if(legal(x+dx*scale,z))s.x+=dx*scale
   if(legal(s.x,z+dz*scale))s.z+=dz*scale
   if(dx||dz)s.yaw=Math.atan2(dx,-dz)
@@ -282,12 +301,14 @@ function place(s,dx,dz){
   }
 }
 export function step(s,input={}){
-  if(!['play','ledger'].includes(s.mode))return
+  if(!['play','ledger'].includes(s.mode)&&!boardLive(s))return
   s.frame++
+  tickMarket(s)
   for(const k of ['cool','dodge','stun','ttl'])s[k]=Math.max(0,s[k]-1)
   if(s.crew && --s.crew.time<=0){deliver(s,s.crew.to,'Pip');s.crew=null}
   const riding=tickStreet(s)
   if(tickHigh(s)||riding)return
+  if(tickHome(s,(x,z)=>safe(x,z,s))||boardLive(s))return
   const locked=s.act&&s.act.kind!=='bypass'
   if(s.act){
     updateAct(s,{interrupt:s.interrupt,clear:walkable(landing.x,landing.z),pay:()=>payAlma(s)})

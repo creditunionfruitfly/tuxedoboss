@@ -2,6 +2,8 @@ import * as T from 'three'
 import {box,drum} from '../actors.js'
 import {blackie} from '../velvet/blackie.js'
 import {group,fixtures,hall,cargo,plaque} from './scenery.js'
+import {inside} from '../print/homes.js'
+import {printSet} from '../print/stage.js'
 import {aboard,levels} from './lift.js'
 
 // A cutaway lens always looks north. The foreground wall is absent, and the
@@ -138,8 +140,8 @@ export function highStage(){
   return (s,aspect)=>{
     const h=s.high,car=h.lift
     const type=h.stairs?'stairs':aboard(car)?'lift':'hall'
-    const id=type==='hall'?s.room+h.floor:type
-    if(!sets.has(id))sets.set(id,type==='stairs'?stairs(scene):type==='lift'?shaft(scene):hall(scene,s.room,h.floor))
+    const id=inside(s)?(s.room==='press'?'press':s.print.lease.id):type==='hall'?s.room+h.floor:type
+    if(!sets.has(id))sets.set(id,inside(s)?printSet(scene,id):type==='stairs'?stairs(scene):type==='lift'?shaft(scene):hall(scene,s.room,h.floor))
     const set=sets.get(id)
     for(const v of sets.values())v.stage.visible=v===set
     bulbs.forEach(l=>{l.position.y=type==='hall'?3.63:s.y+3.34})
@@ -157,7 +159,7 @@ export function highStage(){
     }
     const pos=actor.root.position
     follow.position.set(pos.x+1.32,pos.y+2.56,pos.z+1.49)
-    parcel(h.box==='carry')
+    parcel(h.box==='carry'||!!s.print?.parcel)
     frameHall(lens,aspect,type,s.y)
     return {stage:scene,lens}
   }

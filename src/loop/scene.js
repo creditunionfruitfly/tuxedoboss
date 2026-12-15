@@ -13,10 +13,10 @@ export async function loadStreetcar(){
   master=(await new GLTFLoader().parseAsync(await tramBytes(),'')).scene
   return master
 }
-function madison(scene,sign){
+function madison(scene,sign,moving){
   const car=master.clone(true),doors=[],axles=[]
   car.rotation.y=-Math.PI/2
-  scene.add(car)
+  moving.add(car)
   for(const a of [-1,1]){
     const d=car.getObjectByName('Door_-1_1_'+a)
     doors.push({d,start:d.position.z,a})
@@ -63,7 +63,7 @@ function madison(scene,sign){
     poles[0].visible=t.dir<0;poles[1].visible=t.dir>0
   }
 }
-function railway(scene,sign){
+function railway(scene,sign,moving){
   const n=Math.ceil(elevated.length/1.31),pitch=elevated.length/n
   // All beams use the same chainage as the trucks. Leave intersections clear.
   fixtures(scene,g=>{
@@ -95,7 +95,7 @@ function railway(scene,sign){
   for(const x of [36,east[1]])for(const d of [-1,1])
     sign(scene,x===36?'WABASH':'QUINCY',x,7.21,140+14.05*d,d<0?Math.PI:0,7,1.14,true,T.FrontSide)
   const train=Array.from({length:3},()=>{
-    const coach=group(scene)
+    const coach=group(moving)
     fixtures(coach,g=>{
       box(g,53,0,1.84,0,3.57,2.84,9.26)
       box(g,34,0,3.36,0,3.76,.31,9.63)
@@ -160,10 +160,12 @@ export function retire(block){
     o.material.dispose()
   })
 }
-function address(scene,sign,p){
+export function address(scene,sign,p){
   const east=['hotel','quincy','exchange'].includes(p.id),south=p.id==='flats'
   const door=group(scene,p.x,0,p.z)
   door.rotation.y=east?-Math.PI/2:south?Math.PI:0
+  // Recess the jambs and lights into the wall, behind the walkable sidewalk.
+  if(p.street)door.translateZ(p.id==='hotel'?-.38:-.24)
   fixtures(door,g=>{
     box(g,23,0,1.84,-1.15,3.6,3.62,.43)
     box(g,105,0,1.33,-.91,2.4,2.57,.08)
@@ -208,8 +210,9 @@ function edgeStreets(g){
     }
   }
 }
-export function buildLoop(scene,{sign,skins}){
-  const resident=new Map(),tram=madison(scene,sign),train=railway(scene,sign)
+export function buildLoop(scene,{sign,skins,obstacles}){
+  const resident=new Map(),moving=new T.Group()
+  const tram=madison(scene,sign,moving),train=railway(scene,sign,moving)
   for(const b of extensions){
     const {x,z,w,d,h,i,j}=b
     box(scene,skins[(i+j)%4][h<24?0:h<38?1:2],x,(h+3.86)/2,z,w,h-3.86,d)
@@ -224,10 +227,16 @@ export function buildLoop(scene,{sign,skins}){
     }
   })
   for(const p of places)if(['hotel','flats','exchange','depot','quincy'].includes(p.id))address(scene,sign,p)
+  // Capture the standing set before adding any of the moving vehicles.
+  obstacles.add(scene)
+  scene.add(moving)
   const personal=Object.fromEntries(Object.keys(fleet).map(key=>[key,sedan(scene,key)]))
   const traffic=cars.flatMap((_,i)=>[sedan(scene,i%2?'van':'boss'),sedan(scene,'coupe')])
   return (frame,s)=>{
-    stream(s,resident,b=>storefronts(scene,sign,b),retire)
+    stream(s,resident,b=>{
+      const block=storefronts(scene,sign,b)
+      return {block,remove:obstacles.add(block)}
+    },({block,remove})=>{remove();retire(block)})
     train(frame);tram(s)
     function move(car,p){
       car.visible=!!p&&close(s,p,78)

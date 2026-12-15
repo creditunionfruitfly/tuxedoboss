@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {placeById} from '../loop/grid.js'
 import {box,drum} from '../actors.js'
 import {group,topHat,hatbox,fixtures} from './scenery.js'
 
@@ -61,7 +62,8 @@ function entrance(parent,x,z,yaw,name,sign,light,hat){
 export function washington(city,sign,light){
   entrance(city,12,5.82,Math.PI,'HIGH HAT  •  LOBBY',sign,light,true)
   entrance(city,24,5.82,Math.PI,'SHIPPING',sign,light,false)
-  entrance(city,-5.85,13,Math.PI/2,'FINCH ROOMS',sign,light,false)
+  const finch=placeById('finch')
+  entrance(city,finch.x-1.43,finch.z,Math.PI/2,finch.name.toUpperCase(),sign,light,false)
   entrance(city,-12,-5.83,0,'LOOP MOTOR WORKS',sign,light,false)
   for(const y of [14,28]){
     // Leave the ladder clear. The fire escape has a side landing at each cross aisle.

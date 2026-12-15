@@ -200,3 +200,65 @@ body.modal #audio,body.modal #hud{visibility:hidden}
  .motorist:not(.plan) #prompt{bottom:29px;right:146px;left:auto;transform:none;padding:9px 15px;font-size:14px}
  .motorist #keys{max-width:44%;white-space:normal}
 }
+
+/* The late edition is printed black on newsprint. */
+#office{position:absolute;right:max(140px,calc(115px + env(safe-area-inset-right)));top:76px;background:#0d0d0de6;border:1px solid #ffffff8a}
+#campaign,#damage{display:block;margin:9px auto 0;text-shadow:1px 2px 3px #000}
+#campaign{font-weight:bold}
+#damage{letter-spacing:.06em}
+#card.edition{background:#e5e5e5;color:#141414;width:min(610px,96%);outline:3px double #ececec;outline-offset:4px;padding:clamp(14px,3vh,30px) clamp(15px,3vw,38px)}
+#card.edition .slug{padding:6px 0 8px;border-top:2px solid;border-bottom:4px double;color:#262626;letter-spacing:.2em}
+#card.edition h2{font-size:clamp(29px,5vmin,45px);font-weight:bold;letter-spacing:-.035em}
+.edition .fleur{display:none}
+#card.edition p{margin:.6em auto;font-size:clamp(17px,2.6vmin,22px)}
+#card.edition .aside{font-size:14px;color:#373737}
+#card.edition table{font-variant-numeric:tabular-nums;border-bottom:2px solid}
+#card.edition td,#card.edition th{padding:6px 4px;text-align:center;color:#222}
+#card.edition th{border-block:1px solid}
+#card.edition :is(td,th):first-child{text-align:left;font-weight:bold}
+#tape{margin-top:10px;font:bold 14px/1.4 Georgia,serif;font-variant-numeric:tabular-nums}
+.edition .choices{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:10px;margin-top:20px}
+.edition .choices button{min-width:0;color:#111;background:transparent;border:1px solid #222;outline:none;font-size:12px;padding:10px 8px;letter-spacing:.08em}
+.edition .choices button:first-child{background:#222;color:#fff}
+.edition .choices button:last-child{grid-column:1/-1;border-width:1px 0 0;font-size:11px}
+.edition .choices button:is(:hover,:focus-visible){background:#111;color:white;outline:2px solid #111;outline-offset:2px}
+@media(max-width:760px),(pointer:coarse){
+ #office,#book{top:calc(82px + env(safe-area-inset-top));padding:11px 5px;font-size:10px}
+ #book{width:71px;right:max(20px,env(safe-area-inset-right))}
+ #office{width:57px;right:max(92px,calc(72px + env(safe-area-inset-right)))}
+ #office u{display:none}
+}
+@media(max-width:460px){
+ #card.edition{width:99%;padding:15px 12px}
+ #card.edition .slug{font-size:10px;letter-spacing:.11em}
+ #card.edition .aside,#card.edition table,#tape{font-size:13px}
+ #card.edition td,#card.edition th{padding:6px 2px}
+ .edition .choices{gap:7px;margin-top:12px}
+ .edition .choices button{padding:9px 5px;font-size:11px;letter-spacing:.04em}
+ .club #feedback,body:not(.club) #feedback{top:calc(130px + env(safe-area-inset-top));right:16px;left:auto;transform:none;max-width:calc(100vw - 140px)}
+}
+@media(max-width:374px){
+ #office,#book{letter-spacing:.04em}
+ #book{width:61px;right:16px}
+ #office{width:50px;right:78px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #card.edition{width:95%;max-height:90dvh;display:grid;grid-template-columns:1.35fr 1fr;column-gap:18px;padding:11px 16px;align-items:center}
+ #card.edition>*{grid-column:1}
+ #card.edition .slug{padding:2px 0;font-size:10px}
+ #card.edition h2{margin:.1em auto;font-size:26px}
+ #card.edition p{margin:.28em auto;font-size:15px}
+ #card.edition .aside,#card.edition table,#tape{font-size:12px}
+ #card.edition td{padding:2px}
+ #card.edition .choices{grid-column:2;grid-row:1/8;display:flex;gap:6px;margin:0}
+ #card.edition button{font-size:11px;padding:7px}
+}
+
+@media(max-width:374px) and (max-height:660px){
+ #card.edition{padding:10px}
+ #card.edition .slug{padding:3px 0}
+ #card.edition p{margin:.45em auto;font-size:15px}
+ #card.edition td{padding:4px 2px}
+ #card.edition .aside{font-size:12px}
+ .edition .choices button{padding:7px 4px}
+}

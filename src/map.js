@@ -1,3 +1,5 @@
+import {inside,roomName} from './print/homes.js'
+import {runnerPosition,order,names,shop} from './print/dispatch.js'
 import {bounds,elevated,extensions,places,stops} from './loop/grid.js'
 import {east,south} from './loop/measurements.js'
 import {cars} from './loop/motion.js'
@@ -14,7 +16,7 @@ export function drawMap(canvas,s,big=false){
   }
   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
   ctx.fillStyle='#131313';ctx.fillRect(0,0,w,h)
-  if(special(s))return insideMap(ctx,s,w,h)
+  if(special(s)||inside(s))return insideMap(ctx,s,w,h)
   if(big&&s.roof===10)return terraceMap(ctx,s,w,h)
   if(s.room)return clubMap(ctx,s,w,h,big)
   const {left,right,top,bottom}=bounds
@@ -82,6 +84,14 @@ export function drawMap(canvas,s,big=false){
   for(const m of s.loop.traffic)car(cars[m.path].at(m.m),'#151515')
   for(const v of Object.values(s.loop.garage.parked))car(v,'#aaa')
   if(!s.driving)car(s.car,'#eee')
+  if(s.print){
+    dot(shop,2.1,'#fff')
+    if(big)text('Press',-18,4,5.5)
+    for(const [i,a] of s.print.runners.entries())if(a.ticket){
+      const pos=runnerPosition(s.print,order(s.print,a.ticket))
+      dot(pos,3.5,'#fff');text(names[i][0],pos.x,pos.z+1.7,5,'#111')
+    }
+  }
   const v=target(s)
   ctx.strokeStyle='#fff';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(v.x,v.z,5+Math.sin(s.frame*.17),0,7);ctx.stroke()
   text('◆',v.x,v.z+2,6)
@@ -155,7 +165,13 @@ function insideMap(g,s,w,h){
   }else for(const i of [-1,1]){
     g.fillStyle='#191919';g.fillRect(4.9*i-1.42,-4.3,2.84,6.15)
   }
-  for(const p of roomSpots(s)){
+  if(inside(s)){
+    label(roomName(s),0,-5,.62)
+    label(s.room==='press'?'TYPE':'BED',-4.65,-1)
+    label(s.room==='press'?'PRESS':'CAB',4.65,-1)
+    label(s.room==='press'?'DISPATCH':'LEASE',0,-3.45,.56)
+    label('EXIT',0,3.82,.52)
+  }else for(const p of roomSpots(s)){
     const name={stairs:'STAIRS',lift:'LIFT',escape:'ESCAPE',desk:'DESK',ship:'SHIPPING',door:'EXIT',finch:'BELL',motor:'BOARD'}[p.id]
     g.fillStyle='#171717';g.fillRect(p.x-1.6,p.z-1.24,3.2,.78)
     label(name,p.x,p.z-.87)

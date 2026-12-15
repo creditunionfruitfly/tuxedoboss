@@ -10,7 +10,7 @@ const type=(x,y,s,size=19,anchor='start',font='Georgia,serif',color='#222')=>par
 const k=2.85,X=x=>732+x*k,Y=z=>369+z*k
 rect(0,0,1440,1100,'#efefef')
 for(const a of [15,23])parts.push('<rect x="'+a+'" y="'+a+'" width="'+(1440-2*a)+'" height="'+(1100-2*a)+'" stroke="#333" stroke-width="'+(a===15?2:1)+'" fill="none"/>')
-type(58,76,'THE   LOOP     /     STREET   DEPARTMENT',31)
+type(58,76,'THE   LOOP     /     PRINT   ROOM',31)
 type(1380,74,'PROJECT TALKIE     •     CHICAGO     1928',17,'end','sans-serif')
 rect(55,91,1330,2,'#333')
 for(let i=0;i<8;i++){
@@ -50,12 +50,13 @@ const entries=[[create(),'S','Start on State','The Boss’s sedan is ahead.'],
   [venues[0],'1','The Velvet Paw','Enter on State. Ask for Alma.'],
   [venues[1],'2','The High Hat','Lift, stairs or escape.'],
   [venues[2],'3','The Blind Canary','Meet beneath the tracks.'],
-  [depot,'P','The print shop','Night run refills.'],
-  ...places.slice(4,9).map((p,i)=>[p,'ABCDE'[i],p.name,['Room notice on Franklin.',
-    'Room notice on Adams.','LaSalle south of Randolph.','On Wells under the elevated.','Printing depot west of State.'][i]])]
+  [depot,'P','The Print Room','Freight, leases and night refills.'],
+  ...places.slice(4,9).map((p,i)=>[p,'ABCDE'[i],p.name,['Franklin · $2, cab to Madison.',
+    'Adams · $3, cab to the Canary.','LaSalle south of Randolph.','On Wells under the elevated.','Printing depot west of State.'][i]]),
+  [doors.find(d=>d.room==='finch'),'F','Finch Rooms','State · $1, cab to the High Hat.']]
 for(const [i,[v,id,name,hint]] of entries.entries()){
-  const y=153+i*73
-  token(X(v.x)+(id==='S'?7:id==='P'?-7:0),Y(v.z),id,11)
+  const y=148+i*65
+  token(X(v.x)+(id==='S'?7:id==='P'?-7:id==='F'?-7:0),Y(v.z),id,11)
   token(1016,y,id)
   type(1043,y+5,name,23);type(1043,y+29,hint,16,'start','sans-serif','#555')
 }
@@ -64,5 +65,5 @@ type(1002,935,'┄┄  Elevated circuit',20)
 type(1002,968,'═   Madison line   /   28   Stop',20)
 rect(55,1006,1330,1,'#777')
 type(60,1044,'NORTH IS UP    /    BLOCKS COMPRESSED    /    HEIGHTS IN GAME METRES    /    FICTIONAL ADDRESSES',15,'start','sans-serif')
-type(1378,1044,'Plate 03',18,'end');parts.push('</svg>')
+type(1378,1044,'Plate 04',18,'end');parts.push('</svg>')
 writeFileSync('art/loop.svg',parts.join('\n')+'\n')

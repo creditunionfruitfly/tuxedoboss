@@ -19,6 +19,8 @@
     <div class="sub">Chicago &nbsp; · &nbsp; 1928</div>
     <p class="tag">Three tins of catnip.<br>One night to make your name.</p>
     <button id="play" class="ticket" data-do="start">Play Reel I</button>
+    <button hidden id="campaign" data-do="loadCampaign">Resume campaign</button>
+    <small hidden id="damage"></small>
     <button hidden id="resume" data-do="resume">Resume checkpoint</button>
     <div class="links"><button data-do="guide">How to play</button><span>✦</span><button data-do="art">The cast</button></div>
   </section>
@@ -27,6 +29,7 @@
 <section id="hud" hidden>
   <div id="objective"><div id="dir">↑</div><div><small id="verb"></small><strong id="goal"></strong><div id="road"></div></div></div>
   <section id="economy"><span id="money"></span><button data-do="ledger">Ledger <u>L</u></button><button data-do="pause" aria-label="Pause">Ⅱ</button></section>
+  <button id="office" data-do="office">Print <u>B</u></button>
   <button id="book" data-do="book">Streets <u>G</u></button>
   <button id="mapBtn" data-do="map" aria-label="Toggle overhead map"><canvas id="map" width="360" height="360"></canvas><span>Map &nbsp; M</span></button>
   <div id="feedback" aria-live="polite"></div><div id="prompt"></div><div id="keys"></div>

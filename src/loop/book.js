@@ -1,3 +1,4 @@
+import {post} from '../print/dispatch.js'
 import {stops,leads,places,placeById,spot} from './grid.js'
 import {trafficState,lineState,board,rideName} from './motion.js'
 import {fleet,newGarage,settle,cost,credit} from './motor.js'
@@ -166,7 +167,7 @@ export function bookChoice(s,id,serial,road){
     s.toast='Proofs packed · Franklin';s.ttl=40
   }else if(['paper','union'].includes(id)){
     const pay=l.job.deal==='fee'?12:8
-    s.cash+=pay;l.job.end=id;l.pin=''
+    post(s,pay,'proofs');l.job.end=id;l.pin=''
     l.leads|=id==='paper'?1:2
     s.toast=(id==='paper'?'Extra edition':'Tenants united')+' · +$'+pay;s.ttl=72
   }else if(id==='note'){

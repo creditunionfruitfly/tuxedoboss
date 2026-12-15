@@ -1,3 +1,4 @@
+import {post} from '../print/dispatch.js'
 import {east,south} from './measurements.js'
 import {nearest,close,streetMemory,places} from './grid.js'
 import {parked,trafficClear} from './motion.js'
@@ -77,7 +78,7 @@ export function settle(s,command,key,seq,clear){
     delete g.parked[old]
   }
   if(command==='recall')s.car=spot
-  s.cash+=allowance-paid
+  if(buying||sale)post(s,allowance-paid,'motor',g.seq+1)
   g.seq++
   if(buying||sale)g.sales.push({id:g.seq,command,key,old,paid,allowance,balance:s.cash})
   s.loop.pin=sale?'':'car'

@@ -1,3 +1,4 @@
+import {inside} from './print/homes.js'
 import {special} from './hat/routes.js'
 import {highStage} from './hat/stage.js'
 import {cargo} from './hat/scenery.js'
@@ -8,8 +9,9 @@ import {poseRoom,frameRoom} from './velvet/motion.js'
 import * as T from 'three'
 import {storyStage} from './cast/story.js'
 import {streetCast} from './cast/street.js'
-import {extensions,spot} from './loop/grid.js'
-import {construct} from './city.js'
+import {streetCamera,frameStreet} from './loop/camera.js'
+import {spot} from './loop/grid.js'
+import {construct,sidewalkHeight} from './city.js'
 import {target,blocks,dist} from './sim.js'
 const vertexShader=`
 varying vec2 tex;
@@ -45,6 +47,18 @@ void main(){
        +scratch*.19*step(.78,hash(vec2(floor(frame/9.),3.)))-.54*dust);
   gl_FragColor=vec4(vec3(v),1.);
 }`
+export function poseLanding(hero,s,view){
+  if(!view.landing)return
+  // The simulation lands at street level. Plant the paws on the raised
+  // sidewalk for the profile shot and step down at the curb 1.05 m away.
+  const distance=dist(s,view.landing)
+  hero.root.position.y=s.y+sidewalkHeight*(1-T.MathUtils.smoothstep(distance,.7,1.05))
+  // Turn a backward slip along the wall so the cap clears the rungs.
+  if(hero.action!=='Slip'||distance>.8||Math.cos(s.yaw)<=0)return
+  const turn=T.MathUtils.smoothstep(Math.min(18-s.stun,s.stun),0,4)
+  const along=s.yaw>0?Math.PI/2:-Math.PI/2
+  hero.root.rotation.y=Math.PI-T.MathUtils.lerp(s.yaw,along,turn)
+}
 export function projector(canvas){
   const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance'})
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.07,300)
@@ -52,7 +66,7 @@ export function projector(canvas){
   scene.add(new T.HemisphereLight(0xffffff,0xc4c4c4,1.7))
   const sun=new T.DirectionalLight(0xffffff,2.26);sun.position.set(-25,35,-20);scene.add(sun)
   const key=new T.PointLight(0xffffff,21,8,1.6);scene.add(key)
-  const animate=construct(scene),hero=blackie(scene,12)
+  const {animate,obstacles}=construct(scene),hero=blackie(scene,12)
   const club=new T.Scene(),wide=new T.PerspectiveCamera()
   let cast,player,high,clubBox
   const streetBox=cargo(hero)
@@ -65,7 +79,7 @@ export function projector(canvas){
   const uniforms={frame:{value:0},plate:{value:plate.texture},size:{value:new T.Vector2()},wear:{value:1}}
   const grade=new T.ShaderMaterial({uniforms,vertexShader,fragmentShader,depthTest:false,depthWrite:false})
   post.add(new T.Mesh(new T.PlaneGeometry(2,2),grade))
-  let lastW=0,lastH=0,story
+  let lastW=0,lastH=0,story,previousStreet
   return (s,clean,exposure=null)=>{
     const width=canvas.clientWidth||innerWidth,height=canvas.clientHeight||innerHeight
     if(lastW!==width||lastH!==height){
@@ -80,7 +94,7 @@ export function projector(canvas){
     if(exposure!==null){
       story??=storyStage()
       ;({stage,lens}=story(s,f,cam.aspect))
-    }else if(special(s)){
+    }else if(special(s)||inside(s)){
       high??=highStage()
       ;({stage,lens}=high(s,cam.aspect))
     }else if(s.room){
@@ -88,7 +102,7 @@ export function projector(canvas){
       if(!cast){cast=buildRoom(club);player=blackie(club,8);clubBox=cargo(player)}
       player.pose(s,f)
       poseRoom(cast,player,s)
-      clubBox(s.high.box==='carry')
+      clubBox(s.high.box==='carry'||!!s.print?.parcel)
       frameRoom(wide,cam.aspect,s)
     }else street(s,f)
     uniforms.frame.value=f%16384;uniforms.wear.value=clean?0:1
@@ -111,7 +125,7 @@ export function projector(canvas){
         .528*u,T.MathUtils.lerp(outside.z,z-.397*b+.028*c,u))
     }
     troupe(s,f,hero)
-    streetBox(s.high.box==='carry')
+    streetBox(s.high.box==='carry'||!!s.print?.parcel)
     const roof=s.roof===10&&!s.climb?roofCamera(s):null
     animate(f,s,roof?.hidden)
     const v=target(s),floor=v.roof==null?(v.action==='Descend'?s.y:0):blocks[v.roof].h
@@ -121,24 +135,11 @@ export function projector(canvas){
     const marker=s.roof===10&&v.action!=='Descend'?3.84:2.45
     diamond.position.set(v.x,floor+marker+Math.sin(f*.12)*.19,v.z);diamond.rotation.y=f*.081
     const dx=Math.sin(s.yaw),dz=-Math.cos(s.yaw)
-    let d=s.driving?7.68:3.97
-    // Trim the boom at the first solid facade, independently of the player collider.
-    for(let k=.25;k<d;k+=.2){
-      const x=s.x-k*dx,z=s.z-k*dz
-      if(blocks.some(b=>s.y+1.6<b.h&&Math.abs(x-b.x)<12.45&&Math.abs(z-b.z)<12.45)||
-         extensions.some(b=>s.y+1.6<b.h&&Math.abs(x-b.x)<b.w/2+.46&&Math.abs(z-b.z)<b.d/2+.46)){
-        d=Math.max(.18,k-.12);break
-      }
-    }
-    if(d<1.03&&!s.driving)hero.root.visible=false
-    cam.position.set(s.x-d*dx,s.y+1.45+d*(s.driving?.267:.394),s.z-d*dz)
-    cam.lookAt(s.x+dx*3.65,s.y+(s.driving?1.24:1.08),s.z+dz*3.65)
-    if(!s.driving&&!s.climb&&s.roof===null&&d>=1.75&&d<3.97){
-      // Keep Blackie's feet in frame with a short boom under a canopy.
-      const focus=(d-1.75)/2.22
-      cam.position.y=Math.min(2.54,cam.position.y)
-      cam.lookAt(s.x+dx*focus*3.65,1.08,s.z+dz*focus*3.65)
-    }
+    const view=streetCamera(s,obstacles,previousStreet)
+    previousStreet=view
+    poseLanding(hero,s,view)
+    hero.root.visible=!view.hide
+    frameStreet(cam,view)
     const ride=s.loop.ride
     if(ride||spot(s)?.center&&dz>.86){
       const aboard=ride&&ride.phase!=='wait'
