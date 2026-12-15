@@ -1,6 +1,6 @@
 # The Last Tin · Cast and motion
 
-[Blackie](source/blackie.blend) · [The Boss](source/the-boss.blend) · [All players, takes and triangle counts](animations.md)
+[Local review and verification](HANDOFF.md) · [Blackie](source/blackie.blend) · [The Boss](source/the-boss.blend) · [All players, takes and triangle counts](animations.md)
 
 ![Blackie in the saved rig](review/blackie-Idle-0-0-face.png)
 
