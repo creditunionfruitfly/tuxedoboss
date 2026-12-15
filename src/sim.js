@@ -1,3 +1,8 @@
+import {withinStreets,spot,places} from './loop/grid.js'
+import {openBook,guide,streetState,spotAction} from './loop/book.js'
+import {tickStreet,ring,trafficClear,parked} from './loop/motion.js'
+import {fleet,closest,select,onTrack} from './loop/motor.js'
+export {streetName,avenues,streets} from './loop/grid.js'
 import {roofClear} from './hat/camera.js'
 import {highState,special,highAction,highGag,roomTarget,useHigh,hallWalkable,
   tickHigh,stepEscape,startEscape,changeEscape,roofDoor,doors} from './hat/routes.js'
@@ -5,9 +10,7 @@ import {routeChoice} from './hat/story.js'
 import {velvetState,enter,leave,begin,updateAct,service,receipt} from './velvet/state.js'
 import {walkable,counter,spawn,landing,exit} from './velvet/room.js'
 // The simulation never reads a clock, touches the DOM, or draws a frame.
-export const HZ=24, STEP=1/HZ, PITCH=36, HALF=12, LIMIT=76
-export const avenues=['Clark','Dearborn','State','Wabash','Michigan']
-export const streets=['Lake','Randolph','Washington','Madison','Monroe']
+export const HZ=24, STEP=1/HZ, PITCH=36, HALF=12
 export const blocks=Array.from({length:16},(_,i)=>{
   const x=(i%4-1.5)*PITCH, z=(Math.floor(i/4)-1.5)*PITCH
   const h=[29,46,22,38,16,32,24,51,44,19,42,17,25,39,28,35][i]
@@ -23,12 +26,8 @@ export const depot={x:-4,z:3,name:'The print shop'}
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
-export function streetName(p){
-  const x=clamp(Math.round(p.x/PITCH),-2,2),z=clamp(Math.round(p.z/PITCH),-2,2)
-  return avenues[x+2]+' & '+streets[z+2]
-}
 export function create(){
-  return {...velvetState(),high:highState(),frame:0,x:0,z:3,y:0,yaw:0,speed:0,roof:null,climb:null,driving:false,
+  return {...velvetState(),high:highState(),loop:streetState(),frame:0,x:0,z:3,y:0,yaw:0,speed:0,roof:null,climb:null,driving:false,
     car:{x:-2.8,z:-2,yaw:0},stock:3,cash:2,orders:[false,false],crew:null,
     choice:'',ending:'',mode:'brief',heat:0,cool:0,dodge:0,stun:0,slips:0,pts:0,
     walk:0,travel:0,toast:'',ttl:0,sound:[],free:false,bonus:0,
@@ -36,7 +35,7 @@ export function create(){
     {x:14,z:2,a:18,b:1,down:0},{x:-31,z:31,a:-36,b:30,down:0}]}
 }
 export function openRoad(x,z,r=.46){
-  return Math.max(Math.abs(x),Math.abs(z))<=LIMIT-r &&
+  return withinStreets(x,z,r) &&
     !blocks.some(b=>Math.abs(x-b.x)<HALF+r && Math.abs(z-b.z)<HALF+r)
 }
 // A projection cue records a committed command without delaying or replaying it.
@@ -60,6 +59,8 @@ export function target(s){
   if(s.climb?.i===tower.i)return {...tower.ladder,action:'Fire escape',name:['Washington','Millinery','Mail room','Roof terrace'][s.climb.to]}
   if(special(s))return roomTarget(s,objective(s).roof===tower.i)
   if(s.roof===tower.i&&s.high.box==='carry')return {...roofDoor,roof:tower.i,action:'Descend'}
+  const mark=guide(s)
+  if(mark)return mark
   if(s.roof===null&&!s.room&&!s.climb&&s.high.box==='carry')return {...doors[0],action:'Return box'}
   if(s.room)return service(s)==='open'
     ?{...counter,name:'Alma Bell',action:'Deliver tin'}
@@ -72,6 +73,7 @@ export function target(s){
   return v
 }
 export function action(s){
+  if(s.loop.ride)return {wait:'Cancel wait',ride:'Ring for next stop',enter:'Boarding…',exit:'Alighting…'}[s.loop.ride.phase]
   if(s.climb?.i===tower.i)return 'Climbing…'
   const hall=highAction(s)
   if(special(s)||hall)return hall
@@ -82,7 +84,8 @@ export function action(s){
     return ''
   }
   if(s.climb)return 'Climbing…'
-  if(s.driving)return 'Leave sedan'
+  if(s.driving)return 'Leave '+(s.loop.garage.selected==='boss'?'sedan':fleet[s.loop.garage.selected].name)
+  if(spot(s))return spotAction(s)
   if(s.roof!==null && dist(s,blocks[s.roof].landing)<3.4)return 'Climb down'
   if(s.roof===null && blocks.some(b=>dist(s,b.ladder)<3.2))return 'Climb up'
   if(atDoor(s))return 'Enter Velvet Paw'
@@ -92,7 +95,10 @@ export function action(s){
     if(i===2)return s.orders.every(Boolean)?'Knock twice':s.crew?'Wait for Pip':'Two drops first'
     return s.orders[i]?'Delivered':s.crew?.to===i?'Pip is en route':'Deliver tin'
   }
-  if(s.roof===null && dist(s,s.car)<4.4)return 'Drive sedan'
+  if(s.roof===null){
+    const key=closest(s)
+    if(key)return 'Drive '+(key==='boss'?'sedan':fleet[key].name)
+  }
   if(s.free && !s.stock && dist(s,depot)<3.8 && s.roof===null)return 'Collect tins'
   return ''
 }
@@ -126,8 +132,15 @@ export function choose(s,id){
 }
 export function use(s){
   if(s.mode!=='play'||s.stun||s.cut===s.frame)return
+  if(s.loop.ride){ring(s);s.cut=s.frame;return}
   if(s.climb){changeEscape(s);return}
-  if(useHigh(s,(x,z)=>safe(x,z,s.car)))return
+  const address=spot(s)
+  if(address){
+    s.loop.visited|=1<<places.indexOf(address)
+    if(s.loop.pin===address.id&&!address.center)s.loop.pin=''
+    openBook(s,'place');return
+  }
+  if(useHigh(s,(x,z)=>safe(x,z,s)))return
   if(special(s))return
   const a=action(s)
   if(s.room){
@@ -139,15 +152,18 @@ export function use(s){
     s.approach={x:s.x,z:s.z}
     enter(s,spawn);perform(s,'Enter')
     s.ttl=0;s.interrupt=false;s.cut=s.frame
-  }else if(a==='Drive sedan'){
-    perform(s,'Board');s.driving=true;Object.assign(s,s.car);s.speed=0;s.sound.push('bang')
-  }else if(a==='Leave sedan'){
+  }else if(a.startsWith('Drive ')){
+    select(s,closest(s));s.loop.garage.seq++
+    if(s.loop.pin==='car')s.loop.pin=''
+    perform(s,'Board');s.cut=s.frame;s.driving=true;Object.assign(s,s.car);s.speed=0;s.sound.push('bang')
+  }else if(s.driving){
+    if(onTrack(s)){say(s,'Clear the tracks before parking');return}
     let spot
     for(let k=0;k<8;k++){
       const angle=s.yaw+(k+2)*Math.PI/4
       const reach=k%4===0?2.3:2.65
       const p={x:s.x+Math.sin(angle)*reach,z:s.z-Math.cos(angle)*reach}
-      if(openRoad(p.x,p.z)&&clearOfCar(p,s.car)){spot=p;break}
+      if(openRoad(p.x,p.z)&&trafficClear(s,p.x,p.z,.46)&&parked(s).every(v=>clearOfCar(p,v))){spot=p;break}
     }
     if(spot){perform(s,'Alight');Object.assign(s,spot,{driving:false,speed:0})}
     s.sound.push('bang')
@@ -168,7 +184,7 @@ export function use(s){
   }else if(a)say(s,a)
 }
 export function pratfall(s){
-  if(s.mode!=='play'||s.cool||s.climb||s.stun)return
+  if(s.mode!=='play'||s.cool||s.climb||s.stun||s.loop.ride)return
   if(special(s)){highGag(s);return}
   if(s.room){
     if(s.act?.kind==='spin'&&s.act.t<6)s.interrupt=true
@@ -191,15 +207,17 @@ function clearOfCar(p,car){
   const dx=p.x-car.x,dz=p.z-car.z,c=Math.cos(car.yaw),b=Math.sin(car.yaw)
   return Math.abs(dx*c+dz*b)>1.55||Math.abs(dz*c-dx*b)>2.55
 }
-function safe(x,z,car){return openRoad(x,z)&&clearOfCar({x,z},car)}
+function safe(x,z,s){
+  return openRoad(x,z)&&trafficClear(s,x,z,.46)&&parked(s).every(car=>clearOfCar({x,z},car))
+}
 function streetLanding(s){
-  const clear=p=>p&&openRoad(p.x,p.z)&&clearOfCar(p,s.car)&&
+  const clear=p=>p&&safe(p.x,p.z,s)&&
     dist(p,{x:4.98,z:-31.02})>.75&&s.rivals.every(r=>dist(r,p)>1.65)
   const candidates=[venues[0],s.approach]
   for(const dz of [0,1,-1,2,3,-2,4,-3,5,-4,6,-5,7,-6,8,-7,9]){
     for(const x of [4.6,3.3,2.2,1.2])candidates.push({x,z:venues[0].z+dz})
   }
-  const {x,z}=candidates.find(clear)
+  const {x,z}=candidates.find(clear)||candidates.find(p=>p&&safe(p.x,p.z,s))
   return {x,z,yaw:-Math.PI/2}
 }
 export function recoverRoom(s){
@@ -250,7 +268,9 @@ function place(s,dx,dz){
     return
   }
   const r=s.driving?1.95:.46
-  const ok=(x,z)=>openRoad(x,z,r)&&(s.driving||clearOfCar({x,z},s.car))
+  const other=Object.values(s.loop.garage.parked)
+  const ok=(x,z)=>openRoad(x,z,r)&&trafficClear(s,x,z,r)&&(s.driving||clearOfCar({x,z},s.car))&&
+    !other.some(car=>s.driving?dist({x,z},car)<4.1:!clearOfCar({x,z},car))
   let hit=false
   if(ok(s.x+dx,s.z))s.x+=dx
   else hit=Math.abs(dx)>.1
@@ -266,7 +286,8 @@ export function step(s,input={}){
   s.frame++
   for(const k of ['cool','dodge','stun','ttl'])s[k]=Math.max(0,s[k]-1)
   if(s.crew && --s.crew.time<=0){deliver(s,s.crew.to,'Pip');s.crew=null}
-  if(tickHigh(s))return
+  const riding=tickStreet(s)
+  if(tickHigh(s)||riding)return
   const locked=s.act&&s.act.kind!=='bypass'
   if(s.act){
     updateAct(s,{interrupt:s.interrupt,clear:walkable(landing.x,landing.z),pay:()=>payAlma(s)})
@@ -276,7 +297,7 @@ export function step(s,input={}){
   if(locked)return
   if(s.room)return indoorStep(s,input)
   if(s.climb){
-    if(s.climb.i===tower.i){stepEscape(s,(x,z)=>safe(x,z,s.car));return}
+    if(s.climb.i===tower.i){stepEscape(s,(x,z)=>safe(x,z,s));return}
     const c=s.climb,b=blocks[c.i],u=++c.t/c.frames
     s.y=b.h*(c.up?u:1-u);s.walk+=.53
     if(c.t>=c.frames){
@@ -289,8 +310,9 @@ export function step(s,input={}){
   const can=s.mode==='play'&&!s.stun
   const f=can?input.forward||0:0, turn=can?input.turn||0:0,side=can?input.side||0:0
   if(s.driving){
-    s.speed=clamp((s.speed+f*1.18)*(f?.977:.87),-8,18)
-    s.yaw+=turn*.086*clamp(s.speed/3,-1,1)
+    const v=fleet[s.loop.garage.selected]
+    s.speed=clamp((s.speed+f*v.accel)*(f?.977:.87),-8,v.speed)
+    s.yaw+=turn*v.turn*clamp(s.speed/3,-1,1)
   }else{
     s.yaw+=turn*.094
     s.speed=f*(input.run?8.4:5.7)

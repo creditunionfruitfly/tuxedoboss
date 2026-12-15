@@ -154,3 +154,49 @@ body.modal #audio,body.modal #hud{visibility:hidden}
  .tower #feedback{left:50%;right:auto;transform:translateX(-50%);max-width:30%;top:18px;font-size:13px}
  .tower #prompt,.tower:not(.plan) #prompt{bottom:12px;left:50%;transform:translateX(-50%);max-width:48%;font-size:13px}
 }
+
+#book{position:absolute;right:max(25px,env(safe-area-inset-right));top:76px;background:#0d0d0de6;border:1px solid #ffffff8a;font-size:12px}
+@media(max-width:760px),(pointer:coarse){
+ #book{top:calc(82px + env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));padding:10px 12px;font-size:11px}
+ #book u{display:none}
+}
+@media(max-height:540px){
+ #book{top:80px;right:16px;padding:9px}
+}
+
+/* Leave the street index and both ends of the circuit uncovered. */
+.plan:not(.club) #keys{display:none}
+.plan:not(.club) #prompt{bottom:16px;padding:5px 12px;font-size:16px}
+.plan:not(.club) #feedback{top:17px;padding:6px 9px;max-width:36%}
+@media(max-aspect-ratio:4/5){
+ .plan:not(.club) #feedback{top:128px;right:16px;left:auto;transform:none;max-width:62%;font-size:14px}
+ .plan:not(.club) #prompt{bottom:calc(152px + env(safe-area-inset-bottom))}
+}
+@media(max-height:540px) and (min-aspect-ratio:4/5){
+ body:not(.club) #prompt{bottom:12px;font-size:14px;max-width:43%;padding:5px 9px}
+ body:not(.club) #feedback{left:50%;transform:translateX(-50%);width:max-content;max-width:35%;top:14px;font-size:14px;padding:5px 9px}
+ .plan:not(.club) #feedback{top:9px;font-size:12px}
+ .plan:not(.club) #prompt{bottom:8px;font-size:13px}
+}
+@media(max-width:359px){
+ .plan:not(.club) #mapBtn{width:auto;top:101px;padding:9px}
+ .plan:not(.club) #mapBtn canvas{display:none}
+ .plan:not(.club) #mapBtn span{display:inline}
+ .plan:not(.club) #feedback{top:100px;padding:4px 6px;font-size:12px;max-width:44%}
+ .plan:not(.club) #prompt{bottom:109px;font-size:13px}
+}
+
+#card details{font-size:14px;cursor:pointer}
+.deed{margin:0 auto;padding:10px 6px;border:4px double #222;background:#e3e3e3;color:#171717;text-shadow:none;font-size:16px;line-height:1.32}
+.deed b{font:700 11px/1.5 'Helvetica Neue',Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.deed div:first-of-type{font-style:italic;margin-bottom:4px}
+.deed div+div{font-family:monospace;font-size:13px}
+@media(max-height:540px){
+ .deed{font-size:13px;padding:5px}
+ .deed div+div{display:inline-block;margin:0 8px}
+}
+
+@media(min-width:960px) and (min-height:541px){
+ .motorist:not(.plan) #prompt{bottom:29px;right:146px;left:auto;transform:none;padding:9px 15px;font-size:14px}
+ .motorist #keys{max-width:44%;white-space:normal}
+}

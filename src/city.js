@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {windowBay,washington,roofSet} from './hat/district.js'
 import { blocks } from './sim.js'
-import {box,drum,sedan} from './actors.js'
+import {buildLoop} from './loop/scene.js'
+import {box,drum} from './actors.js'
 
 function canvasMap(w,h,paint){
   const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h)
@@ -85,8 +86,8 @@ function batch(source,parent){
   }
 }
 export function construct(scene){
-  const city=new T.Group(),street=new T.Group(),rail=new T.Group()
-  const glass=new T.MeshBasicMaterial({color:0xd3d3d3}),light=new T.MeshBasicMaterial({color:0xffffff})
+  const city=new T.Group(),street=new T.Group()
+  const light=new T.MeshBasicMaterial({color:0xffffff})
   const pane=new T.MeshStandardMaterial({color:0xbebebe,transparent:true,opacity:.26,depthWrite:false,roughness:.18,metalness:.39})
   const shops=['MILLINERY','THE PRESS','THEATRE','GLOVES','DUNN & CO.','HABERDASHER','THE BLIND CANARY','TICKETS','POST OFFICE','W. FINCH','HIGH HAT','LUGGAGE','NIGHT OWL','CLEANERS','SILVER FOX','COFFEE']
   const pavement=canvasMap(512,512,(g,w,h)=>{
@@ -99,8 +100,8 @@ export function construct(scene){
       g.fillStyle='#eaeaea0b';g.fillRect(rand()*w,rand()*h,rand()*13,rand()*212)
     }
   })
-  pavement.wrapS=pavement.wrapT=T.RepeatWrapping;pavement.repeat.set(10,10)
-  box(street,new T.MeshStandardMaterial({map:pavement,roughness:.5}),0,-.11,0,235,.2,235)
+  pavement.wrapS=pavement.wrapT=T.RepeatWrapping;pavement.repeat.set(16,16)
+  box(street,new T.MeshStandardMaterial({map:pavement,roughness:.5}),-66,-.11,67,362,.2,362)
   for(let l=-72;l<=72;l+=36){
     for(let k=-76;k<=76;k+=6){
       box(street,135,k,.005,l,2.8,.01,.075);box(street,135,l,.005,k,.075,.01,2.8)
@@ -159,38 +160,18 @@ export function construct(scene){
   sign(city,'CHICAGO',5.08,10.24,-43,0,1.98,11.8,true)
   box(city,42,5.08,10.24,-43.33,2,11.94,.56)
   sign(city,'TWO SHOWS',4.62,3.96,-42.41,0,4.26,.8,true)
-  for(let j=-6;j<=6;j++)for(let side of [-1,1]){
-    const x=j*17,z=side*(95+rand()*7),h=20+rand()*61
+  for(let j=-9;j<=9;j++)for(let side of [-1,1]){
+    const x=j*17,z=side*(161+rand()*7),h=20+rand()*61
     for(let flip=0;flip<2;flip++){
-      const a=flip?z:x,b=flip?x:z
-      box(city,skins[(j+6)%4][2],a,h/2,b,16,h,16)
+      const a=(flip?z:x)-66,b=(flip?x:z)+67
+      box(city,skins[(j+9)%4][2],a,h/2,b,16,h,16)
       box(city,91,a,h+2,b,12,4,12);box(city,111,a,h+5,b,8,4,8)
     }
   }
-  for(let z=-84;z<=84;z+=12){
-    for(const d of [-1,1]){
-      box(rail,45,36+3.64*d,3.62,z,.34,7.24,.45)
-      box(rail,49,36+2.85*d,6.4,z,.25,2.62,.34).rotation.z=d*.78
-      box(rail,53,36+3.63*d,7.16,z,.52,1,12)
-      box(rail,70,36+1.24*d,7.78,z,.18,.26,12)
-    }
-    box(rail,49,36,6.96,z,8.26,.48,.65)
-    for(let j=0;j<12;j++)box(rail,61,36,7.54,z+j-6,7.66,.19,.39)
-  }
-  batch(city,scene);batch(street,scene);batch(rail,scene)
-  const train=new T.Group(),trainParts=new T.Group()
-  for(let i=0;i<3;i++){
-    box(trainParts,57,0,1.72,i*11,3.9,3.18,10.6)
-    box(trainParts,30,0,3.4,i*11,4.19,.3,10.8)
-    for(let s of [-1,1])for(let j=-4;j<5;j+=1.35)
-      box(trainParts,glass,1.96*s,2.06,i*11+j,.09,1.19,1.08)
-  }
-  batch(trainParts,train);scene.add(train)
-  for(const [x,z] of [[-39,11],[69,-44],[-69,-54],[38,45],[2.8,51],[-31,-39]]){
-    const parked=sedan(scene);parked.position.set(x,0,z)
-  }
+  batch(city,scene);batch(street,scene)
+  const loop=buildLoop(scene,{sign,skins})
   return (frame,s,hidden)=>{
     dressRoof(s,hidden)
-    train.position.set(36,7.92,((frame*.49)%220)-126)
+    loop(frame,s)
   }
 }

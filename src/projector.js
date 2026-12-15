@@ -8,7 +8,7 @@ import {poseRoom,frameRoom} from './velvet/motion.js'
 import * as T from 'three'
 import {storyStage} from './cast/story.js'
 import {streetCast} from './cast/street.js'
-import {sedan} from './actors.js'
+import {extensions,spot} from './loop/grid.js'
 import {construct} from './city.js'
 import {target,blocks,dist} from './sim.js'
 const vertexShader=`
@@ -52,7 +52,7 @@ export function projector(canvas){
   scene.add(new T.HemisphereLight(0xffffff,0xc4c4c4,1.7))
   const sun=new T.DirectionalLight(0xffffff,2.26);sun.position.set(-25,35,-20);scene.add(sun)
   const key=new T.PointLight(0xffffff,21,8,1.6);scene.add(key)
-  const animate=construct(scene),hero=blackie(scene,12),car=sedan(scene)
+  const animate=construct(scene),hero=blackie(scene,12)
   const club=new T.Scene(),wide=new T.PerspectiveCamera()
   let cast,player,high,clubBox
   const streetBox=cargo(hero)
@@ -110,34 +110,42 @@ export function projector(canvas){
       hero.root.position.set(T.MathUtils.lerp(outside.x,x-.397*c-.028*b,u),
         .528*u,T.MathUtils.lerp(outside.z,z-.397*b+.028*c,u))
     }
-    car.position.set(s.car.x,0,s.car.z);car.rotation.y=-s.car.yaw
     troupe(s,f,hero)
     streetBox(s.high.box==='carry')
     const roof=s.roof===10&&!s.climb?roofCamera(s):null
     animate(f,s,roof?.hidden)
     const v=target(s),floor=v.roof==null?(v.action==='Descend'?s.y:0):blocks[v.roof].h
     goal.position.set(v.x,floor+.125,v.z)
-    diamond.visible=!s.climb
-    goal.visible=!s.climb
+    diamond.visible=!s.climb&&!s.loop.ride&&!(v.id&&dist(s,v)<2.35)
+    goal.visible=!s.climb&&!s.loop.ride
     const marker=s.roof===10&&v.action!=='Descend'?3.84:2.45
     diamond.position.set(v.x,floor+marker+Math.sin(f*.12)*.19,v.z);diamond.rotation.y=f*.081
     const dx=Math.sin(s.yaw),dz=-Math.cos(s.yaw)
-    let d=s.driving?5.96:3.97
+    let d=s.driving?7.68:3.97
     // Trim the boom at the first solid facade, independently of the player collider.
     for(let k=.25;k<d;k+=.2){
       const x=s.x-k*dx,z=s.z-k*dz
-      if(blocks.some(b=>s.y+1.6<b.h&&Math.abs(x-b.x)<12.45&&Math.abs(z-b.z)<12.45)){
+      if(blocks.some(b=>s.y+1.6<b.h&&Math.abs(x-b.x)<12.45&&Math.abs(z-b.z)<12.45)||
+         extensions.some(b=>s.y+1.6<b.h&&Math.abs(x-b.x)<b.w/2+.46&&Math.abs(z-b.z)<b.d/2+.46)){
         d=Math.max(.18,k-.12);break
       }
     }
     if(d<1.03&&!s.driving)hero.root.visible=false
-    cam.position.set(s.x-d*dx,s.y+1.45+d*(s.driving?.045:.394),s.z-d*dz)
-    cam.lookAt(s.x+dx*3.65,s.y+(s.driving?1.68:1.08),s.z+dz*3.65)
+    cam.position.set(s.x-d*dx,s.y+1.45+d*(s.driving?.267:.394),s.z-d*dz)
+    cam.lookAt(s.x+dx*3.65,s.y+(s.driving?1.24:1.08),s.z+dz*3.65)
     if(!s.driving&&!s.climb&&s.roof===null&&d>=1.75&&d<3.97){
       // Keep Blackie's feet in frame with a short boom under a canopy.
       const focus=(d-1.75)/2.22
       cam.position.y=Math.min(2.54,cam.position.y)
       cam.lookAt(s.x+dx*focus*3.65,1.08,s.z+dz*focus*3.65)
+    }
+    const ride=s.loop.ride
+    if(ride||spot(s)?.center&&dz>.86){
+      const aboard=ride&&ride.phase!=='wait'
+      const offset=aboard?Math.min(1,Math.max(0,(s.z-32.13)/3.26)):0
+      hero.root.visible=true
+      cam.position.set(s.x+4.8+offset*2.45,1.48+offset*1.03,30.86)
+      cam.lookAt(s.x-1.29-offset*2.7,1.32+offset*.53,33.86+offset*1.58)
     }
     if(roof){
       const p=roof
