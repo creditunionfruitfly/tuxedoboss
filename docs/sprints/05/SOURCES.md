@@ -19,4 +19,6 @@ The [prior street survey](../03/SOURCES.md) supplies the eastings used by the or
 
 The short blocks, straight channel, bridge profiles and widths, static leaves, tug, direct ramps at LaSalle and Wabash, stairs, freight cages, signs, night schedules and apartments are staged for the chase. The map omits real cross streets, bends, rail and road connections. Even along named streets, the locations, company, employers, parade and all financial terms are fiction. The game's numbered plates and calendars have no cadastral meaning.
 
+The [boundary scenery](../../../src/river/perimeter.js) is fictional. The planted walks, freight yards, warehouses, moored barges and distant spans continue the view past the playable streets. Only the four named bridges carry player traffic.
+
 All new geometry, shader work, painted signs, intertitles and gags were built in source. Actors double within the existing company. References supplied dates and visual cues only. No scans, external models, commercial sessions, third-party recordings or new music entered the web bundle. See [spotting notes](STORY.md#performance-and-sound). Local review images and the muted clip are captures of this game.

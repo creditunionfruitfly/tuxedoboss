@@ -11,6 +11,12 @@
 5. Try the [courtesy cab and a change of address](CAB.md). Save on a turn, reload and ride back. Ring early on Madison car 28, reboard, deliver the proofs and try a trade in **G → Keys & titles**. In a current night shift choose **G → River Book → Begin The Wrong Hat**. On a fresh full run choose **Reel II** directly at the Canary. Confirm your lease, titles, receipts and earlier settlement still count.
 6. For the stair review choose **Play Reel I → Start at High Hat**. Enter the lobby. Go to the back left and use the stairs. Hold ↑, release halfway and reverse with ↓. Continue across an intermediate turn and a floor landing. Stop when the door name appears and use **E**. From the roof gallery walk out to the striped crossing, turn on the join and look back while walking. Return through the gallery or use the ladder. On ordinary roofs try the other ladder across the tar surface. On the street, let a skater catch you and stand still through his recovery. Walk away and return to rearm the gag.
 
+## Michigan and Lake follow-up
+
+From Pike’s, step north to the centre of Upper Wacker, turn east and run to Michigan. Turn south at the bridge and stop at Lake. Look north, then a little east with Pike’s about 64 m away. Follow the lamps to Michigan Bridge. Look downriver, then cross to Kinzie and continue to Grand. Follow Grand west to Franklin and look back downriver from Franklin Bridge. Check both corners on Van Buren. From Lake take the Wabash ramp down and look along Lower Wacker at both ends.
+
+The promenades and working waterfront continue the view beyond the railings. The playable streets, entrances, four crossings and campaign saves are unchanged. Run `node --test tests/perimeter.test.mjs` to check the street surfaces, both decks, retaining walls and water before and after leaving the river district.
+
 ## Build and repeat
 
 Use a fresh directory on the same machine. Keep the two patches outside it. Fill in absolute paths to the review folder, this checkout and the new empty directory. The existing local npm cache and installed Chromium were used. No browser download step is required here.
@@ -66,7 +72,7 @@ Twenty riverside businesses use a shared floor plan with distinct displays, coun
 
 For a safe rollback use the preserved Phase 4 player in a separate folder and keep Phase 5 browser storage untouched. To reconstruct that player stop after applying phase-04.patch and repeat the offline install and build. To remove only this phase in a disposable exact source copy, run `git apply --check -R "$review/phase-05.patch"` followed by `git apply -R "$review/phase-05.patch"`. Compare with the preserved Phase 4 source. Avoid a hard reset. Version 5 reads earlier version 2–4 marks. An older player cannot read the new version. Keep the original browser profile and origin for continuing the upgraded campaign.
 
-## Candidate results · 15 December 2026
+## Initial candidate results · 15 December 2026
 
 The 96-test baseline and all 141 integrated checks passed. Rebuilding from separate patches and reversing the second patch reproduced both source trees. The file and local project-path smoke checks passed on desktop and phone. The [company route](../../../tests/river-input.mjs) ended at tick 2,372 with $12 at all six host rates, with or without 14 fixture reloads. Two further on-screen walks ended with $8 on the lease route and $7 after cancellation. All three Reel I endings reached Pike’s objective through the ending or the night shift and saved. Five layouts completed the river, cab and stair routes, including forced overhead. The overnight apartment return, streetcar, trading, lease changes, two-process recovery and both club runs also passed.
 
@@ -74,4 +80,4 @@ A separate local route in the screening folder (`node shops.mjs`) earns all 14 w
 
 The 160-frame crossing check dropped from a peak difference of 17.32 on the old join and a 17.20 frame change to 2.00 and 2.64 in Chromium. WebKit measured 2.00 and 2.44. The stationary skater replay registered only the first hit in 240 ticks. The generic-roof sweep returned to the street from both the 19 m and 39 m roofs. An older landing check missed the paws after the suit moved clear of the rungs. The saved frame showed both feet and a clear collar. Moving the two sample windows to the revised profile while retaining their original dimensions and threshold passed on desktop and phone. Repeat with `LADDER_19=1 node tests/print-browser.mjs .talkie/landing wide,phone`.
 
-The two screen recordings are 52.64 and 19.72 seconds. The review page and movies were checked at desktop and phone widths. The owner has yet to play this revision.
+The two screen recordings are 52.64 and 19.72 seconds. The review page and movies were checked at desktop and phone widths. The owner’s Michigan and Lake report prompted the follow-up above.

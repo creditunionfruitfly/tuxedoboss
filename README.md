@@ -18,6 +18,8 @@ This is the production specification and the first playable build. The concept p
 
 Choose **Play Reel I → River Business · Reels II–IV** at the local title screen. Blackie begins outside Pike’s Ticket Office. To carry over your first reel, finish at the Canary and select **Reel II · The Wrong Hat**. From a saved night shift, use **G → River Book → Begin The Wrong Hat**. Campaigns carry their dispatches, keys, debts, stock and motor titles with them.
 
+The direct start is a screening shortcut. In **Phase 7 · Exhibition**, a fresh campaign will start at Reel I. Each campaign save will unlock the next Reel as you complete the current one. You can resume a Reel you have reached, but you cannot skip ahead to a Reel that save has yet to unlock. See the [Exhibition checklist](TODO.md#phase-7--exhibition).
+
 Take a payroll hat across State Bridge, go under a parade on Lower Wacker and find six beds for the company. Use **G → River Book** for addresses, day jobs and the terms of earlier choices. Walk up to the counter in each shop and use **E**. The front door is below, the second door up the right aisle. Hold **↓** to descend stairs and **↑** to ascend. The LaSalle and Wabash ramps connect Lake to the lower road. **B → Apartments** now sends a cab through the streets. Use **E** for an early curb stop.
 
 [Walkthrough and owner checks](docs/sprints/05/REVIEW.md) · [Reels II–IV](docs/sprints/05/STORY.md) · [Route plate](art/loop.svg) · [Dates and placement](docs/sprints/05/SOURCES.md) · [Next gates](docs/sprints/05/GOAL.md)
@@ -307,7 +309,7 @@ Sprints are exit-gated. Each one ends in a playable build, a short recorded rout
 | 4 · The print room | Persistent dispatch, multiple couriers, club consumption, shortfalls, saves and recovery. | Replay and accounting invariants across district unload and save migration. |
 | 5 · River business | Two-level Wacker, river crossings and the next three reels. | Date review, branch coverage and at least one return consequence for each ending. |
 | 6 · Last call | Late campaign, final ownership decisions, orchestra and foley pass, accessibility and localization. | Fully muted completion, sound review, read-speed tests and saved campaigns through every ending. |
-| 7 · Exhibition | Profile assets and build signed release candidates for distribution. | On-device smoke matrix, third-party rights inventory, rollback rehearsal and human release sign-off. |
+| 7 · Exhibition | [Restrict Reel access to the active save](TODO.md#phase-7--exhibition), profile assets and build signed release candidates for distribution. | Campaign progression checks, on-device smoke matrix, third-party rights inventory, rollback rehearsal and human release sign-off. |
 
 ## Build, test and release
 

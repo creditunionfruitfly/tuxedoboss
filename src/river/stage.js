@@ -4,6 +4,7 @@ import * as T from 'three'
 import {box,drum} from '../actors.js'
 import {performer} from '../cast/library.js'
 import {fixtures,group,topHat} from '../hat/scenery.js'
+import {reach} from './perimeter.js'
 import {east} from '../loop/measurements.js'
 import {access,bankBlocks,bridges,ramps,connections,lower,site,gap,barrier} from './district.js'
 import {parade,storySchedule} from './story.js'
@@ -57,24 +58,34 @@ function span(g,x,i){
 }
 function river(scene,sign){
   const wharf=group(scene)
-  const water=new T.Mesh(new T.PlaneGeometry(380,42),new T.ShaderMaterial({
-    uniforms:{time:{value:0}},
-    vertexShader:'varying vec2 river; void main(){river=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`varying vec2 river; uniform float time;
+  const water=new T.Mesh(new T.PlaneGeometry(reach,42),new T.ShaderMaterial({
+    fog:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{time:{value:0}}]),
+    vertexShader:`
+    #include <fog_pars_vertex>
+    varying vec2 river;
     void main(){
-      vec2 p=river*vec2(380.,42.);
+      river=position.xy+vec2(190.,21.);
+      vec4 mvPosition=modelViewMatrix*vec4(position,1.);
+      gl_Position=projectionMatrix*mvPosition;
+      #include <fog_vertex>
+    }`,
+    fragmentShader:`
+    #include <fog_pars_fragment>
+    varying vec2 river; uniform float time;
+    void main(){
+      vec2 p=river;
       float wave=sin(2.7*p.y+time+sin(p.x*.74))+sin(p.y*4.32-p.x*.28-time)*.44;
       float shore=mix(.42,1.,smoothstep(0.,12.,min(p.y,42.-p.y)));
       float glint=pow(abs(sin(.23*p.x+wave*.56)),12.);
       float v=(.055+.044*wave+glint*.3)*shore;
       gl_FragColor=vec4(vec3(max(.018,v)),1.);
+      #include <fog_fragment>
     }`
   }))
   wharf.add(water);water.rotation.x=-Math.PI/2;water.position.set(-66,-8.52,-135)
   fixtures(wharf,g=>{
     bridges.forEach((x,i)=>span(g,x,i))
     for(const z of [-156.28,-114.4]){
-      box(g,91,-66,-7.88,z,335,3.13,.55)
       for(let x=-212;x<83;x+=2.5){
         if(bridges.some(v=>Math.abs(v-x)<7))continue
         for(const y of [0,lower]){
@@ -121,10 +132,11 @@ function river(scene,sign){
   })
   sign(tug,'LOUISE',1,1.68,1.57,0,3.38,.6,true)
   return (f,s)=>{
-    wharf.visible=s.z< -18
+    // Wait until the nearest bank is lost in the scene fog before retiring it.
+    wharf.visible=s.z<105
     if(!wharf.visible)return
     water.material.uniforms.time.value=f/20
-    tug.position.set(-275+(f*.135)%423,-8.52+.045*Math.sin(f*.17),-136)
+    tug.position.set(-485+(210+f*.135)%840,-8.52+.045*Math.sin(f*.17),-136)
     tug.rotation.x=Math.sin(f*.085)*.026
   }
 }
@@ -219,15 +231,17 @@ function blockSet(parent,b,sign,pane){
   }
   return root
 }
-function drive(scene,sign,asphalt){
-  const width=288.29,mid=-66.145
-  box(scene,asphalt,mid,-.28,-108,width,.54,12)
-  box(scene,asphalt,mid,lower-.13,-108,width,.24,12)
-  box(scene,asphalt,mid,-.18,-198,width,.34,84)
+function drive(scene,sign,pave){
+  const mid=(east[0]+east.at(-1))/2
+  pave(scene,mid,-.28,-108,reach,.54,12)
+  pave(scene,mid,lower-.13,-108,reach,.24,12)
+  pave(scene,mid,-.18,-198,reach,.34,84)
+  // The streets stop at the block faces. Bed the recessed storefronts as well,
+  // leaving the two inclined roads open all the way down to the freight deck.
+  for(const b of bankBlocks)if(b.j===2)pave(scene,b.x,-.13,b.z,b.w,.23,b.d)
   for(const x of east){
     const slope=ramps.includes(x)
-    const road=box(scene,asphalt,x,slope?lower/2-.106:-.11,-90,12,.2,slope?Math.hypot(24,lower):24)
-    if(slope)road.rotation.x=Math.atan(lower/24)
+    pave(scene,x,slope?lower/2-.106:-.11,-90,12,.2,slope?Math.hypot(24,lower):24,slope?Math.atan(lower/24):0)
   }
   const gates=access.filter(p=>p.inside).concat(connections.flatMap(p=>[p,{...p,y:lower}]))
   fixtures(scene,g=>{
@@ -262,10 +276,6 @@ function drive(scene,sign,asphalt){
       for(const a of [-1,1])box(g,59,p.x+a*1.65,1.55,z,.139,3.11,.139)
       box(g,54,p.x,2.98,z,3.72,1.01,.12)
       sign(scene,p.id==='lot'?'TO   LET':'DAILY   STAR',p.x,2.99,z+.09,0,3.6,.93,true,T.FrontSide)
-    }
-    for(let x=-207;x<80;x+=6){
-      box(g,74,x,.56,-240,6,1.12,.4)
-      box(g,167,x,1.13,-240,6,.13,.63)
     }
   })
   for(let j=0;j<east.length;j++){
@@ -380,10 +390,10 @@ function cast(scene,sign){
     }
   }
 }
-export function buildBanks(scene,{sign,asphalt,skins,pane,obstacles}){
+export function buildBanks(scene,{sign,pave,skins,pane,obstacles}){
   const banks=group(scene)
   const water=river(banks,sign)
-  drive(banks,sign,asphalt)
+  drive(banks,sign,pave)
   const stagehands=new Map()
   for(const b of bankBlocks){
     if(b===site('lot').block){vacantLot(banks,sign,b);continue}
@@ -394,7 +404,7 @@ export function buildBanks(scene,{sign,asphalt,skins,pane,obstacles}){
   }
   let players
   return (frame,s)=>{
-    banks.visible=s.z<58
+    banks.visible=s.z<145
     water(frame,s)
     if(s.z< -60)players??=cast(scene,sign)
     players?.(s,frame)

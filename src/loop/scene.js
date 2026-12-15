@@ -189,27 +189,6 @@ function edgeStreets(g){
   for(const z of south)for(let x=-204;x<73;x+=6){
     if(z!==36&&(x< -76||z>72))box(g,137,x,.004,z,2.9,.012,.082)
   }
-  for(const a of [-1,1]){
-    for(const turn of [false,true]){
-      if(!turn&&a<0)continue
-      const strip=group(g,-66.145,0,67.845)
-      if(turn)strip.rotation.y=Math.PI/2
-      const length=turn?287:284
-      const curb=(turn?138.145:139.845)+4.14
-      box(strip,132,0,.034,a*(curb+3.5),length,.089,7)
-      box(strip,202,0,.077,a*(curb+.08),length,.021,.16)
-      for(const h of [.52,1.04])box(strip,57,0,h,a*(curb+1.97),length,.075,.075)
-      for(let j=-71;j<=71;j++){
-        const z=a*(curb+1.97)
-        box(strip,43,2*j,.59,z,.105,1.08,.105)
-        if(j%9)continue
-        drum(strip,33,2*j,2.09,z,.08,4.18)
-        drum(strip,58,2*j,.48,z,.19,.94)
-        drum(strip,243,2*j,4.25,z,.24,.52)
-        drum(strip,42,2*j,4.56,z,.34,.14)
-      }
-    }
-  }
 }
 export function buildLoop(scene,{sign,skins,obstacles}){
   const resident=new Map(),moving=new T.Group()

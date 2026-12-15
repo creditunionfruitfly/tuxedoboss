@@ -21,7 +21,9 @@ Begin only after the Phase 5 owner gate. First migrate the river ledgers and let
 
 ## Phase 7 · Exhibition
 
-Begin only after the Phase 6 owner gate. Measure asset, memory, frame-time and load budgets by device and scene. Reconcile third-party rights and export provenance. Build reproducible candidates for authorized targets, use existing authorized signing tools where available, and record gaps honestly. Run a physical-device smoke matrix, inspect the same game under Tauri, rehearse rollback with saved progress and verify the restored artifacts. Require owner play and human release sign-off. Distribution, remote writes, tags and control changes require separate authorization. No new software or credentials without approval.
+Begin only after the Phase 6 owner gate. Complete the [Reel progression checklist](../../../TODO.md#phase-7--exhibition). Start fresh campaigns at Reel I, unlock each following Reel in sequence and verify that no player control can jump past the active save’s progress.
+
+Measure asset, memory, frame-time and load budgets by device and scene. Reconcile third-party rights and export provenance. Build reproducible candidates for authorized targets, use existing authorized signing tools where available, and record gaps honestly. Run a physical-device smoke matrix, inspect the same game under Tauri, rehearse rollback with saved progress and verify the restored artifacts. Require owner play and human release sign-off. Distribution, remote writes, tags and control changes require separate authorization. No new software or credentials without approval.
 
 ## Integration and evidence
 

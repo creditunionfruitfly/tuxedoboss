@@ -1,8 +1,10 @@
 import * as T from 'three'
 import {outlets} from './river/alley.js'
+import {perimeter} from './river/perimeter.js'
 import {buildBanks} from './river/stage.js'
 import {windowBay,washington,roofSet} from './hat/district.js'
 import { blocks } from './sim.js'
+import {bounds} from './loop/grid.js'
 import {cameraGrid} from './loop/camera.js'
 import {buildLoop} from './loop/scene.js'
 import {box,drum} from './actors.js'
@@ -107,7 +109,21 @@ export function construct(scene){
   })
   pavement.wrapS=pavement.wrapT=T.RepeatWrapping;pavement.repeat.set(16,16)
   const asphalt=new T.MeshStandardMaterial({map:pavement,roughness:.5})
-  box(street,asphalt,-66,-.11,85,362,.2,326)
+  // Preserve the original Loop texture coordinates (362 × 326 metres,
+  // centred at −66, 85) through Lake, both decks and the inclined roads.
+  function pave(parent,x,y,z,w,h,d,angle=0){
+    const slab=box(parent,asphalt,x,y,z,w,h,d)
+    slab.rotation.x=angle
+    slab.updateMatrix()
+    slab.geometry=slab.geometry.clone()
+    const {position,uv}=slab.geometry.attributes,v=new T.Vector3()
+    for(let i=0;i<position.count;i++){
+      v.fromBufferAttribute(position,i).applyMatrix4(slab.matrix)
+      uv.setXY(i,.5+(v.x+66)/362,.5-(v.z-85)/326)
+    }
+  }
+  const {left,right,top,bottom}=bounds
+  pave(street,(left+right)/2,-.11,(top+bottom)/2,right-left,.2,bottom-top)
   for(let l=-72;l<=72;l+=36){
     for(let k=-76;k<=76;k+=6){
       box(street,135,k,.005,l,2.8,.01,.075);box(street,135,l,.005,k,.075,.01,2.8)
@@ -203,18 +219,11 @@ export function construct(scene){
   sign(city,'CHICAGO',5.08,10.24,-43,0,1.98,11.8,true)
   box(city,42,5.08,10.24,-43.33,2,11.94,.56)
   sign(city,'TWO SHOWS',4.62,3.96,-42.41,0,4.26,.8,true)
-  for(let j=-9;j<=9;j++)for(let side of [-1,1]){
-    const x=j*17,z=side*(161+rand()*7),h=20+rand()*61
-    for(let flip=0;flip<2;flip++){
-      const a=(flip?z:x)-66,b=!flip&&side<0?-258-rand()*7:(flip?x:z)+67
-      box(city,skins[(j+9)%4][2],a,h/2,b,16,h,16)
-      box(city,91,a,h+2,b,12,4,12);box(city,111,a,h+5,b,8,4,8)
-    }
-  }
   batch(city,scene);batch(street,scene)
   const obstacles=cameraGrid()
-  const banks=buildBanks(scene,{sign,asphalt,skins,pane,light,obstacles})
+  const banks=buildBanks(scene,{sign,pave,skins,pane,light,obstacles})
   const loop=buildLoop(scene,{sign,skins,obstacles})
+  perimeter(scene,skins,batch,obstacles)
   function animate(frame,s,hidden){
     dressRoof(s,hidden)
     loop(frame,s)
