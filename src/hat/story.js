@@ -5,7 +5,7 @@ export function routeCard(s){
   const h=s.high,at=h.floor,buttons=[]
   const add=(id,label)=>buttons.push([id,label])
   const card=(title,line,aside='')=>({title,line,aside,buttons:[...buttons,['back','Walk away']]})
-  if(['stairs','escape','lift'].includes(h.panel)){
+  if(['escape','lift'].includes(h.panel)){
     const lift=h.panel==='lift',escape=h.panel==='escape'
     for(let i=3;i>=0;i--){
       if(i===at||!lift&&Math.abs(i-at)>1)continue
@@ -17,9 +17,8 @@ export function routeCard(s){
       return card('Freight only','“Take a number,” says the sign. Someone has taken the whole roll.',
         (h.lift.ticket||h.ticket==='seal'?queueLabel(h.lift):'One mail cart ahead')+'. Use again to cancel before boarding.')
     }
-    return escape?card('Fresh air','A ladder, a lake breeze and forty-two metres of very good reasons to hold on.',
-      'The escape stops at the next landing.'):card('Service stairs','The sign says “Staff only.” Blackie checks his pay and decides he qualifies.',
-      'Use again on the stairs to turn back.')
+    return card('Fresh air','A ladder, a lake breeze and forty-two metres of very good reasons to hold on.',
+      'The escape stops at the next landing.')
   }
   if(h.panel==='parcel'){
     if(!h.box){
@@ -64,7 +63,7 @@ export function routeChoice(s,id){
   const h=s.high
   if(s.mode!=='route'||locate(s)?.id!==h.panel||!routeCard(s).buttons.some(row=>row[0]===id))return false
   if(id!=='back'){
-    if(['stairs','lift','escape'].includes(h.panel))journey(s,id)
+    if(['lift','escape'].includes(h.panel))journey(s,id)
     else if(h.panel==='parcel')h.box=id
     else if(h.panel==='desk'){
       h.box='returned';h.ticket=id

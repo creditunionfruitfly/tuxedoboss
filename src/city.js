@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {outlets} from './river/alley.js'
+import {buildBanks} from './river/stage.js'
 import {windowBay,washington,roofSet} from './hat/district.js'
 import { blocks } from './sim.js'
 import {cameraGrid} from './loop/camera.js'
@@ -104,19 +106,52 @@ export function construct(scene){
     }
   })
   pavement.wrapS=pavement.wrapT=T.RepeatWrapping;pavement.repeat.set(16,16)
-  box(street,new T.MeshStandardMaterial({map:pavement,roughness:.5}),-66,-.11,67,362,.2,362)
+  const asphalt=new T.MeshStandardMaterial({map:pavement,roughness:.5})
+  box(street,asphalt,-66,-.11,85,362,.2,326)
   for(let l=-72;l<=72;l+=36){
     for(let k=-76;k<=76;k+=6){
       box(street,135,k,.005,l,2.8,.01,.075);box(street,135,l,.005,k,.075,.01,2.8)
     }
   }
   const skins=[0,1,2,3].map(i=>[facade(i,5),facade(i,10),facade(i,14)])
+  const tar=canvasMap(512,512,g=>{
+    g.fillStyle='#565656';g.fillRect(0,0,512,512)
+    let n=1911
+    const noise=()=>((n=Math.imul(n,16807)>>>0)/4294967296)
+    for(let j=0;j<16;j++){
+      g.fillStyle='rgba(0,0,0,'+noise()*.108+')';g.fillRect(0,32*j,512,32)
+      g.fillStyle='#222';g.fillRect(0,j*32,512,1)
+      g.fillStyle='#919191';g.fillRect(0,j*32+1,512,1)
+      g.fillStyle='#333';g.fillRect(noise()*510,j*32,1,32)
+    }
+    for(let j=0;j<55000;j++){
+      g.fillStyle=noise()>.5?'#ffffff28':'#0000002b';g.fillRect(noise()*512,noise()*512,1+noise(),1)
+    }
+  })
+  const roofSkin=new T.MeshLambertMaterial({map:tar})
   for(const {x,z,h,i} of blocks){
     const k=(i*13+Math.floor(i/4))%4
     box(street,138,x,sidewalkHeight-.045,z,27.7,.09,27.7)
     box(city,55,x,1.97,z,22.06,3.8,22.06)
     box(city,79,x,.213,z,24,.396,24)
-    box(city,skins[k][h<24?0:h<38?1:2],x,(h+3.8)*.5,z,24,h-3.8,24)
+    box(city,skins[k][h<24?0:h<38?1:2],x,(h+3.74)*.5,z,24,h-3.86,24)
+    box(city,roofSkin,x,h-.03,z,24,.06,24)
+    if(i!==10){
+      // A second escape on the south parapet. Low enamel arrows stay
+      // below the player's feet and leave the horizon free.
+      for(const side of [-1,1]){
+        box(city,141,x-6+side*.65,h/2+.4,z+12.51,.105,h+1.2,.105)
+        for(const [dx,dz] of [[0,-10.5],[-6,10.5]]){
+          box(city,188,x+dx+side*.86,h+.012,z+dz,.064,.024,2.46)
+          box(city,198,x+dx+side*.33,h+.012,z+dz,.87,.023,.14).rotation.y=side*Math.sign(dz)*.61
+        }
+      }
+      for(let y=.25;y<h;y+=.425)box(city,142,x-6,y,z+12.52,1.38,.079,.089)
+      sign(city,'ESCAPE',x-7.8,2.85,z+12.68,0,1.72,.45,true)
+      for(const dx of [-10,-6,-2,2,6,10]){
+        if(dx!==-6)box(city,58,x+dx,h+.27,z+11.76,3.99,.52,.23)
+      }
+    }
     for(let side=0;side<4;side++){
       const g=new T.Group();g.position.set(x,0,z);g.rotation.y=side*Math.PI/2;city.add(g)
       for(let j=-10;j<=10;j+=4){
@@ -134,13 +169,13 @@ export function construct(scene){
       box(g,161,0,4.29,12.1,24.56,.16,.64)
       box(g,93,0,h-.42,12,24.5,.6,.7)
       box(g,139,0,h-.12,12,24.84,.17,.99)
-      for(let dir of [-1,1])box(g,107,dir*6.64,h+.23,11.72,10.46,.5,.26)
+      if(side!==0||i===10)for(let dir of [-1,1])box(g,107,dir*6.64,h+.23,11.72,10.46,.5,.26)
     }
     // North wall, matching the collision and action geometry in sim.js.
     for(let side of [-1,1])box(city,208,x+.65*side,h/2+.4,z-12.51,.105,h+1.2,.105)
     for(let y=.25;y<h;y+=.425)box(city,166,x,y,z-12.52,1.38,.079,.089)
-    sign(city,'ROOF',x,2.85,z-12.68,Math.PI,1.59,.48,true)
-    if(i===10)sign(city,'HIGH HAT',x,3.77,z-12.69,Math.PI,4.9,.77)
+    sign(city,'ROOF',x+1.72,2.85,z-12.68,Math.PI,1.59,.48,true)
+    if(i===10)sign(city,'HIGH HAT',x-3.65,3.77,z-12.69,Math.PI,4.9,.77)
     if(i%2===0){
       for(let a of [-1,1])for(let b of [-1,1])box(city,54,x+7+a,h+1.1,z+6+b,.2,2.2,.2)
       drum(city,96,x+7,h+4,z+6,1.98,4)
@@ -152,6 +187,10 @@ export function construct(scene){
       drum(street,35,lx,1.92,lz,.063,3.84);drum(street,30,lx,.33,lz,.168,.65)
       drum(street,light,lx,3.98,lz,.22,.45);drum(street,32,lx,4.25,lz,.328,.12)
     }
+  }
+  for(const {x,z,yaw} of Object.values(outlets)){
+    const dx=Math.sin(yaw),dz=-Math.cos(yaw)
+    sign(city,'EXIT ONLY',x-dx*.77,2.67,z-dz*.77,Math.PI-yaw,1.73,.48,true,T.FrontSide)
   }
   washington(city,sign,light)
   const dressRoof=roofSet(scene,sign,light)
@@ -167,17 +206,19 @@ export function construct(scene){
   for(let j=-9;j<=9;j++)for(let side of [-1,1]){
     const x=j*17,z=side*(161+rand()*7),h=20+rand()*61
     for(let flip=0;flip<2;flip++){
-      const a=(flip?z:x)-66,b=(flip?x:z)+67
+      const a=(flip?z:x)-66,b=!flip&&side<0?-258-rand()*7:(flip?x:z)+67
       box(city,skins[(j+9)%4][2],a,h/2,b,16,h,16)
       box(city,91,a,h+2,b,12,4,12);box(city,111,a,h+5,b,8,4,8)
     }
   }
   batch(city,scene);batch(street,scene)
   const obstacles=cameraGrid()
+  const banks=buildBanks(scene,{sign,asphalt,skins,pane,light,obstacles})
   const loop=buildLoop(scene,{sign,skins,obstacles})
   function animate(frame,s,hidden){
     dressRoof(s,hidden)
     loop(frame,s)
+    banks(frame,s)
   }
   return {animate,obstacles}
 }

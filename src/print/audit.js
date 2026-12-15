@@ -1,8 +1,8 @@
 import {clubs,live} from './dispatch.js'
-import {address,inside,term,floorClear} from './homes.js'
+import {address,inside,term,floorClear,validTrip} from './homes.js'
 import {fleet} from '../loop/motor.js'
 
-const otherCash={club:[300],pip:[-100],reel:[-400],night:[300],proofs:[800,1200],typesetting:[100]}
+const otherCash={club:[300],pip:[-100],reel:[-400],night:[300],proofs:[800,1200],typesetting:[100],errand:[100]}
 const natural=n=>Number.isSafeInteger(n)&&n>=0
 function titles(g){
   const keys=new Map()
@@ -42,10 +42,10 @@ export function reconciled(s){
     p.next!==p.orders.length||p.printed<4)return false
   if(inside(s)&&(s.driving||s.roof!==null||s.climb||!floorClear(s.x,s.z)))return false
   if(s.room==='home'&&!p.lease||p.rest&&s.room!=='home'||[p.trip,p.rest,p.work].filter(Boolean).length>1)return false
-  if(p.trip&&(!['office','home','stop'].includes(p.trip.to)||p.trip.to!=='office'&&!p.lease||
-    !natural(p.trip.t)||!p.trip.t||p.trip.t>72))return false
+  if(!validTrip(s))return false
   const expected=new Map()
   const charge=(kind,id,n,balance)=>expected.set(kind+'/'+id,{cents:n*100,balance})
+  for(const row of s.riverStory?.book||[])if(row.dollars&&row.posted)charge('river',row.seq,row.dollars)
   for(const a of g.sales.slice(p.motorStart))charge('motor',a.id,a.allowance-a.paid,a.balance*100)
   const loads=[0,0],revisions=[0,0],paid=[0,0,0]
   let carried=0,transit=0

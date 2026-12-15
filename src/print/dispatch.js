@@ -63,7 +63,7 @@ export function takeParcel(s,id){
   return true
 }
 export function onFoot(s,v){
-  return !s.driving&&!s.room&&!s.climb&&!s.loop.ride&&s.roof===null&&Math.hypot(s.x-v.x,s.z-v.z)<3.6
+  return !s.print?.trip&&!s.driving&&!s.room&&!s.climb&&!s.loop.ride&&s.roof===null&&Math.hypot(s.x-v.x,s.z-v.z)<3.6
 }
 export function settleOrder(s,id){
   const p=s.print,o=order(p,id)

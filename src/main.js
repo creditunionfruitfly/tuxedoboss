@@ -1,3 +1,5 @@
+import {riverStart,riverChoice,riverPanel,riverHint,interior,inDistrict,transit} from './river/rooms.js'
+import {site} from './river/district.js'
 import {readCampaign,saveCampaign} from './print/archive.js'
 import {printCard,printChoice,openDesk,startPrint,boardLive,printHint,editorNote,boardRows} from './print/desk.js'
 import {inside,busy,roomName} from './print/homes.js'
@@ -24,6 +26,14 @@ let s=create(),render,overhead=false,flatOnly=false,clean=matchMedia('(prefers-r
 let started=false,panel='front',clock={},pressed=new Set(),look=0,joy={x:0,y:0},drag=null,stickId=null
 const label=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
 let tests,storyClock={},exposure=0,loading=false
+// Exhibition preferences belong to this projection, separate from the take.
+try{
+  if(sessionStorage.getItem('talkie/muted')==='1'){pit.toggle();label('audio','Sound off')}
+  if(sessionStorage.getItem('talkie/clean')==='1')clean=true
+}catch{}
+function remember(key,value){
+  try{sessionStorage.setItem('talkie/'+key,value?'1':'0')}catch{}
+}
 $('resume').hidden=!readMark()
 let saved=''
 function frontSave(){
@@ -52,18 +62,18 @@ function show(id){
   document.body.classList.toggle('playing',started)
   $('front').hidden=started||screening;$('hud').hidden=!started
   $('overlay').hidden=!modal
-  $('card').className=id==='edition'?'edition':id==='art'?'cast':screening?'audition':id==='route'||id==='street'?'route':''
+  $('card').className=id==='edition'?'edition':id==='art'?'cast':screening?'audition':id==='route'||id==='street'||id==='river'?'route':''
   const btn=(doit,title)=>'<button data-do="'+doit+'">'+title+'</button>'
   function card(kicker,title,body,buttons){
     $('card').innerHTML='<div class="slug">'+kicker+'</div><h2>'+title+'</h2><div class="fleur"><i></i>◆<i></i></div>'+body+'<div class="choices">'+buttons+'</div>'
     $('card').scrollTop=0
   }
   const back=btn(started?'pause':'front','Back')
-  const go=btn('play',inside(s)?'Back to the room':special(s)?'Back to the floor':s.room?'Back to the club':'Back to the street')
+  const go=btn('play',inDistrict(s)||inside(s)?'Back to the room':special(s)?'Back to the floor':s.room?'Back to the club':'Back to the street')
   switch(id){
     case 'guide':
       card('The Loop · Field notes','How to play',
-        '<p class="aside">Follow the rotating arrow. The white diamond marks your next stop. You can make the two deliveries in either order. Inside the Paw, move with the arrows or stick. Spin the rack with Gag or walk around it. Use at the bar and exit. The High Hat lobby is west of the Washington ladder. Use stairs, lift or escape. Press Use on the ladder to stop at the next landing. Press G or Streets to mark a destination, get keys or read the dispatch. Take car 28 along Madison. B or Print opens freight, rentals and news. On the live board the clock runs. Pause to save a campaign on this device or a checkpoint in this tab.</p>'+
+        '<p class="aside">Follow the rotating arrow. The white diamond marks your next stop. You can make the two deliveries in either order. Inside the Paw, move with the arrows or stick. Spin the rack with Gag or walk around it. Use at the bar and exit. A side exit also opens behind each counter or at the lower right of a room. The High Hat lobby is west of the Washington ladder. Use the service stairs, hold ↑ or ↓ or move the stick, release to stop, then Use at a landing. G → River Book marks the new shops. Take either exit. Reach Lower Wacker by stairs, lift or the LaSalle and Wabash ramps. Press Use on the ladder to stop at the next landing. Press G or Streets to mark a destination, get keys or read the dispatch. Take car 28 along Madison. B or Print opens freight, rentals and news. On the live board the clock runs. Pause to save a campaign on this device or a checkpoint in this tab.</p>'+
         '<table><tr><td>W / S · ↑ / ↓</td><td>Forward / back. Hold Shift to run.</td></tr><tr><td>A / D · ← / →</td><td>Turn or steer. Drag to look. Q / R sidestep.</td></tr><tr><td>E · Use</td><td>Deliver, take the sedan, climb or descend.</td></tr><tr><td>Space · Gag</td><td>Spin past a doorman or brake the car.</td></tr><tr><td>L · M · Esc</td><td>Dispatch Pip, toggle map, pause.</td></tr></table>'+
         '<p class="aside">On touchscreens, push up to move and roll left or right to steer. Drag the scene to turn. Map symbols include × for rivals and ≡ for ladders.</p>'+$('source').innerHTML,back);break
     case 'art':
@@ -72,7 +82,13 @@ function show(id){
     case 'brief':
       card('Reel I · The last tin','The Boss',
         '<p>“Three tins, kid. One for the Velvet Paw. One for the High Hat. Bring the last to the Blind Canary. And keep your nose out of my books.”</p>'+
-        '<p class="aside">Go north on State. Follow ◆ and use E at the door. The sedan is just ahead on your left. Press L to hire Pip for one drop.</p>',btn('play','Take the satchel')+btn('high','Start at High Hat')+btn('district','Street Department')+btn('printStart','Print Room'));break
+        '<p class="aside">Go north on State. Follow ◆ and use E at the door. The sedan is just ahead on your left. Press L to hire Pip for one drop.</p>',btn('play','Take the satchel')+btn('high','Start at High Hat')+btn('district','Street Department')+btn('printStart','Print Room')+btn('riverStart','River Business · Reels II–IV'));break
+    case 'river':{
+      const {title,line,aside,buttons}=riverPanel(s)
+      card('River Business   ◆   Chicago   ◆   1928',title,'<p>'+line+'</p><p class="aside">'+(aside||'')+'</p>',
+        buttons.map(([key,name])=>btn('river-'+s.loop.serial+'-'+key,name)).join(''))
+      break
+    }
     case 'edition':{
       const {title,line,aside,buttons,rows}=printCard(s)
       const sheet=rows?'<table><thead><tr><th>Club</th><th>Tins</th><th>In</th><th>Due</th><th>Trust</th></tr></thead><tbody>'+
@@ -115,9 +131,9 @@ function show(id){
         btn('boss','Give it to The Boss')+btn('chorus','Pay the house band')+(s.choice==='copy'&&s.cash>=4?btn('press','Send Pip to press · $4'):''));break
     case 'end':
       card('End of Reel I · '+s.pts+' gags · $'+s.cash,endings[s.ending][0],'<p>'+endings[s.ending][1]+'</p>'+(afterword(s)?'<p class="aside">'+afterword(s)+'</p>':'')+(editorNote(s)?'<p class="aside">'+editorNote(s)+'</p>':'')+(jobEnd(s)?'<p class="aside">'+jobEnd(s)+'</p>':''),
-        btn('free','Keep running the Loop')+btn('restart','Play another take')+btn('front','Title screen'));break
+        btn('nextReel','Reel II · The Wrong Hat')+btn('free','Keep running the Loop')+btn('restart','Play another take')+btn('front','Title screen'));break
     case 'pause':
-      card('Projection stopped',inside(s)?roomName(s):special(s)?floorName(s):s.room?'The Velvet Paw':streetName(s),'<p class="aside">'+(flatOnly?'Overhead mode · WebGL 2 unavailable':'Reel I · 24 frames per second')+'<br>Instrumental excerpt from Scott Joplin’s The Entertainer (1902).<br>'+ (saved||'Mark this tick to return with the same cargo and cash.')+'</p>',
+      card('Projection stopped',inDistrict(s)?districtName():inside(s)?roomName(s):special(s)?floorName(s):s.room?'The Velvet Paw':streetName(s),'<p class="aside">'+(flatOnly?'Overhead mode · WebGL 2 unavailable':s.riverStory?'River Business · 24 frames per second':'Reel I · 24 frames per second')+'<br>Instrumental excerpt from Scott Joplin’s The Entertainer (1902).<br>'+ (saved||'Mark this tick to return with the same cargo and cash.')+'</p>',
       go+btn('saveCampaign','Save campaign · device')+(readCampaign().state?btn('loadCampaign',readCampaign().damage?'Recover campaign':'Load campaign'):'')+btn('mark','Save checkpoint')+(readMark()?btn('resume','Load checkpoint'):'')+btn('guide','How to play')+btn('wear',clean?'Enable grain & weave':'Disable grain & weave')+btn('mute',pit.muted?'Turn sound on':'Turn sound off')+btn('confirm','End this run'));break
     case 'confirm':card('The projection booth','End this run?','<p>Returning to the title will end this take. A marked checkpoint stays in this tab.</p>',btn('pause','Stay')+btn('front','Return to title'));break
   }
@@ -173,13 +189,21 @@ function command(id){
     if(archive.state)return start(false,archive.state)
     frontSave();return
   }
+  if(id==='riverStart'&&panel==='brief'||id==='nextReel'&&panel==='end'){
+    riverStart(s,id==='riverStart');show('play');return
+  }
+  if(id.startsWith('river-')&&panel==='river'){
+    const [,serial,...bits]=id.split('-')
+    riverChoice(s,bits.join('-'),Number(serial));show(s.mode);return
+  }
   if(id==='printStart'&&panel==='brief'){startPrint(s);show('play');return}
-  if(id==='office'&&panel==='play'){if(!s.high.joke)openDesk(s);show(s.mode);return}
+  if(id==='office'&&panel==='play'){if(!s.high.joke&&!transit(s))openDesk(s);show(s.mode);return}
   if(id.startsWith('print-')&&panel==='edition'){
     const [,serial,...bits]=id.split('-')
     if(printChoice(s,bits.join('-'),Number(serial)))show(s.mode)
     return
   }
+  if(['office','book'].includes(id)&&transit(s))return
   if(id==='book'&&busy(s))return
   if(id==='mark'&&panel==='pause'){
     saved=mark(s);$('resume').hidden=false;show('pause');return
@@ -206,11 +230,11 @@ function command(id){
   }
   if(id.startsWith('route-')&&panel==='route'){choose(s,id.slice(6));show(s.mode);return}
   if(id==='play')saved=''
-  if(id==='mute'){pit.toggle();label('audio',pit.muted?'Sound off':'Sound on');if(panel==='pause')show('pause');return}
+  if(id==='mute'){pit.toggle();remember('muted',pit.muted);label('audio',pit.muted?'Sound off':'Sound on');if(panel==='pause')show('pause');return}
   if(id==='screen')return start(true)
   if(id==='start'||id==='restart')return start()
   if(id==='front'){started=false;$('scene').hidden=$('chart').hidden=true;show('front');return}
-  if(id==='wear'){clean=!clean;show('pause');return}
+  if(id==='wear'){clean=!clean;remember('clean',clean);show('pause');return}
   if(id==='free'){s.free=true;s.stock=0;show('play');return}
   if(id==='hire0'||id==='hire1'){dispatch(s,Number(id.at(-1)));show('play');return}
   if(['give','later','copy','quiet','boss','chorus','press'].includes(id)){choose(s,id);show(s.mode);return}
@@ -234,7 +258,8 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return
   const k=e.code
   if(k==='Escape'){
-    if(panel==='edition')command('print-'+s.print.serial+'-back')
+    if(panel==='river')command('river-'+s.loop.serial+'-back')
+    else if(panel==='edition')command('print-'+s.print.serial+'-back')
     else if(panel==='street')command('book-'+s.loop.serial+'-back')
     else if(panel==='route')command('route-back')
     else if(panel==='screen')show('art')
@@ -281,6 +306,9 @@ function tick(){
   if(s.mode!==panel)show(s.mode)
   if(panel==='ledger'&&((crew&&!s.crew)||stock!==s.stock||(trade&&!s.act)))ledger()
 }
+function districtName(){
+  return interior(s)?site(s.shopId).name:'Wacker · '+Math.round(s.y*10)/10+' m'
+}
 function paint(){
   $('chart').hidden=!overhead;$('scene').hidden=overhead
   if(overhead)drawMap($('chart'),s,true)
@@ -294,29 +322,29 @@ function paint(){
     }
   }
   document.body.classList.toggle('club',!!s.room)
-  document.body.classList.toggle('tower',special(s)||inside(s))
+  document.body.classList.toggle('tower',special(s)||inside(s)||inDistrict(s))
   document.body.classList.toggle('plan',overhead)
   document.body.classList.toggle('motorist',s.driving)
   drawMap($('map'),s);const t=target(s),a=action(s)
   $('dir').style.transform='rotate('+wrap(Math.atan2(t.x-s.x,s.z-t.z)-(s.room?0:s.yaw))+'rad)'
-  const vertical=s.high.stairs||s.climb?.i===10||s.high.lift.waiting
+  const vertical=transit(s)||s.high.stairs||s.climb?.i===10||s.high.lift.waiting
   label('goal',t.name)
   label('verb',vertical?t.action:t.action+' · '+Math.round(dist(s,t))+' m')
-  label('road',inside(s)?(s.room==='press'?'State & Washington':'Private rooms'):special(s)?(s.high.stairs?'Service stairs':s.high.lift.waiting?'Freight lift':floorName(s))+' · '+Math.round(s.y)+' m':s.room?'The Velvet Paw':streetName(s)+(s.y>0&&!s.loop.ride?' · '+Math.round(s.y)+' m up':''))
+  label('road',inDistrict(s)?districtName():inside(s)?(s.room==='press'?'State & Washington':'Private rooms'):special(s)?(s.high.stairs?'Service stairs':s.high.lift.waiting?'Freight lift':floorName(s))+' · '+Math.round(s.y)+' m':s.room?'The Velvet Paw':streetName(s)+(s.y>0&&!s.loop.ride?' · '+Math.round(s.y)+' m up':''))
   label('money',s.stock+' tin'+(s.stock===1?'':'s')+'  ·  $'+s.cash)
-  $('book').hidden=!!(s.loop.ride||s.climb||s.stun||s.act||busy(s))
+  $('book').hidden=!!(transit(s)||s.loop.ride||s.climb||s.stun||s.act||busy(s))
   $('office').hidden=$('book').hidden||!!(s.high.stairs||s.high.lift.waiting||s.high.joke)
-  label('feedback',s.ttl?s.toast:streetHint(s)||printHint(s)||routeStatus(s)||(s.crew?'Pip · '+Math.ceil(s.crew.time/HZ)+'s':''))
+  label('feedback',s.ttl?s.toast:riverHint(s)||streetHint(s)||printHint(s)||routeStatus(s)||(s.crew?'Pip · '+Math.ceil(s.crew.time/HZ)+'s':''))
   const touch=matchMedia('(pointer: coarse)').matches
   const desk=s.room==='hat'&&locate(s)?.id==='desk'&&!(s.high.hats&(1<<s.high.floor))&&!s.high.joke
-  const tip=inside(s)||special(s)?'':atRack(s)?(touch?'Gag':'Space')+' · Spin the rack':
+  const tip=inDistrict(s)||inside(s)||special(s)?'':atRack(s)?(touch?'Gag':'Space')+' · Spin the rack':
     s.act?.kind==='spin'?(s.act.t<6?'Use to duck out':''):
     s.room&&!s.gag&&!s.act&&s.z>1.8?'Try the rack or pass either side':''
   const useKey=touch?'Use':'E'
   const caption=s.climb?.i===10?'Climbing…'+(s.climb.frames-s.climb.t>42?' · '+useKey+' next stop':''):
-    a?(busy(s)||s.climb||s.high.joke||['enter','exit'].includes(s.loop.ride?.phase)||a==='In transit'?'':useKey+' · ')+a+(desk?'  /  '+(touch?'Gag':'Space')+' hats':''):tip
+    a?(transit(s)||busy(s)||s.climb||s.high.joke||['enter','exit'].includes(s.loop.ride?.phase)||a==='In transit'?'':useKey+' · ')+a+(desk?'  /  '+(touch?'Gag':'Space')+' hats':''):tip
   label('prompt',s.stun?'Getting up…':caption)
-  label('keys',inside(s)?'Arrows  Move   ·   E  Use   ·   B  Print   ·   Esc  Save':s.loop.ride?'28   ·   Madison Street     /     E   Bell     /     M   Map':special(s)?'Arrows  Move    ·    E  Use    ·    Esc  Checkpoint':s.room?'Arrows  Move    ·    E  Use    ·    Space  Hat check':s.driving?'W S  Drive     ·     A D  Steer     ·     Space  Brake     ·     E  Exit':'W S  Move    ·    A D  Turn    ·    Shift  Run    ·    E  Use    ·    Space  Gag')
+  label('keys',s.print?.trip?'Courtesy cab · E  Get out  ·  M  Map  ·  Esc  Save':inDistrict(s)?'Arrows  Walk   ·   E  Use   ·   G  River Book   ·   Esc  Save':inside(s)?'Arrows  Move   ·   E  Use   ·   B  Print   ·   Esc  Save':s.loop.ride?'28   ·   Madison Street     /     E   Bell     /     M   Map':special(s)?'Arrows  Move    ·    E  Use    ·    Esc  Checkpoint':s.room?'Arrows  Move    ·    E  Use    ·    Space  Hat check':s.driving?'W S  Drive     ·     A D  Steer     ·     Space  Brake     ·     E  Exit':'W S  Move    ·    A D  Turn    ·    Shift  Run    ·    E  Use    ·    Space  Gag')
   label('gag',s.driving?'Brake':s.cool?Math.ceil(s.cool/HZ)+'s':'Gag')
 }
 function frame(now){

@@ -35,7 +35,8 @@ for(const resume of [false,true]){
       await pick('rent')
       assert.match(await p.locator('#card').textContent(),/Finch Rooms.*Key 1/)
       await pick('taxi-home')
-      await p.waitForFunction(()=>document.getElementById('goal').textContent==='Finch Rooms')
+      await p.waitForFunction(()=>document.getElementById('goal').textContent==='Finch Rooms'&&
+        document.getElementById('prompt').textContent.includes('Lease & travel'))
       await click('office');await pick('board')
       await p.waitForFunction(()=>document.getElementById('tape')?.textContent.includes('$3'),null,{timeout:45000})
       await pick('log')

@@ -191,6 +191,7 @@ function edgeStreets(g){
   }
   for(const a of [-1,1]){
     for(const turn of [false,true]){
+      if(!turn&&a<0)continue
       const strip=group(g,-66.145,0,67.845)
       if(turn)strip.rotation.y=Math.PI/2
       const length=turn?287:284
@@ -240,7 +241,7 @@ export function buildLoop(scene,{sign,skins,obstacles}){
     train(frame);tram(s)
     function move(car,p){
       car.visible=!!p&&close(s,p,78)
-      if(car.visible){car.position.set(p.x,0,p.z);car.rotation.y=-p.yaw}
+      if(car.visible){car.position.set(p.x,p.y||0,p.z);car.rotation.y=-p.yaw}
     }
     const g=s.loop.garage
     for(const [key,car] of Object.entries(personal))move(car,g.selected===key?s.car:g.parked[key])

@@ -18,6 +18,10 @@ function start(){
   return s
 }
 function run(s,n,input){for(let j=0;j<n;j++)step(s,input)}
+function arrive(s){
+  for(let i=0;i<1800&&s.print.trip;i++)step(s)
+  assert.equal(s.print.trip,null,'cab did not reach the address')
+}
 function pick(s,...commands){
   for(const id of commands){
     const n=s.print.serial
@@ -112,9 +116,12 @@ test('unserved market changes price and trust. A frozen quote stays fixed throug
   const frame=s.frame
   run(s,600);assert.equal(s.frame,frame)
   pick(s,'send-0-0-0','back')
-  run(s,168)
+  // The short State Street cab ride now takes 63 ticks. Arrange for the
+  // signed slip and the arrival cut to occur on exactly the same tick.
+  run(s,177)
   desk(s,'news','copy','rent','offer-0','sign-finch-0','taxi-home')
-  run(s,71)
+  run(s,62)
+  assert.equal(s.print.trip.to,'home')
   const copy=verify(s)
   for(const q of [s,copy]){
     step(q)
@@ -139,7 +146,7 @@ test('three gated Chicago homes with different fares, walkable doors, renewal, k
     assert.ok(lease(q,h.id,'sign',i*2))
     assert.ok(!lease(q,h.id,'sign',i*2))
     assert.equal(current(p),h)
-    assert.ok(trip(q,'home'));run(q,72)
+    assert.ok(trip(q,'home'));arrive(q)
     assert.equal(q.room,'home')
     assert.equal(streetMemory(q),placeById(h.id))
     assert.equal(lease(q,h.id,'leave',p.leases.length),false)
@@ -153,7 +160,7 @@ test('three gated Chicago homes with different fares, walkable doors, renewal, k
     q.heat=4;run(q,11,{side:-1});use(q)
     assert.equal(p.rest,120)
     run(q,120);assert.equal(q.heat,0)
-    assert.ok(trip(q,'stop'));run(q,72)
+    assert.ok(trip(q,'stop'));arrive(q)
     assert.equal(q.room,null);assert.ok(dist(q,h.stop)<3.6)
     if(i===1){
       // Raise another term's rent by serving a short club after the next service.
@@ -168,7 +175,7 @@ test('three gated Chicago homes with different fares, walkable doors, renewal, k
 test('Finch tenants use the unmarked door, keep lobby access and lose private access on expiry or surrender',()=>{
   const s=start()
   desk(s,'news','copy','rent','offer-0','sign-finch-0','taxi-home')
-  run(s,72)
+  arrive(s)
   exit(s)
   assert.equal(s.loop.pin,'')
   assert.equal(action(s),'Enter Finch apartment')
@@ -268,9 +275,9 @@ const hash=s=>createHash('sha256').update(capture(s)).digest('hex')
 const log=[
   [0,'news','copy','rent','offer-1','sign-hotel-0','back'],
   [1,'board','runner-0','quote-0-0','send-0-0-0','runner-1','quote-1-2','send-1-2-1','back'],
-  [10,'taxi-office'],[100,'rent','taxi-home'],[180,'rent','rest'],
-  [375,'news','organize','publish','back'],[390,'rent','taxi-stop'],
-  [500,'rent','list','offer-2','sign-flats-1','taxi-home'],[600,'rent','renew-flats-2','back']
+  [10,'taxi-office'],[480,'news','organize','publish','back'],
+  [500,'rent','taxi-home'],[1020,'rent','rest'],[1200,'rent','taxi-stop'],
+  [1750,'rent','list','offer-2','sign-flats-1','taxi-home'],[2100,'rent','renew-flats-2','back']
 ]
 test('v3 titles, car 28, dispatch, unloaded districts and two complete playbacks across six refresh rates',()=>{
   const raw=migrated()
@@ -281,14 +288,17 @@ test('v3 titles, car 28, dispatch, unloaded districts and two complete playbacks
     assert.equal(s.loop.garage.titles.coupe.id,1)
     function frame(){
       if(log[i]?.[0]===n)desk(s,...log[i++].slice(1))
-      if(n===90&&reload)s=verify(s)
+      if(reload&&[90,756,1330,1825].includes(n)){
+        assert.ok(s.print.trip,'in-flight save at '+n)
+        s=verify(s)
+      }
       if(n===123){
         assert.ok(available(s,homes[1]))
         assert.ok(!available(s,homes[2]))
         assert.ok(dist(runnerPosition(s.print,order(s.print,1)),clubs[0])>0)
         assert.ok(dispatch(s,0))
       }
-      if(n===305){
+      if(n===470){
         openBook(s,'keys')
         for(const id of ['shop','quote-van','trade-van-1'])assert.ok(bookChoice(s,id,s.loop.serial,openRoad))
       }
@@ -297,8 +307,8 @@ test('v3 titles, car 28, dispatch, unloaded districts and two complete playbacks
       stream(streetMemory(s),resident,b=>b.id,()=>{if(s.print.runners.every(a=>a.ticket))unloads++})
       n++
     }
-    for(let k=0;k<=hz*30;k++)advance(clock,k*1000/hz,frame)
-    assert.equal(n,720);assert.equal(i,log.length)
+    for(let k=0;k<=hz*90;k++)advance(clock,k*1000/hz,frame)
+    assert.equal(n,2160);assert.equal(i,log.length)
     assert.ok(unloads>0)
     assert.deepEqual(s.orders,[true,false])
     assert.equal(s.lastPawReceipt,0)

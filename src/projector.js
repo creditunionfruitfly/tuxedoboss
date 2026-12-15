@@ -1,3 +1,8 @@
+import {clearPose} from './river/clearance.js'
+import {interior,transit} from './river/rooms.js'
+import {linkStage} from './river/link.js'
+import {companyStage} from './river/company.js'
+import {taxicab} from './print/cab-stage.js'
 import {inside} from './print/homes.js'
 import {special} from './hat/routes.js'
 import {highStage} from './hat/stage.js'
@@ -68,9 +73,9 @@ export function projector(canvas){
   const key=new T.PointLight(0xffffff,21,8,1.6);scene.add(key)
   const {animate,obstacles}=construct(scene),hero=blackie(scene,12)
   const club=new T.Scene(),wide=new T.PerspectiveCamera()
-  let cast,player,high,clubBox
+  let cast,player,high,clubBox,company,link
   const streetBox=cargo(hero)
-  const troupe=streetCast(scene)
+  const troupe=streetCast(scene),taxi=taxicab(scene)
   const light=new T.MeshBasicMaterial({color:0xffffff})
   const goal=new T.Mesh(new T.TorusGeometry(1.12,.068,8,48),light);scene.add(goal);goal.rotation.x=1.57
   const diamond=new T.Mesh(new T.OctahedronGeometry(.35),light);scene.add(diamond)
@@ -94,6 +99,12 @@ export function projector(canvas){
     if(exposure!==null){
       story??=storyStage()
       ;({stage,lens}=story(s,f,cam.aspect))
+    }else if(interior(s)){
+      company??=companyStage()
+      ;({stage,lens}=company(s,cam.aspect))
+    }else if(transit(s)){
+      link??=linkStage()
+      ;({stage,lens}=link(s,cam.aspect))
     }else if(special(s)||inside(s)){
       high??=highStage()
       ;({stage,lens}=high(s,cam.aspect))
@@ -122,22 +133,29 @@ export function projector(canvas){
       const outside=boarding?cue:s
       hero.root.scale.setScalar(1-.174*u)
       hero.root.position.set(T.MathUtils.lerp(outside.x,x-.397*c-.028*b,u),
-        .528*u,T.MathUtils.lerp(outside.z,z-.397*b+.028*c,u))
+        s.y+.528*u,T.MathUtils.lerp(outside.z,z-.397*b+.028*c,u))
     }
     troupe(s,f,hero)
-    streetBox(s.high.box==='carry'||!!s.print?.parcel)
     const roof=s.roof===10&&!s.climb?roofCamera(s):null
     animate(f,s,roof?.hidden)
-    const v=target(s),floor=v.roof==null?(v.action==='Descend'?s.y:0):blocks[v.roof].h
+    if(taxi(s,cam,obstacles)){
+      hero.root.visible=goal.visible=diamond.visible=false;previousStreet=null
+      key.position.set(s.x+1.4,s.y+3.48,s.z+1.85);return
+    }
+    const v=target(s),exit=v.action==='Descend',floor=v.roof==null?(exit?s.y:v.y||0):blocks[v.roof].h
+    diamond.scale.setScalar(exit?.41:.8)
+    goal.scale.setScalar(exit?.69:1)
     goal.position.set(v.x,floor+.125,v.z)
-    diamond.visible=!s.climb&&!s.loop.ride&&!(v.id&&dist(s,v)<2.35)
+    diamond.visible=(!exit||dist(s,v)>5.1)&&!s.climb&&!s.loop.ride&&!(v.id&&dist(s,v)<2.35)
     goal.visible=!s.climb&&!s.loop.ride
-    const marker=s.roof===10&&v.action!=='Descend'?3.84:2.45
+    const marker=exit?1.18:s.roof===10?3.84:2.45
     diamond.position.set(v.x,floor+marker+Math.sin(f*.12)*.19,v.z);diamond.rotation.y=f*.081
     const dx=Math.sin(s.yaw),dz=-Math.cos(s.yaw)
     const view=streetCamera(s,obstacles,previousStreet)
     previousStreet=view
     poseLanding(hero,s,view)
+    clearPose(hero,s,view)
+    streetBox(s.high.box==='carry'||!!s.print?.parcel||!!s.riverStory?.hat&&!s.riverStory.wages)
     hero.root.visible=!view.hide
     frameStreet(cam,view)
     const ride=s.loop.ride

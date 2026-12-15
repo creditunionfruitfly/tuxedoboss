@@ -119,7 +119,10 @@ export function roofSet(scene,sign,light){
     for(const d of [-1,1])box(g,46,11.5+d*1.25,.018,16.31,.082,.002,11.53)
     // The ladder, two doors and roof host all meet on a striped carpet.
     box(g,72,18,.022,16.79,4,.037,15.5)
-    box(g,84,14.2,.021,16,7.18,.039,2.8)
+    // End the side runner at the west edge of the main strip. Both tops
+    // sit at the same height, so overlapping faces flicker in motion.
+    const start=10.61,edge=16
+    box(g,84,(start+edge)/2,.021,16,edge-start,.039,2.8)
     for(const d of [-1,1]){
       box(g,190,18+1.78*d,.046,16.79,.063,.012,15.5)
       box(g,169,13.4,.049,16+1.19*d,5.55,.017,.065)

@@ -1,6 +1,8 @@
 import {Box3,Matrix4} from 'three'
 import {cars} from './motion.js'
 import {extensions,placeById} from './grid.js'
+import {east} from './measurements.js'
+import {ramps,lower,roadHeight} from '../river/district.js'
 import {blocks,clamp,wrap} from '../sim.js'
 
 // Outward normals and the maximum recess that clears the wall lights.
@@ -18,6 +20,17 @@ const chase={length:reach,step:.24,pad:.54,ceiling:5.55}
 const upright={length:5.35,step:.09,pad:.85,ceiling:3.36}
 const lowered={length:3.97,step:.09,pad:.31,ceiling:2.58}
 const carBounds={left:-1.14,right:1.14,top:-2.18,bottom:2.18}
+
+// The same x,z on Wacker describes two roads. The undercroft has a
+// continuous riverside parapet and only two southbound ramp mouths.
+const portals=[
+  {left:-Infinity,right:Infinity,top:-Infinity,bottom:-112.96},
+  {left:-Infinity,right:east[0]-5.74,top:-114,bottom:-102},
+  {left:east.at(-1)+5.74,right:Infinity,top:-114,bottom:-102},
+  ...[-Infinity,...ramps].map((x,i)=>({
+    left:x+5.88,right:(ramps[i]??Infinity)-5.88,top:-102.84,bottom:-78
+  }))
+]
 
 // Index the horizontal footprints of the actual street set once, including
 // instanced fixtures and both faces of lettering. Expand the lookup by one
@@ -72,7 +85,8 @@ function clearance(s,obstacles,dx,dz,{length,step,pad,ceiling},landing){
       arm=Math.min(arm,Math.max(min,d+extra))
     }
   }
-  for(const box of obstacles.near(s))if(box.low<=ceiling){
+  if(s.y<0)for(const box of portals)avoid(box)
+  for(const box of obstacles.near(s))if(box.low<=ceiling&&!(s.y<0&&box.top< -78)){
     // At a north-wall landing the ladder itself is inside the padding.
     // It cannot shorten a shot looking back at it from the pavement.
     // Posts, signs and the opposite side of the street still constrain it.
@@ -83,7 +97,8 @@ function clearance(s,obstacles,dx,dz,{length,step,pad,ceiling},landing){
   if(s.loop){
     const {tram,garage,traffic}=s.loop
     avoid({left:tram.x-7.5,right:tram.x+7.5,top:tram.z-1.44,bottom:tram.z+1.44})
-    function vehicle({x,z,yaw}){
+    function vehicle({x,y=0,z,yaw}){
+      if((s.y<0||y<0)&&Math.abs(s.y-y)>3)return
       const c=Math.cos(yaw),b=Math.sin(yaw)
       if(!s.driving){
         // Work in car coordinates. A world-aligned box around a diagonal
@@ -99,6 +114,9 @@ function clearance(s,obstacles,dx,dz,{length,step,pad,ceiling},landing){
       }
       const w=Math.abs(b)*carBounds.bottom+Math.abs(c)*carBounds.right
       const d=Math.abs(c)*carBounds.bottom+Math.abs(b)*carBounds.right
+      // A turning cab can pass nose-to-nose with another car. A bounding
+      // box in front of the subject cannot interrupt the rear sightline.
+      if(s.print?.trip&&(x-s.x)*dx+(z-s.z)*dz>w*Math.abs(dx)+d*Math.abs(dz))return
       avoid({left:x-w,right:x+w,top:z-d,bottom:z+d})
     }
     if(!s.driving)vehicle(s.car)
@@ -106,6 +124,32 @@ function clearance(s,obstacles,dx,dz,{length,step,pad,ceiling},landing){
     for(const v of traffic)vehicle(cars[v.path].at(v.m))
   }
   return arm
+}
+
+// Tilt with the slope. A descending shot may have its eye over the ramp
+// while Blackie is under the slab, or the reverse when looking uphill.
+// Keep the lens and its near plane below the portal lip in either case.
+function underpass(s,v){
+  if(!(s.y<0))return v
+  const grade=(x,z)=>roadHeight(x,z,lower)-s.y
+  const blend=falloff(s.y,-.9,0)
+  const ceiling=-1.45+Math.max(0,v.z+102)*.33
+  v.y=Math.min(ceiling,s.y+v.y+blend*clamp(.6*grade(v.x,v.z),-.6,1))
+  v.ty+=s.y+blend*clamp(.6*grade(v.tx,v.tz),-.45,.45)
+  if(v.walking)return v
+  // The normal chase arm can rise through a tight doorway. Here a wider
+  // lens must fit even a panel van entirely under a 4.86 m ceiling.
+  const pitch=Math.atan2(v.y-v.ty,Math.hypot(v.tx-v.x,v.tz-v.z))
+  const c=Math.cos(pitch),b=Math.sin(pitch)
+  let width=0,height=0
+  for(const y of [.24,2.57])for(const z of [-2.23,2.23]){
+    const h=v.y-s.y-y,d=v.arm+z,depth=h*b+d*c
+    width=Math.max(width,1.16/depth)
+    height=Math.max(height,Math.abs(h*c-d*b)/depth)
+  }
+  v.fit={width,height}
+  v.near=.07
+  return v
 }
 
 function driveCamera(s,obstacles,dx,dz,previous){
@@ -137,7 +181,11 @@ export function frameStreet(cam,view){
   // to fit both the pedestrian and the marker across the street.
   const portrait=cam.aspect<1
   const scale=view.walking?(portrait?.51:.56):(portrait?.32:.28)
-  const zoom=1-(view.widen||0)*scale
+  let zoom=1-(view.widen||0)*scale
+  if(view.fit){
+    const halfFov=Math.tan(cam.fov*Math.PI/360)
+    zoom=Math.min(zoom,.94*halfFov/Math.max(view.fit.width/cam.aspect,view.fit.height))
+  }
   if(cam.near!==near||cam.zoom!==zoom){
     cam.near=near;cam.zoom=zoom;cam.updateProjectionMatrix()
   }
@@ -167,7 +215,7 @@ function landingView(s,previous){
 }
 
 export function streetCamera(s,obstacles,previous){
-  if(s.driving)return driveCamera(s,obstacles,Math.sin(s.yaw),-Math.cos(s.yaw),previous)
+  if(s.driving)return underpass(s,driveCamera(s,obstacles,Math.sin(s.yaw),-Math.cos(s.yaw),previous))
   if(!s.climb&&s.roof===null&&!s.loop?.ride){
     const {yaw,landing,wall,maxArm=lowered.length}=landingView(s,previous)
     const dx=Math.sin(yaw),dz=-Math.cos(yaw)
@@ -192,9 +240,9 @@ export function streetCamera(s,obstacles,previous){
       const push=(-recess-depth)*falloff(Math.abs(a*nz-b*nx),1.95,2.8)
       x+=nx*push;z+=nz*push
     }
-    return {yaw,arm:d,landing,frame:s.frame,cut:s.cut,loop:s.loop,
+    return underpass(s,{yaw,arm:d,landing,frame:s.frame,cut:s.cut,loop:s.loop,
       x,y,z,tx:x+dx*(d+aim),ty,tz:z+dz*(d+aim),
-      walking:true,widen:falloff(d,.55,3.7),hide:false}
+      walking:true,widen:falloff(d,.55,3.7),hide:false})
   }
   const dx=Math.sin(s.yaw),dz=-Math.cos(s.yaw)
   let d=lowered.length

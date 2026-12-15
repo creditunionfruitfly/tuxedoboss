@@ -1,3 +1,4 @@
+import {openRiver} from '../river/rooms.js'
 import {post} from '../print/dispatch.js'
 import {stops,leads,places,placeById,spot} from './grid.js'
 import {trafficState,lineState,board,rideName} from './motion.js'
@@ -12,7 +13,7 @@ export function startStreet(s){
   s.loop.pin='m0'
 }
 export function openBook(s,page='book'){
-  if(s.loop.ride||s.climb||s.stun||s.mode!=='play')return
+  if(s.print?.trip||s.loop.ride||s.climb||s.stun||s.mode!=='play')return
   s.loop.page=page
   s.loop.serial++
   s.mode='street'
@@ -94,9 +95,10 @@ export function bookCard(s){
   }
   if(page==='book'){
     add('map','Street directory')
+    add('river','River Book · Reels II–IV')
     if(!s.driving&&s.roof===null)add('keys','Keys & titles')
     add('case','Read the dispatch')
-    if(l.pin)add('pin-none','Follow Reel I')
+    if(l.pin)add('pin-none',s.riverStory?'Follow river story':'Follow Reel I')
     return card('Street book','“The city’s an open book,” says Pip. “If you can afford the cover.”',
       Object.keys(g.titles).length+' personal titles · $'+s.cash+' · '+(l.leads&1?'Clarion on file. ':'')+(l.leads&2?'Arcade on file.':''))
   }
@@ -111,7 +113,7 @@ export function bookCard(s){
     add('line','28 · Madison line')
     add('addresses','Loop addresses')
     add('rooms','Room notices')
-    add('pin-none','Follow Reel I')
+    add('pin-none',s.riverStory?'Follow river story':'Follow Reel I')
     return card('Street directory','Mark a destination for the compass. Use the overhead map to see the streets.','The active delivery stays in the ledger.')
   }
   if(['line','addresses','rooms'].includes(page)){
@@ -160,6 +162,7 @@ export function bookChoice(s,id,serial,road){
   if(s.mode!=='street'||serial!==l.serial||!bookCard(s).buttons.some(b=>b[0]===id))return false
   const [verb,key,seq]=id.split('-')
   l.serial++
+  if(id==='river'){l.page='';openRiver(s);return true}
   if(verb==='ride')board(s,stops.indexOf(p),Number(key))
   else if(verb==='pin')l.pin=key==='none'?'':key
   else if(['fee','favor'].includes(id)){

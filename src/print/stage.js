@@ -167,6 +167,7 @@ export function printSet(parent,id){
   })
   plaque(stage,press?'DAILY    ◆    STAR':address(id).name.toUpperCase(),0,3.12,-3.96,4.42,1.1,true)
   plaque(stage,press?'DISPATCH':address(id).street.toUpperCase(),0,.57,-2.88,2.58,.61)
+  plaque(stage,'ALLEY',4.49,.059,3.53,2.24,.72,true,true)
   plaque(stage,'E X I T',0,.055,3.66,2.73,.74,false,true)
   const wheel=group(stage,3.59,1.42,.23)
   if(press){

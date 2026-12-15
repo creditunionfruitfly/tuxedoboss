@@ -12,7 +12,15 @@ At midnight a tuxedo cat in a borrowed cap gets his first route. A theatre doorm
 
 **Reel I · The Last Tin** is playable. Take the sedan or run through a compressed 49-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Pause to save a checkpoint, then choose **Resume checkpoint** after a reload in the same tab.
 
-This is the production specification and the first playable build. The concept plates establish the desired finish. This branch uses [fourteen rigged players](art/ensemble/README.md), a stylized street set and a synthesized pit band. Choose **The cast → Screen tests** from the title to rotate the players, change detail, play or scrub any of the [113 exported takes](art/ensemble/animations.md). The larger city, detailed fur, further interiors, persistent economy and full orchestral recording belong to the production plan below.
+This is the production specification and the first playable build. The concept plates establish the desired finish. This branch uses [fourteen rigged players](art/ensemble/README.md), a stylized street set and a synthesized pit band. Choose **The cast → Screen tests** from the title to rotate the players, change detail, play or scrub any of the [113 exported takes](art/ensemble/animations.md). The local candidate extends the Loop, its interiors and the campaign accounts. Detailed fur and a full orchestral recording remain production targets.
+
+## Phase 5 · River Business · local screening
+
+Choose **Play Reel I → River Business · Reels II–IV** at the local title screen. Blackie begins outside Pike’s Ticket Office. To carry over your first reel, finish at the Canary and select **Reel II · The Wrong Hat**. From a saved night shift, use **G → River Book → Begin The Wrong Hat**. Campaigns carry their dispatches, keys, debts, stock and motor titles with them.
+
+Take a payroll hat across State Bridge, go under a parade on Lower Wacker and find six beds for the company. Use **G → River Book** for addresses, day jobs and the terms of earlier choices. Walk up to the counter in each shop and use **E**. The front door is below, the second door up the right aisle. Hold **↓** to descend stairs and **↑** to ascend. The LaSalle and Wabash ramps connect Lake to the lower road. **B → Apartments** now sends a cab through the streets. Use **E** for an early curb stop.
+
+[Walkthrough and owner checks](docs/sprints/05/REVIEW.md) · [Reels II–IV](docs/sprints/05/STORY.md) · [Route plate](art/loop.svg) · [Dates and placement](docs/sprints/05/SOURCES.md) · [Next gates](docs/sprints/05/GOAL.md)
 
 ## Phase 4 · Print Room
 
@@ -34,7 +42,7 @@ See the [owner walkthrough and evidence](docs/sprints/03/REVIEW.md), [new route 
 
 Select **Play Reel I → Start at High Hat** for a short walk to the lobby, or choose **Take the satchel** for the original State Street start. Use the arrows or stick to walk between the three marked doors at the back of each floor. Try **Gag** beside the hat trolley. Follow the pale runner from the roof gallery to Hat Check and bring the missing payroll back to the bell desk. The box travels separately from the three tins.
 
-The freight car serves one load at a time. Use again to cancel before boarding. On the stairs, Use reverses your climb. On the long outside ladder, Use requests the next landing. The pause menu keeps one checkpoint per tab, including a climb in progress. If the browser denies session storage the mark lasts until reload.
+The freight car serves one load at a time. Use again to cancel before boarding. Hold ↑ or ↓ on the stairs, release to stop and use E at a floor landing to enter. On the long outside ladder, Use requests the next landing. The pause menu keeps one checkpoint per tab, including a climb in progress. If the browser denies session storage the mark lasts until reload.
 
 See the [High Hat review](docs/sprints/02/REVIEW.md) and [acceptance criteria](docs/sprints/02/GOAL.md).
 
@@ -83,7 +91,7 @@ You can stop film wear in the pause menu. Reduced-motion preference disables gra
 3. Alternatively, pay Pip a dollar in the ledger to take one of the drops. Watch the time and keep moving. You can deliver the other tin during his run.
 4. After the first receipt, answer Pip. After both receipts, find **The Blind Canary** under the Wabash tracks. The last tin is yours to deal with.
 
-![Route chart of the sixteen blocks, five avenues, five cross streets and north-facing roof ladders.](art/loop.svg)
+![Route chart of seventy blocks, four crossings, two decks and sixteen accessible roofs.](art/loop.svg)
 
 The diagram comes from the simulation. Rebuild it with `node scripts/plate-map.mjs`. The S and P symbols are offset slightly to keep both visible.
 

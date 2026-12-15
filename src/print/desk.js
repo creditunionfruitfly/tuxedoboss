@@ -31,7 +31,7 @@ export const boardLive=s=>s.mode==='edition'&&s.print?.page==='board'
 export function printHint(s){
   const p=s.print
   if(!p)return ''
-  if(p.trip)return 'Cab · '+seconds(p.trip.t)
+  if(p.trip)return p.trip.wait?'Cab 38 · Waiting for traffic':'Courtesy cab 38 · '+Math.floor(p.trip.d)+' m'
   if(p.work||p.rest)return (p.work?'Type case':'Catnap')+' · '+seconds(p.work||p.rest)
   if(p.parcel)return 'Consignment · '+clubs[order(p,p.parcel).club].name+' · B'
   if(p.lease&&late(p))return 'Rent due · Print Room'
@@ -55,7 +55,7 @@ export function printCard(s){
     if(!s.cash&&canRide(s))add('work','Set type · earn $1')
     if(p.parcel&&onFoot(s,clubs[order(p,p.parcel).club]))add('hand','Deliver the consignment')
     return card('The Print Room','“Print the truth,” says the foreman. “Unless it takes more than one column.”',
-      '$'+s.cash+' cash · '+p.stock+' freight tins · '+receiptCount(p)+' signed slips. Your story tins stay sealed.')
+      '$'+s.cash+' cash · '+p.stock+' freight tins · '+receiptCount(p)+' signed slips. '+(s.y<0?'Hail a cab on Upper Wacker.':'Your story tins stay sealed.'))
   }
   if(page==='board'){
     for(const [r,a] of p.runners.entries()){
@@ -84,7 +84,7 @@ export function printCard(s){
     add('board','Dispatch board')
     const descriptions={freight:'Freight',refund:'Refund',receipt:'Slip',lease:'Key',motor:'Title',
       proofs:'Proofs',club:'Club',pip:'Pip',night:'Night run',reel:'Final tin',negative:'Negative',
-      advance:'Advance',edition:'Edition',typesetting:'Type'}
+      advance:'Advance',edition:'Edition',typesetting:'Type',river:'River',errand:'Errand'}
     const lines=p.book.slice(-5).reverse().map(e=>descriptions[e.kind]+(e.id?' #'+e.id:'')+
       '  '+(e.cents<0?'−':'+')+'$'+(Math.abs(e.cents)/100).toFixed(2))
     return card('Cash journal',lines.join('  /  ')||'No entries yet.',
@@ -158,7 +158,7 @@ export function printCard(s){
       if(s.cash<price(p,h)&&canRide(s))add('work','Set type · earn $1')
       return card(h.name,h.street+' · Key '+p.lease.key+' · '+(late(p)?'Rent overdue':seconds(p.lease.until-p.age)+' left'),
         '$'+s.cash+' in hand · $'+price(p,h)+' to renew. '+(late(p)?'Renew to restore travel or exit to surrender. No interest or repossession.':
-          'Two minutes per term. Exit the room before moving. Rest clears heat and courier fatigue.'))
+          s.y<0?'Hail a cab on Upper Wacker.':'Two minutes per term. Exit the room before moving. Rest clears heat and courier fatigue.'))
     }
   }
   if(page==='rent'||page==='list'){

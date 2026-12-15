@@ -33,7 +33,7 @@ function traffic(s){
   const parkedCars=parked(s)
   for(const c of l.traffic){
     const road=cars[c.path],p=road.at(c.m+2.94)
-    const stop=player&&close(s,p,s.driving?2.92:1.79)||
+    const stop=player&&close(s,p,(s.driving||s.print?.trip)?2.92:1.79)||
       !tramClear(p,l.tram,1.48)||parkedCars.some(v=>close(v,p,2.96))||
       l.traffic.some(other=>other!==c&&close(cars[other.path].at(other.m),p,2.44))
     c.speed=stop?0:Math.min(.29,c.speed+.018)
@@ -55,7 +55,7 @@ function service(s){
   const u=(c.t+1)/c.n
   const p={x:a+(b-a)*u*u*(3-2*u),z:c.z}
   const player=!s.room&&!s.climb&&s.roof===null&&!l.ride
-  if(player&&!tramClear(s,p,s.driving?2.45:.48)||parked(s).some(v=>!tramClear(v,p,2.15))||
+  if(player&&!tramClear(s,p,(s.driving||s.print?.trip)?2.45:.48)||parked(s).some(v=>!tramClear(v,p,2.15))||
     l.traffic.some(v=>!tramClear(cars[v.path].at(v.m),p,2.24))){
     c.hold++
     return

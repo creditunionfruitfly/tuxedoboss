@@ -100,10 +100,21 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
     await log(id)
   }
   const wait=async n=>{await tick(1);await tick(n)}
+  const arrive=async()=>{
+    const prompt=p.locator('#prompt')
+    assert.match(await prompt.textContent(),/In the cab/)
+    await tick(1)
+    for(let i=0;i<180&&/In the cab/.test(await prompt.textContent());i++)await tick(10)
+    assert.doesNotMatch(await prompt.textContent(),/In the cab/,'cab stalled')
+  }
   const save=async()=>{
     await click('pause');await click('saveCampaign')
     assert.match(await p.locator('#card').innerText(),/Campaign saved/)
     await click('play')
+  }
+  const loadMutedCampaign=async()=>{
+    assert.equal(await p.locator('#audio').textContent(),'Sound off')
+    await click('loadCampaign')
   }
   const exit=async()=>{
     await move('s',5);await use();await wait(3)
@@ -134,6 +145,28 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
   if(url.startsWith('file:'))await c.setOffline(true)
   await click('mute');await click('start')
   if(record)await p.waitForTimeout(1200)
+  if(process.env.CAB){
+    await click('printStart');await wait(6)
+    await office('news','copy','rent','offer-0','sign-finch-0','taxi-home')
+    await wait(4);await log('cab-rank',/In the cab.*Finch Rooms/)
+    await tick(19);await log('cab-turn',/In the cab.*Finch Rooms/)
+    await save()
+    if(!record){
+      await p.reload()
+      await loadMutedCampaign();await wait(2)
+      await log('cab-resume',/In the cab.*Finch Rooms/)
+    }
+    await arrive();await log('cab-home',/Lease & travel.*Private rooms/)
+    await use();await pick('taxi-stop')
+    await wait(25);await log('cab-return',/In the cab.*High Hat/)
+    await arrive();await log('cab-lobby',/Enter High Hat/)
+    assert.deepEqual(errors,[])
+    const video=p.video()
+    await c.close()
+    if(video)await video.saveAs(out+'/Cab-38.webm')
+    console.log(mode,'cab route passed')
+    continue
+  }
   if(night){
     // Reach the night-shift HUD through play. Send Pip to the Paw, keep the
     // copy on the terrace, print the story, restock and return to State.
@@ -162,7 +195,10 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
       const feet=w<h?.61:.66
       if(document.getElementById('prompt').getBoundingClientRect().top<innerHeight*(feet+.08))
         throw Error('Climb prompt overlaps the paws')
-      return [.38,feet].map(y=>white(w/2-h*.025,y,h*.075,60,64))
+      // Projected suit stands clear of the ladder. Centre the identical
+      // probes on the white collar and paws, clear of the silver rungs.
+      const left=w/2+h*(w<h?.025:.039)
+      return [.38,feet].map(y=>white(left,y,h*.075,60,64))
     },{hold,landing})
     await click('high');await wait(57);await holdKey('q',31)
     await click('ledger');await click('hire0')
@@ -177,7 +213,7 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
     assert.match(await p.locator('#prompt').textContent(),/Knock/)
     await use();await tick(39);await click('press');await tick(61)
     await click('free');await tick(3)
-    await office('taxi-office');await tick(79);await exit()
+    await office('taxi-office');await arrive();await exit()
     await use();await tick(4)
     if(process.env.PRINT_WINDOW||parked){
       await office('news','quiet','rent','offer-0','sign-finch-0','back');await tick(1)
@@ -208,6 +244,7 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
             const marks=await whiteMarks(hold,true)
             await log(tag,/Climb up.*Dearborn & Washington.*3 tins.*\$2.*The Velvet Paw/)
             assert.match(await p.locator('#verb').textContent(),/Night run.*41 m/i)
+            console.log(mode,tag,'collar and paws',marks)
             assert.ok(marks.every(count=>count>35),'missing collar or paws at '+tag+' · '+marks)
           }
           await holdKey('w',24);await log('walk',/Dearborn & Washington/)
@@ -265,7 +302,7 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
       console.log(mode,'Print Room window passed')
       continue
     }
-    await office('rent','offer-0','sign-finch-0','taxi-home');await tick(78);await exit()
+    await office('rent','offer-0','sign-finch-0','taxi-home');await arrive();await exit()
     const door=await log('night-door',/Enter Finch apartment.*State & Washington.*3 tins.*\$2/)
     assert.match(await p.locator('#verb').textContent(),/Night run.*43 m/i)
     await office('rent','list');await headline('rooms-to-let',/Rooms to let/)
@@ -340,7 +377,7 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
   await save()
   if(!record){
     await p.reload()
-    await click('mute');await click('loadCampaign');await wait(2)
+    await loadMutedCampaign();await wait(2)
     await log('restored',/Dot \d+s.*Lou \d+s/)
   }
   await office('board');await wait(315)
@@ -354,7 +391,8 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
   await pick(extra?'advance':'organize','publish')
   await headline('edition',bought?/Bought Edition/:extra?/Second Ledger/:/Tenants’ Press/)
   await pick('desk','rent','offer-0','sign-finch-0','taxi-home')
-  await wait(80);await log('finch',/Finch Rooms/)
+  await wait(18);await log('cab-finch',/In the cab.*Finch Rooms/)
+  await arrive();await log('finch',/Finch Rooms/)
   await exit();await log('finch-door',/Enter Finch apartment/)
   await use();await wait(3);await log('finch-return',/Lease & travel.*Private rooms/)
   await use();await pick('lobby');await wait(3);await log('finch-lobby',/Ring the desk/)
@@ -363,14 +401,15 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
   await use();await pick('rest');await wait(125)
   await log('rest',/Rested/)
   await use();await pick('renew-finch-1','taxi-stop')
-  await wait(78);await log('lobby',/High Hat/)
+  await arrive();await log('lobby',/High Hat/)
   await office('rent','list','offer-1','sign-hotel-2','taxi-home')
-  await wait(77);await log('clarion',/Clarion/)
+  await wait(120);await log('cab-franklin',/In the cab.*Clarion/)
+  await arrive();await log('clarion',/Clarion/)
   await exit();await log('franklin',/Enter apartment.*Franklin/)
   await use();await wait(3);await log('clarion-return',/Lease & travel.*Private rooms/)
   await exit()
   await office('rent','list','offer-2','sign-flats-3','taxi-home')
-  await wait(79);await log('arcade',/Arcade Flats/)
+  await arrive();await log('arcade',/Arcade Flats/)
   await click('map');await log('plan',/Lease/)
   if(!flat)await click('map')
   await save()
@@ -381,12 +420,12 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
     await p.evaluate(()=>localStorage.setItem('talkie/print/1','torn write'))
     await p.reload()
     assert.match(await p.locator('#damage').textContent(),/Last good campaign/)
-    await click('mute');await click('loadCampaign');await wait(6)
+    await loadMutedCampaign();await wait(6)
     await log('recovered',/Dot \d+s.*Lou \d+s/)
     // Repeat the owner's curb approaches with a real recall at each address.
     await office('board');await wait(370)
     await pick('desk','news','advance','back')
-    await office('rent','offer-0','sign-finch-0','taxi-home');await wait(75)
+    await office('rent','offer-0','sign-finch-0','taxi-home');await arrive()
     await keys('shop','quote-coupe','buy-coupe-0')
     await exit()
     await keys('recall-coupe-1')
@@ -396,7 +435,7 @@ for(const mode of (process.argv[3]||'wide,phone,landscape,flat').split(',')){
     await log('finch-car',/Drive Club coupé/)
     await use();await wait(14);await log('finch-wheel',/Leave Club coupé/)
     await use();await wait(3)
-    await office('rent','list','offer-1','sign-hotel-1','taxi-home');await wait(75)
+    await office('rent','list','offer-1','sign-hotel-1','taxi-home');await arrive()
     await exit()
     await keys('recall-coupe-3')
     await log('clarion-recall',/Delivered · Club coupé/)

@@ -262,3 +262,8 @@ body.modal #audio,body.modal #hud{visibility:hidden}
  #card.edition .aside{font-size:12px}
  .edition .choices button{padding:7px 4px}
 }
+
+/* Keep the northwest streets clear when the atlas is open. */
+.plan:not(.club) #mapBtn canvas{display:none}
+.plan:not(.club) #mapBtn{width:auto;padding:9px}
+.plan:not(.club) #mapBtn span{display:inline}
