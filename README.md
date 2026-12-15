@@ -10,9 +10,17 @@
 
 At midnight a tuxedo cat in a borrowed cap gets his first route. A theatre doorman wants to see his invitation. A newsboy wants to see his accounts. His employer, a grey tabby who takes up most of the back seat, would prefer that nobody sees anything.
 
-**Reel I · The Last Tin** is playable. Take the sedan or run through a compressed sixteen-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Pause to save a checkpoint, then choose **Resume checkpoint** after a reload in the same tab.
+**Reel I · The Last Tin** is playable. Take the sedan or run through a compressed 49-block Loop. Climb a tower, send a second runner to a club, dodge four rival doormen, read the rent book and decide who gets paid. All three endings open an optional night shift. A take lasts a few minutes. Pause to save a checkpoint, then choose **Resume checkpoint** after a reload in the same tab.
 
 This is the production specification and the first playable build. The concept plates establish the desired finish. This branch uses [fourteen rigged players](art/ensemble/README.md), a stylized street set and a synthesized pit band. Choose **The cast → Screen tests** from the title to rotate the players, change detail, play or scrub any of the [113 exported takes](art/ensemble/animations.md). The larger city, detailed fur, further interiors, persistent economy and full orchestral recording belong to the production plan below.
+
+## Phase 3 · Street Department
+
+Choose **Play Reel I → Street Department** to start beside car 28. **Use** the stop to negotiate the proofs job with Pip. Use the stop again to board for Franklin. Ring once in motion for an earlier stop. Walk up to the marked curb to reboard. Deliver the proofs at Franklin and decide who gets the plates.
+
+Open **Streets** with **G**. Set a compass destination in the directory, check the dispatch, or order a vehicle under **Keys & titles**. Loop Motor Works also takes orders in person. Blackie can park several cars, select a title, recall its vehicle to a clear curb, trade in the selected vehicle or sell it. Save a checkpoint in the pause menu to keep the take in this tab. Use **Follow Reel I** to clear a street mark.
+
+See the [owner walkthrough and evidence](docs/sprints/03/REVIEW.md), [new route plate](art/loop.svg), [survey and rights ledger](docs/sprints/03/SOURCES.md) and [Blender streetcar study](art/streetcar/study.png). The [Print Room](docs/sprints/04/GOAL.md) follows review and merge. The notices on Franklin and Adams are leads for that phase.
 
 ## Phase 2 · The High Hat
 
@@ -20,7 +28,7 @@ Select **Play Reel I → Start at High Hat** for a short walk to the lobby, or c
 
 The freight car serves one load at a time. Use again to cancel before boarding. On the stairs, Use reverses your climb. On the long outside ladder, Use requests the next landing. The pause menu keeps one checkpoint per tab, including a climb in progress. If the browser denies session storage the mark lasts until reload.
 
-See the [playable review](docs/sprints/02/REVIEW.md), [High Hat acceptance criteria](docs/sprints/02/GOAL.md) and [route plate](art/loop.svg). The [Street Department](docs/sprints/03/GOAL.md) follows approval and merge of this phase. The [Print Room](docs/sprints/04/GOAL.md) depends on its districts, transit and vehicle records.
+See the [High Hat review](docs/sprints/02/REVIEW.md) and [acceptance criteria](docs/sprints/02/GOAL.md).
 
 ## Sprint 01 · The Velvet Paw
 
@@ -52,10 +60,12 @@ Choose **Play Reel I**, then **Take the satchel**. The white arrow indicates the
 | Door, car or ladder | E when the prompt appears | Use |
 | Physical gag or brake | Space | Gag or Brake |
 | Manage the route | L or Ledger | Ledger |
+| Street directory, dispatch and keys | G or Streets | Streets |
+| Board, cancel a wait, ring for next stop | E | Use |
 | Toggle the overhead view | M or click the map | Tap the map |
 | Pause, sound, film wear, exit | Esc or Ⅱ | Ⅱ |
 
-You can stop film wear in the pause menu. Reduced-motion preference disables grain, weave and exposure variations on entry. The objectives remain readable with the sound off. If WebGL 2 cannot initialize, the overhead view supports the same controls and rules. In that view, × marks rivals, ≡ marks ladders and a pale rectangle marks the sedan.
+You can stop film wear in the pause menu. Reduced-motion preference disables grain, weave and exposure variations on entry. The objectives remain readable with the sound off. If WebGL 2 cannot initialize, the overhead view supports the same controls and rules. In that view, × marks rivals, ≡ marks ladders and pale rectangles mark parked cars. The solid line follows Madison and the dashed line shows the elevated.
 
 ### A first run without spoilers
 
@@ -168,7 +178,7 @@ A dialogue node stores speaker, short caption, optional reaction pose, prerequis
 
 ### What the map promises
 
-Reel I preserves a selection of real streets in west-to-east and north-to-south order. Clark, Dearborn, State, Wabash and Michigan intersect Lake, Randolph, Washington, Madison and Monroe. The camera starts on State near Washington. The vertical theatre sign stands on the east side of State north of Randolph. A moving train follows the Wabash corridor. The clubs, paths through buildings, heights and individual façades are fictional. This cut omits intermediate streets and internal alleys. The Loop is compressed to equal 36-metre game intervals. It has no parcel-accurate survey, accessible train or drivable area beyond the set.
+Franklin, Wells, LaSalle, Clark, Dearborn, State, Wabash and Michigan intersect Lake, Randolph, Washington, Madison, Monroe, Adams, Jackson and Van Buren. The original start remains on State near Washington. The vertical theatre sign stands on the east side of State north of Randolph. A moving elevated train follows the full circuit. Ride the surface car along Madison. The [measurement ledger](docs/sprints/03/SOURCES.md) separates modern intervals, compressed game coordinates and period evidence. The original 36 m core stays fixed. Clubs, entrances, heights, district boundaries, service details and individual façades are fictional. Intermediate streets and internal alleys are omitted.
 
 | Reference | What to extract | Decision |
 | --- | --- | --- |
@@ -187,13 +197,13 @@ Convert measured coordinates into engine metres relative to State and Madison fo
 
 ### From pavement to roof
 
-Today each of 16 collision blocks has a north-wall climb and a bounded walkable roof. The ascent takes one tick per 1/24 second at roughly 8 game metres per second. Roof heights range from 16 to 51 metres. The High Hat stands 42 metres above the street. The train and parked street dressing are scenery. The sedan, building envelopes and High Hat roof fixtures have collision. Other roofs and minor street props still need physical proxies. There is no jump across streets in this build.
+Each of the 16 original blocks has a north-wall climb and a bounded walkable roof. The ascent takes one tick per 1/24 second at roughly 8 game metres per second. Roof heights range from 16 to 51 metres. The High Hat stands 42 metres above the street. The elevated train is scenery. Surface transit, street traffic, owned and parked vehicles, building envelopes and High Hat roof fixtures have collision. The added 33 street-level blocks retain solid shells and stream storefronts and fittings at 88 m with retirement beyond 110 m. Other roofs and minor street props still need physical proxies. There is no jump across streets in this build.
 
 For production, use a directed graph connecting sidewalk, alley, loading dock, lobby, stair landing, lift, adjacent roof, water-tower platform and station. Edges specify clearance, movement class, permission, duration and reservation. Blackie, freight, cars and crowds have separate traversal profiles. A locked lift leaves an independent stair or exterior route. Never load a roof without the return edge. Sweep the camera and the satchel against parapets, pillars and overhangs. Keep collisions resident for at least one stopping distance beyond the visible district.
 
 **Streaming.** Partition the surveyed city by block and height band. Load the current block and nearest exits first. Prefetch in the direction of travel, using speed and the slower measured device decode time. Swap simplified skyline shells only after geometry, collision and navigation for a street are ready together. Pin the destination of a moving lift. Preserve mission state and ownership when a district unloads.
 
-**Driving.** Reel I has acceleration, reverse, speed-dependent steering, braking and wall rebounds. Maximum speed is 18 m/s forward and 8 m/s in reverse. Subsequent work adds a turning circle per chassis, tire contact, axle motion, wheel rotation, pedestrian right of way and loading limits. Every driver can pull up before a marked entrance without blocking the only footpath. A traffic jam must leave a way out on foot.
+**Driving.** Reel I has acceleration, reverse, speed-dependent steering, braking and wall rebounds. The loan sedan tops out at 18 m/s. The panel van, coupé and roadster reach 15, 23 and 26 m/s with their own gearing and steering. Reverse is capped at 8 m/s. Further work covers tire contact, axle motion, wheel rotation on cars, pedestrian right of way and loading limits. Every driver can pull up before a marked entrance without blocking the only footpath. A traffic jam must leave a way out on foot.
 
 ## Renderer and projection
 
@@ -341,3 +351,9 @@ npm run tauri -- dev
 Use small topic branches and one integrating owner. Read [AGENTS.md](AGENTS.md) before editing. Use metres, seconds, ticks, integer stock and stable IDs. Avoid DOM calls in the simulation. Never advance story from a shader or use random visual output to decide gameplay. Bind imported animation contacts to integer ticks. Keep asset source, export recipe and runtime data separate. Require a dated source for a changed street, a before/after plate for a visual change and a failing fixture for a gameplay correction.
 
 Treat the keyboard, touch, overhead view, muted play and reduced-motion preference as supported paths. Check a 390 × 844 phone, landscape phone, 1280 × 720 desktop and a narrow window before a public cut. Report actual hardware, browser, resolution, commit and route with any frame measurement. Record a skipped test as skipped. Leave credentials, tool caches, installed dependencies, unsanctioned media and generated installers out of Git.
+
+### Street data notice
+
+[City of Chicago data terms](https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html)
+
+This site provides applications using data that has been modified for use from its original source, www.cityofchicago.org, the official website of the City of Chicago. The City of Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one’s own risk.
