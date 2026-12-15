@@ -35,6 +35,8 @@ export function openRoad(x,z,r=.46){
   return Math.max(Math.abs(x),Math.abs(z))<=LIMIT-r &&
     !blocks.some(b=>Math.abs(x-b.x)<HALF+r && Math.abs(z-b.z)<HALF+r)
 }
+// A projection cue records a committed command without delaying or replaying it.
+function perform(s,name){s.performance={name,start:s.frame,x:s.x,z:s.z}}
 function say(s,msg,sound='click'){
   s.toast=msg;s.ttl=HZ*2.8;s.sound.push(sound)
 }
@@ -89,17 +91,18 @@ export function dispatch(s,to){
   if(s.act?.kind==='trade'||s.mode==='alma'||s.crew||s.free||s.cash<1||s.stock<2||![0,1].includes(to)||s.orders[to])return false
   const duration=(to===1?32:21)*HZ
   s.stock--;s.cash--;s.crew={to,time:duration,duration}
+  perform(s,'Dispatch')
   say(s,'Pip took one tin to '+venues[to].name)
   return true
 }
 export function choose(s,id){
   if(s.mode==='alma'&&s.room){
-    if(id==='later')s.mode='play'
+    if(id==='later'){perform(s,'Decline');s.mode='play'}
     if(id==='give'&&dist(s,counter)<=1.35&&begin(s,'trade')){
       s.mode='play';s.travel=0;s.yaw=0
     }
   }else if(s.mode==='pact'&&['quiet','copy'].includes(id)){
-    s.choice=id;s.mode='play'
+    s.choice=id;s.mode='play';perform(s,id==='quiet'?'Quiet':'Copy')
     say(s,id==='copy'?'Pip has a copy of the rent book.':'The envelope stays sealed.')
   }else if(s.mode==='final'&&endings[id]&&(id!=='press'||(s.choice==='copy'&&s.cash>=4))){
     if(id==='press')s.cash-=4
@@ -112,14 +115,14 @@ export function use(s){
   if(s.room){
     if(s.act?.kind==='spin'&&s.act.t<6)s.interrupt=true
     if(a==='Exit to State'){
-      leave(s,streetLanding(s));s.cut=s.frame
+      leave(s,streetLanding(s));s.cut=s.frame;perform(s,'Exit')
     }else if(a==='Talk to Alma')s.mode='alma'
   }else if(a==='Enter Velvet Paw'){
     s.approach={x:s.x,z:s.z}
-    enter(s,spawn)
+    enter(s,spawn);perform(s,'Enter')
     s.ttl=0;s.interrupt=false;s.cut=s.frame
   }else if(a==='Drive sedan'){
-    s.driving=true;Object.assign(s,s.car);s.speed=0;s.sound.push('bang')
+    perform(s,'Board');s.driving=true;Object.assign(s,s.car);s.speed=0;s.sound.push('bang')
   }else if(a==='Leave sedan'){
     let spot
     for(let k=0;k<8;k++){
@@ -128,7 +131,7 @@ export function use(s){
       const p={x:s.x+Math.sin(angle)*reach,z:s.z-Math.cos(angle)*reach}
       if(openRoad(p.x,p.z)&&clearOfCar(p,s.car)){spot=p;break}
     }
-    if(spot)Object.assign(s,spot,{driving:false,speed:0})
+    if(spot){perform(s,'Alight');Object.assign(s,spot,{driving:false,speed:0})}
     s.sound.push('bang')
   }else if(a==='Climb up'||a==='Climb down'){
     const up=s.roof===null,b=up?blocks.find(b=>dist(s,b.ladder)<3.2):blocks[s.roof]
@@ -136,13 +139,13 @@ export function use(s){
     Object.assign(s,b.ladder,{yaw:Math.PI,speed:0})
     s.sound.push('click')
   }else if(a==='Deliver tin'){
-    s.stock--;deliver(s,1,'Blackie')
+    perform(s,'RoofDrop');s.stock--;deliver(s,1,'Blackie')
   }else if(a==='Knock twice'){
     s.mode='final';s.sound.push('bang')
   }else if(a==='Collect tins'){
-    s.stock=3;say(s,'Three more tins. The press rolls on.')
+    perform(s,'Collect');s.stock=3;say(s,'Three more tins. The press rolls on.')
   }else if(a==='Make the drop'){
-    s.stock--;s.cash+=3;s.bonus++;say(s,'Night run paid  ·  +$3','clap')
+    perform(s,'NightDrop');s.stock--;s.cash+=3;s.bonus++;say(s,'Night run paid  ·  +$3','clap')
   }else if(a)say(s,a)
 }
 export function pratfall(s){
@@ -155,7 +158,7 @@ export function pratfall(s){
     }
     return
   }
-  if(s.driving){s.speed=0;s.sound.push('bang');return}
+  if(s.driving){perform(s,'Brake');s.speed=0;s.sound.push('bang');return}
   s.dodge=16;s.cool=44;s.sound.push('swish')
 }
 export function atRack(s){
@@ -266,6 +269,9 @@ export function step(s,input={}){
     s.speed=f*(input.run?8.4:5.7)
   }
   if(can)s.yaw+=input.look||0
+  s.steering=turn||input.look||0
+  const steer=s.driving?12*clamp(s.steering,-1,1):0
+  s.wheel=s.driving?(s.wheel||0)+clamp(steer-(s.wheel||0),-2,2):0
   s.yaw=wrap(s.yaw)
   const dx=s.x,dz=s.z,st=s.driving?0:side*4.6
   place(s,(Math.sin(s.yaw)*s.speed+Math.cos(s.yaw)*st)/HZ,(-Math.cos(s.yaw)*s.speed+Math.sin(s.yaw)*st)/HZ)
@@ -277,14 +283,18 @@ export function step(s,input={}){
     const d=dist(s,r),chase=d<9+s.heat
     const tx=chase?s.x:r.a+Math.sin(s.frame*.034)*2,tz=chase?s.z:r.b
     const a=Math.atan2(tx-r.x,tz-r.z),v=Math.min(chase?.102:.05,Math.hypot(tx-r.x,tz-r.z))
+    const rx=r.x,rz=r.z
     r.face=a
     if(openRoad(r.x+Math.sin(a)*v,r.z))r.x+=Math.sin(a)*v
     if(openRoad(r.x,r.z+Math.cos(a)*v))r.z+=Math.cos(a)*v
+    r.travel=Math.hypot(r.x-rx,r.z-rz)
+    r.walk=(r.walk||0)+r.travel
+    r.chase=chase
     if(d<(s.driving?2.9:3.35)&&(s.dodge||s.driving)){
-      r.down=HZ*5;s.pts++;s.heat=Math.max(0,s.heat-2)
+      r.fall=s.driving?'Dive':'Trip';r.fell=s.frame;r.down=HZ*5;s.pts++;s.heat=Math.max(0,s.heat-2)
       say(s,s.driving?'The doorman dives into a hatbox!':'A perfect pratfall!  +1 gag','laugh')
     }else if(d<1.18&&!s.stun){
-      s.stun=18;r.down=HZ*3;s.heat=Math.min(5,s.heat+2);s.slips++
+      s.stun=18;r.fall='Trip';r.fell=s.frame;r.down=HZ*3;s.heat=Math.min(5,s.heat+2);s.slips++
       say(s,'Who put a roller skate there?','bang')
     }
   }

@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {box,cat,drum,shadow} from '../actors.js'
+import {performer} from '../cast/library.js'
+import {box,drum,shadow} from '../actors.js'
 
 export const spawn={x:0,z:3.5}, exit={x:0,z:4.45}, counter={x:0,z:-2.4}
 export const pivot={x:0,z:0}, landing={x:0,z:1.25}
@@ -226,29 +227,15 @@ function hatCheck(scene){
     return h
   })
   const guards=sides.map(side=>{
-    const guard=cat(scene,false,false)
+    const guard=performer(scene,side<0?'porter-west':'porter-east')
     guard.pose({x:side*1.28,z:0,face:0},0)
     return guard
   })
   return {rack,hats,guards}
 }
 function bandleader(scene){
-  const alma=cat(scene,false,false)
+  const alma=performer(scene,'alma')
   alma.pose({x:0,z:-3.95,face:0},0)
-  // Attach the silver ruff and headband to their moving joints.
-  const {body,head,arms}=alma
-  if(body){
-    for(let i=-4;i<=4;i++){
-      const t=i*.325
-      box(body,207+20*(i%2),.31*Math.sin(t),.43,.238*Math.cos(t),.115,.216,.096).rotation.z=t*.66
-    }
-    drum(arms[1],248,0,-.352,0,.135,.132)
-    drum(head,199,0,.155,0,.377,.076)
-    for(let i=0;i<3;i++){
-      box(head,242,.39+i*.046,.316,.157,.058,.35+i*.056,.032).rotation.z=-i*.36
-    }
-    drum(head,82,.326,.169,.18,.092,.079).rotation.x=Math.PI/2
-  }
   return alma
 }
 function exchange(scene){
@@ -275,5 +262,7 @@ export function buildRoom(scene){
   bar(scene,set)
   booths(scene,set,opal)
   install(scene,set)
-  return {...hatCheck(scene),alma:bandleader(scene),...exchange(scene)}
+  const courier=performer(scene,'pip')
+  courier.root.visible=false
+  return {...hatCheck(scene),alma:bandleader(scene),courier,...exchange(scene)}
 }

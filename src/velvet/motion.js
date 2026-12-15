@@ -17,26 +17,6 @@ export function frameRoom(camera,aspect){
   camera.updateProjectionMatrix()
 }
 
-function duck(hero,t){
-  const crouch=beat(t,2,8,14,21),brim=beat(t,22,27,30,35)
-  const drop=.24*crouch,pitch=.55*crouch
-  // Blackie's feet and hips share a carrier. Undo the waist bend there and
-  // shorten the shins by exactly the height lost to the crouch.
-  if(hero.feet){
-    hero.legs[0].parent.rotation.x=-pitch
-    hero.body.position.y=.75-drop
-    hero.body.rotation.x=pitch
-    for(let i=0;i<2;i++){
-      hero.feet[i].position.y=-.659+drop
-      hero.legs[i].scale.y=1-drop/.519
-    }
-  }
-  hero.head.rotation.x=.35*crouch-.2*brim
-  hero.head.rotation.y=.65*beat(t,16,21,24,28)-.48*beat(t,25,29,31,35)
-  hero.arms[0].rotation.set(-.75*crouch-2.7*brim,0,-.15-.65*crouch)
-  hero.arms[1].rotation.set(-1.37*beat(t,0,4,6,12),0,.15+.7*crouch)
-}
-
 function coatCheck({rack,hats,guards},s){
   const a=s.act
   const spin=a?.kind==='spin'?a.t:0
@@ -51,38 +31,47 @@ function coatCheck({rack,hats,guards},s){
     // The porter nearest the bypass tips first. His partner follows five ticks later.
     const late=a?.x<0?i:1-i
     const tip=a?.kind==='bypass'?beat(a.t-5*late,0,4,7,13):0
-    const stare=beat(spin,16,21,30,36),flinch=beat(spin,6,9,13,16)
+    const stare=beat(spin,16,21,30,36)
     hat.scale.y=1/rack.scale.y
     hat.position.y=1.84+.29*tip
     hat.rotation.set(.48*tip,0,side*(.24*tip+.16*stare))
-    guard.pose({x:1.28*side,z:0,face:0},s.frame)
-    if(guard.head){
-      guard.body.position.y=.75
-      guard.head.rotation.set(.25*tip+.29*flinch,-side*.66*stare,-side*.13*stare)
-      guard.arms[i].rotation.set(-2.72*tip,0,side*(.51*tip+.96*flinch))
-      guard.arms[1-i].rotation.set(-1.12*stare,0,-side*.9*flinch)
-    }
+    guard.place({x:1.28*side,z:0,face:0})
+    if(a?.kind==='spin')guard.play('Exchange',spin)
+    else if(a?.kind==='bypass')guard.play('Tip',Math.max(0,a.t-5*late))
+    else guard.play('Idle',s.frame,true)
   }
 }
 
-function exchange({tin,slip,alma},hero,s){
+function exchange({tin,slip,alma,courier},hero,s){
   const a=s.act,active=a?.kind==='trade',t=active?a.t:0
   // The failed-commit path clears the action at 14. It can never show a slip.
   tin.visible=active&&t<14
   slip.visible=active&&t>=14
   alma.pose({x:0,z:-3.95,face:0},s.frame)
-  const side=s.x>0?-1:1
-  if(alma.head){
-    alma.body.position.y=.75
-    alma.head.rotation.set(.23*beat(t,8,13,16,20),Math.atan2(s.x,s.z+3.95),0)
-    const reach=beat(t,5,10,17,22)
-    alma.arms[side>0?1:0].rotation.set(-1.8*reach,0,side*.37*reach)
+  // The staff entrance is behind the bar. Pip never blocks the two playable aisles.
+  if(courier){
+    const wait=s.crew?.to===0?s.crew.time:Infinity
+    courier.root.visible=wait<=61
+    if(wait<=61){
+      const walk=Math.min(37,61-wait),contact=24-wait
+      if(wait>24){
+        courier.pose({x:4.18-.09*walk,z:-4.01,face:-Math.PI/2,take:'Run',loop:true},.09*walk*16/(.88*2.36))
+      }else{
+        courier.pose({x:.85,z:-4.01,face:-1.12,take:'Deliver'},contact)
+        alma.root.rotation.y=1.09
+        alma.play('ReceiveRight',contact)
+        tin.visible=true
+        const pass=ease(contact,3,19)
+        tin.position.set(mix(.72,.23,pass),1.19+.19*Math.sin(pass*Math.PI),-3.56)
+      }
+      return
+    }
   }
+  if(!active&&s.lastPawReceipt>=0)alma.play('Thank',s.frame,true)
+  const side=s.x>0?-1:1
   if(!active)return
-  const reach=beat(t,0,4,6,10)+beat(t,17,22,24,29)
-  const arm=hero.arms[side>0?0:1]
-  arm.rotation.set(-1.76*reach,0,-side*(.07+.32*reach))
-  hero.head.rotation.x=.19*beat(t,1,6,22,29)
+  alma.play(side>0?'ReceiveRight':'ReceiveLeft',t)
+  hero.play(side>0?'TradeLeft':'TradeRight',t)
   const paw=a.x+side*.53,bar=side*.49
   if(tin.visible){
     // Send the tin across the counter. It lands at tick 5 on the wood tap.
@@ -100,8 +89,7 @@ function exchange({tin,slip,alma},hero,s){
 // Master applies the base gait first, including a stationary stance for locked acts.
 export function poseRoom(set,hero,s){
   coatCheck(set,s)
-  if(hero.feet)hero.legs[0].parent.rotation.x=0
-  else if(hero.head)hero.head.rotation.x=0
-  if(s.act?.kind==='spin')duck(hero,s.act.t)
+  if(s.act?.kind==='spin')hero.play('Duck',s.act.t)
+  if(s.act?.kind==='bypass'&&!s.travel)hero.play('Pass',s.act.t)
   exchange(set,hero,s)
 }

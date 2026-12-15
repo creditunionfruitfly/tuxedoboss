@@ -1,4 +1,8 @@
-# Blackie · shop sheet
+# Blackie · Sprint 01 archive
+
+The active rig, clips and motion studies are in [the Reel I company](../../ensemble/README.md). Run `node art/velvet/blackie/check.mjs` to check the current three detail levels, paw separation and contact drift. The notes below document the earlier implementation.
+
+## Original shop sheet
 
 Original procedural model for this game. The design references the repository’s cast.png and marquee.png costume studies. No external mesh, scan, recording or texture. The source in src/velvet/blackie.js builds directly into the standalone HTML via npm run build. No offline bake, proprietary application or download at play time. The original cat rig remains available as a fallback.
 

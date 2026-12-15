@@ -1,3 +1,6 @@
+import {screenTests} from './cast/screen.js'
+import {loadCast} from './cast/library.js'
+import {storyPanels} from './cast/story.js'
 import {service} from './velvet/state.js'
 import {alma} from './velvet/dialogue.js'
 import {playVelvet} from './velvet/cues.js'
@@ -10,6 +13,8 @@ const $=id=>document.getElementById(id),pit=new Pit()
 let s=create(),render,overhead=false,flatOnly=false,clean=matchMedia('(prefers-reduced-motion: reduce)').matches
 let started=false,panel='front',clock={},pressed=new Set(),look=0,joy={x:0,y:0},drag=null,stickId=null
 const label=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
+let tests,storyClock={},exposure=0,loading=false
+const castReady=loadCast().catch(error=>{console.warn('Using overhead view',error);flatOnly=true})
 function clear(){
   stickId=null;pressed.clear();joy={x:0,y:0};look=0;drag=null
   $('stick').firstElementChild.style.transform=''
@@ -17,12 +22,17 @@ function clear(){
 function show(id){
   clear();panel=id
   if(started)s.mode=id
+  const screening=id==='screen'
+  const cinema=screening||started&&!overhead&&storyPanels.has(id)
+  if(!started)$('scene').hidden=!screening
+  document.body.classList.toggle('cinema',cinema)
+  storyClock={};exposure=0
   const modal=id!=='front'&&id!=='play'
   document.body.classList.toggle('modal',modal)
   document.body.classList.toggle('playing',started)
-  $('front').hidden=started;$('hud').hidden=!started
+  $('front').hidden=started||screening;$('hud').hidden=!started
   $('overlay').hidden=!modal
-  $('card').className=id==='art'?'cast':''
+  $('card').className=id==='art'?'cast':screening?'audition':''
   const btn=(doit,title)=>'<button data-do="'+doit+'">'+title+'</button>'
   function card(kicker,title,body,buttons){
     $('card').innerHTML='<div class="slug">'+kicker+'</div><h2>'+title+'</h2><div class="fleur"><i></i>◆<i></i></div>'+body+'<div class="choices">'+buttons+'</div>'
@@ -37,7 +47,8 @@ function show(id){
         '<table><tr><td>W / S · ↑ / ↓</td><td>Forward / back. Hold Shift to run.</td></tr><tr><td>A / D · ← / →</td><td>Turn or steer. Drag to look. Q / R sidestep.</td></tr><tr><td>E · Use</td><td>Deliver, take the sedan, climb or descend.</td></tr><tr><td>Space · Gag</td><td>Spin past a doorman or brake the car.</td></tr><tr><td>L · M · Esc</td><td>Dispatch Pip, toggle map, pause.</td></tr></table>'+
         '<p class="aside">On touchscreens, push up to move and roll left or right to steer. Drag the scene to turn. Map symbols include × for rivals and ≡ for ladders.</p>',back);break
     case 'art':
-      card('The players','Blackie & The Boss','<img src="art/cast.png" alt="Charcoal studies of Blackie in his courier cap and the broad pinstriped Boss">',back);break
+      card('The players','Blackie & The Boss','<img src="art/cast.png" alt="Charcoal studies of Blackie in his courier cap and the broad pinstriped Boss">',(!flatOnly?btn('screen','Screen tests'):'<p>Screen tests require WebGL 2.</p>')+back);break
+    case 'screen':tests=screenTests($('card'),render,clean);break
     case 'brief':
       card('Reel I · The last tin','The Boss',
         '<p>“Three tins, kid. One for the Velvet Paw. One for the High Hat. Bring the last to the Blind Canary. And keep your nose out of my books.”</p>'+
@@ -65,6 +76,10 @@ function show(id){
       go+btn('guide','How to play')+btn('wear',clean?'Enable grain & weave':'Disable grain & weave')+btn('mute',pit.muted?'Turn sound on':'Turn sound off')+btn('confirm','End this run'));break
     case 'confirm':card('The projection booth','End this run?','<p>Returning to the title will erase this take.</p>',btn('pause','Stay')+btn('front','Return to title'));break
   }
+  if(cinema&&!screening){
+    $('scene').hidden=false
+    render(s,clean,0)
+  }else if(started&&id==='play')paint()
   if(modal)$('card').querySelector('button')?.focus({preventScroll:true})
   if(id==='play')document.activeElement?.blur()
 }
@@ -75,16 +90,24 @@ function ledger(){
     (s.act?.kind==='trade'?'Alma is writing your receipt.':s.free?'Deliver to the marked club. Collect fresh tins at the print shop.':s.crew?'Pip is en route.':'Pip can carry one tin for $1. Each drop pays $3. The street clock keeps running here.')+
     '</p><div class="choices"><button data-do="play">Back to the '+(s.room?'club':'street')+'</button>'+row+'</div>'
 }
-function start(){
-  started=true;s=create();clock={};overhead=flatOnly
+async function start(screening=false){
+  if(loading)return
+  loading=true
+  if(!screening)pit.start()
+  await castReady
+  loading=false
+  if(screening&&panel!=='art')return
   if(!render&&!flatOnly){
     try{render=projector($('scene'))}
     catch(e){console.warn('Using overhead view',e);flatOnly=overhead=true}
   }
-  pit.start();show('brief');paint()
+  if(screening)return show(flatOnly?'art':'screen')
+  started=true;s=create();clock={};overhead=flatOnly
+  show('brief');if(overhead)paint()
 }
 function command(id){
   if(id==='mute'){pit.toggle();label('audio',pit.muted?'Sound off':'Sound on');if(panel==='pause')show('pause');return}
+  if(id==='screen')return start(true)
   if(id==='start'||id==='restart')return start()
   if(id==='front'){started=false;$('scene').hidden=$('chart').hidden=true;show('front');return}
   if(id==='wear'){clean=!clean;show('pause');return}
@@ -111,7 +134,8 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return
   const k=e.code
   if(k==='Escape'){
-    if(panel==='alma')command('later')
+    if(panel==='screen')show('art')
+    else if(panel==='alma')command('later')
     else if(panel==='play'||panel==='pause'||panel==='ledger')show(panel==='play'?'pause':'play')
     else if(panel==='guide'||panel==='art'||panel==='confirm')show(started?'pause':'front')
     return
@@ -183,6 +207,7 @@ function paint(){
 }
 function frame(now){
   requestAnimationFrame(frame)
+  if(panel==='screen'&&!document.hidden)advance(storyClock,now,tests.advance)
   if(!started)return
   if(panel==='play'||panel==='ledger'){
     const n=advance(clock,now,tick)
@@ -190,7 +215,15 @@ function frame(now){
     if(panel==='ledger'&&s.crew)label('timer','Pip arrives in '+Math.ceil(s.crew.time/HZ)+' seconds. The clock is running.')
     pit.cue(s.driving||s.roof!==null||s.pts>0&&s.heat>0)
   }else clock={}
+  if(!overhead&&storyPanels.has(panel)&&!document.hidden){
+    const n=advance(storyClock,now,()=>exposure++)
+    if(n)render(s,clean,exposure)
+  }
   while(s.events.length)playVelvet(pit,s.events.shift())
   while(s.sound.length)pit.effect(s.sound.shift())
 }
 requestAnimationFrame(frame)
+addEventListener('resize',()=>{
+  if(panel==='screen')tests.draw()
+  else if(started&&!overhead&&storyPanels.has(panel))render(s,clean,exposure)
+})
