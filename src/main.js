@@ -1,3 +1,6 @@
+import {special,floorName,doors,routeStatus,locate} from './hat/routes.js'
+import {routeCard,afterword} from './hat/story.js'
+import {mark,readMark} from './hat/mark.js'
 import {screenTests} from './cast/screen.js'
 import {loadCast} from './cast/library.js'
 import {storyPanels} from './cast/story.js'
@@ -14,6 +17,8 @@ let s=create(),render,overhead=false,flatOnly=false,clean=matchMedia('(prefers-r
 let started=false,panel='front',clock={},pressed=new Set(),look=0,joy={x:0,y:0},drag=null,stickId=null
 const label=(id,str)=>{if($(id).textContent!==str)$(id).textContent=str}
 let tests,storyClock={},exposure=0,loading=false
+$('resume').hidden=!readMark()
+let saved=''
 const castReady=loadCast().catch(error=>{console.warn('Using overhead view',error);flatOnly=true})
 function clear(){
   stickId=null;pressed.clear();joy={x:0,y:0};look=0;drag=null
@@ -32,18 +37,18 @@ function show(id){
   document.body.classList.toggle('playing',started)
   $('front').hidden=started||screening;$('hud').hidden=!started
   $('overlay').hidden=!modal
-  $('card').className=id==='art'?'cast':screening?'audition':''
+  $('card').className=id==='art'?'cast':screening?'audition':id==='route'?'route':''
   const btn=(doit,title)=>'<button data-do="'+doit+'">'+title+'</button>'
   function card(kicker,title,body,buttons){
     $('card').innerHTML='<div class="slug">'+kicker+'</div><h2>'+title+'</h2><div class="fleur"><i></i>◆<i></i></div>'+body+'<div class="choices">'+buttons+'</div>'
     $('card').scrollTop=0
   }
   const back=btn(started?'pause':'front','Back')
-  const go=btn('play',s.room?'Back to the club':'Back to the street')
+  const go=btn('play',special(s)?'Back to the floor':s.room?'Back to the club':'Back to the street')
   switch(id){
     case 'guide':
       card('The Loop · Field notes','How to play',
-        '<p class="aside">Follow the rotating arrow. The white diamond marks your next stop. You can make the two deliveries in either order. Inside the Paw, move with the arrows or stick. Spin the rack with Gag or walk around it. Use at the bar and exit. Roof ladders face north.</p>'+
+        '<p class="aside">Follow the rotating arrow. The white diamond marks your next stop. You can make the two deliveries in either order. Inside the Paw, move with the arrows or stick. Spin the rack with Gag or walk around it. Use at the bar and exit. The High Hat lobby is west of the Washington ladder. Use stairs, lift or escape. Press Use on the ladder to stop at the next landing. Pause to mark a checkpoint in this tab.</p>'+
         '<table><tr><td>W / S · ↑ / ↓</td><td>Forward / back. Hold Shift to run.</td></tr><tr><td>A / D · ← / →</td><td>Turn or steer. Drag to look. Q / R sidestep.</td></tr><tr><td>E · Use</td><td>Deliver, take the sedan, climb or descend.</td></tr><tr><td>Space · Gag</td><td>Spin past a doorman or brake the car.</td></tr><tr><td>L · M · Esc</td><td>Dispatch Pip, toggle map, pause.</td></tr></table>'+
         '<p class="aside">On touchscreens, push up to move and roll left or right to steer. Drag the scene to turn. Map symbols include × for rivals and ≡ for ladders.</p>',back);break
     case 'art':
@@ -52,7 +57,14 @@ function show(id){
     case 'brief':
       card('Reel I · The last tin','The Boss',
         '<p>“Three tins, kid. One for the Velvet Paw. One for the High Hat. Bring the last to the Blind Canary. And keep your nose out of my books.”</p>'+
-        '<p class="aside">Go north on State. Follow ◆ and use E at the door. The sedan is just ahead on your left. Press L to hire Pip for one drop.</p>',btn('play','Take the satchel'));break
+        '<p class="aside">Go north on State. Follow ◆ and use E at the door. The sedan is just ahead on your left. Press L to hire Pip for one drop.</p>',btn('play','Take the satchel')+btn('high','Start at High Hat'));break
+    case 'route':{
+      const {title,line,aside,buttons}=routeCard(s)
+      card((special(s)?floorName(s):'The High Hat')+' · '+Math.round(s.y)+' m',title,
+        '<p>'+line+'</p>'+(aside?'<p class="aside">'+aside+'</p>':''),
+        buttons.map(([key,name])=>btn('route-'+key,name)).join(''))
+      break
+    }
     case 'alma':{
       const {title,line,aside,choices}=alma(service(s),s.gag)
       card('The Velvet Paw · Bandleader',title,'<p>'+line+'</p><p class="aside">'+aside+'</p>',
@@ -69,12 +81,12 @@ function show(id){
         '<p>The band hasn’t been paid. The Boss holds out his paw. In the back, Pip waits by the telephone.</p>',
         btn('boss','Give it to The Boss')+btn('chorus','Pay the house band')+(s.choice==='copy'&&s.cash>=4?btn('press','Send Pip to press · $4'):''));break
     case 'end':
-      card('End of Reel I · '+s.pts+' gags · $'+s.cash,endings[s.ending][0],'<p>'+endings[s.ending][1]+'</p>',
+      card('End of Reel I · '+s.pts+' gags · $'+s.cash,endings[s.ending][0],'<p>'+endings[s.ending][1]+'</p>'+(afterword(s)?'<p class="aside">'+afterword(s)+'</p>':''),
         btn('free','Keep running the Loop')+btn('restart','Play another take')+btn('front','Title screen'));break
     case 'pause':
-      card('Projection stopped',s.room?'The Velvet Paw':streetName(s),'<p class="aside">'+(flatOnly?'Overhead mode · WebGL 2 unavailable':'Reel I · 24 frames per second')+'<br>Instrumental excerpt from Scott Joplin’s The Entertainer (1902).</p>',
-      go+btn('guide','How to play')+btn('wear',clean?'Enable grain & weave':'Disable grain & weave')+btn('mute',pit.muted?'Turn sound on':'Turn sound off')+btn('confirm','End this run'));break
-    case 'confirm':card('The projection booth','End this run?','<p>Returning to the title will erase this take.</p>',btn('pause','Stay')+btn('front','Return to title'));break
+      card('Projection stopped',special(s)?floorName(s):s.room?'The Velvet Paw':streetName(s),'<p class="aside">'+(flatOnly?'Overhead mode · WebGL 2 unavailable':'Reel I · 24 frames per second')+'<br>Instrumental excerpt from Scott Joplin’s The Entertainer (1902).<br>'+ (saved||'Mark this tick to return with the same cargo and cash.')+'</p>',
+      go+btn('mark','Save checkpoint')+(readMark()?btn('resume','Load checkpoint'):'')+btn('guide','How to play')+btn('wear',clean?'Enable grain & weave':'Disable grain & weave')+btn('mute',pit.muted?'Turn sound on':'Turn sound off')+btn('confirm','End this run'));break
+    case 'confirm':card('The projection booth','End this run?','<p>Returning to the title will end this take. A marked checkpoint stays in this tab.</p>',btn('pause','Stay')+btn('front','Return to title'));break
   }
   if(cinema&&!screening){
     $('scene').hidden=false
@@ -88,9 +100,9 @@ function ledger(){
   const row=(!s.free&&!s.crew&&s.stock>=2&&s.act?.kind!=='trade')?s.orders.map((done,i)=>done?'':'<button data-do="hire'+i+'">Pip → '+venues[i].name+' · $1</button>').join(''):''
   $('card').innerHTML='<div class="slug">The delivery ledger</div><h2>'+s.stock+' tins &nbsp; · &nbsp; $'+s.cash+'</h2><table>'+orders+'</table><p class="aside" id="timer">'+
     (s.act?.kind==='trade'?'Alma is writing your receipt.':s.free?'Deliver to the marked club. Collect fresh tins at the print shop.':s.crew?'Pip is en route.':'Pip can carry one tin for $1. Each drop pays $3. The street clock keeps running here.')+
-    '</p><div class="choices"><button data-do="play">Back to the '+(s.room?'club':'street')+'</button>'+row+'</div>'
+    '</p><div class="choices"><button data-do="play">Back to the '+(special(s)?'floor':s.room?'club':'street')+'</button>'+row+'</div>'
 }
-async function start(screening=false){
+async function start(screening=false,fromMark=null){
   if(loading)return
   loading=true
   if(!screening)pit.start()
@@ -102,10 +114,26 @@ async function start(screening=false){
     catch(e){console.warn('Using overhead view',e);flatOnly=overhead=true}
   }
   if(screening)return show(flatOnly?'art':'screen')
-  started=true;s=create();clock={};overhead=flatOnly
-  show('brief');if(overhead)paint()
+  started=true;s=fromMark||create();clock={};overhead=flatOnly;saved=''
+  show(fromMark?'play':'brief');if(overhead&&!fromMark)paint()
 }
 function command(id){
+  if(id==='mark'&&panel==='pause'){
+    saved=mark(s);$('resume').hidden=false;show('pause');return
+  }
+  if(id==='resume'&&(panel==='pause'||panel==='front')){
+    const checkpoint=readMark()
+    if(checkpoint)return start(false,checkpoint)
+    return
+  }
+  if(id==='high'&&panel==='brief'){
+    s.high.first=true;s.x=doors[0].x;s.z=doors[0].z-.95;s.yaw=Math.PI
+    // Give the player time to read the entrance cue before the Washington patrol arrives.
+    s.rivals[2].x=doors[1].x
+    show('play');return
+  }
+  if(id.startsWith('route-')&&panel==='route'){choose(s,id.slice(6));show(s.mode);return}
+  if(id==='play')saved=''
   if(id==='mute'){pit.toggle();label('audio',pit.muted?'Sound off':'Sound on');if(panel==='pause')show('pause');return}
   if(id==='screen')return start(true)
   if(id==='start'||id==='restart')return start()
@@ -134,7 +162,8 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return
   const k=e.code
   if(k==='Escape'){
-    if(panel==='screen')show('art')
+    if(panel==='route')command('route-back')
+    else if(panel==='screen')show('art')
     else if(panel==='alma')command('later')
     else if(panel==='play'||panel==='pause'||panel==='ledger')show(panel==='play'?'pause':'play')
     else if(panel==='guide'||panel==='art'||panel==='confirm')show(started?'pause':'front')
@@ -190,19 +219,26 @@ function paint(){
     }
   }
   document.body.classList.toggle('club',!!s.room)
+  document.body.classList.toggle('tower',special(s))
   document.body.classList.toggle('plan',overhead)
   drawMap($('map'),s);const t=target(s),a=action(s)
   $('dir').style.transform='rotate('+wrap(Math.atan2(t.x-s.x,s.z-t.z)-(s.room?0:s.yaw))+'rad)'
-  label('goal',t.name);label('verb',t.action+' · '+Math.round(dist(s,t))+' m')
-  label('road',s.room?'The Velvet Paw':streetName(s)+(s.y>0?' · '+Math.round(s.y)+' m up':''))
+  const vertical=s.high.stairs||s.climb?.i===10||s.high.lift.waiting
+  label('goal',t.name)
+  label('verb',vertical?t.action:t.action+' · '+Math.round(dist(s,t))+' m')
+  label('road',special(s)?(s.high.stairs?'Service stairs':s.high.lift.waiting?'Freight lift':floorName(s))+' · '+Math.round(s.y)+' m':s.room?'The Velvet Paw':streetName(s)+(s.y>0?' · '+Math.round(s.y)+' m up':''))
   label('money',s.stock+' tin'+(s.stock===1?'':'s')+'  ·  $'+s.cash)
-  label('feedback',s.ttl?s.toast:s.crew?'Pip · '+Math.ceil(s.crew.time/HZ)+'s':'')
+  label('feedback',s.ttl?s.toast:routeStatus(s)?routeStatus(s):s.crew?'Pip · '+Math.ceil(s.crew.time/HZ)+'s':'')
   const touch=matchMedia('(pointer: coarse)').matches
-  const tip=atRack(s)?(touch?'Gag':'Space')+' · Spin the rack':
+  const desk=s.room==='hat'&&locate(s)?.id==='desk'&&!(s.high.hats&(1<<s.high.floor))&&!s.high.joke
+  const tip=special(s)?'':atRack(s)?(touch?'Gag':'Space')+' · Spin the rack':
     s.act?.kind==='spin'?(s.act.t<6?'Use to duck out':''):
     s.room&&!s.gag&&!s.act&&s.z>1.8?'Try the rack or pass either side':''
-  label('prompt',a?(s.climb?'':touch?'Use · ':'E  ·  ')+a:tip)
-  label('keys',s.room?'Arrows  Move    ·    E  Use    ·    Space  Hat check':s.driving?'W S  Drive     ·     A D  Steer     ·     Space  Brake     ·     E  Exit':'W S  Move    ·    A D  Turn    ·    Shift  Run    ·    E  Use    ·    Space  Gag')
+  const useKey=touch?'Use':'E'
+  const caption=s.climb?.i===10?'Climbing…'+(s.climb.frames-s.climb.t>42?' · '+useKey+' next stop':''):
+    a?(s.climb||s.high.joke||a==='In transit'?'':useKey+' · ')+a+(desk?'  /  '+(touch?'Gag':'Space')+' hats':''):tip
+  label('prompt',s.stun?'Getting up…':caption)
+  label('keys',special(s)?'Arrows  Move    ·    E  Use    ·    Esc  Checkpoint':s.room?'Arrows  Move    ·    E  Use    ·    Space  Hat check':s.driving?'W S  Drive     ·     A D  Steer     ·     Space  Brake     ·     E  Exit':'W S  Move    ·    A D  Turn    ·    Shift  Run    ·    E  Use    ·    Space  Gag')
   label('gag',s.driving?'Brake':s.cool?Math.ceil(s.cool/HZ)+'s':'Gag')
 }
 function frame(now){
