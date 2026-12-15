@@ -48,6 +48,14 @@ try{
     await measure('Loan')
     await click('play')
     await measure('State')
+    await page.reload()
+    await click('mute')
+    await click('start')
+    await click('district')
+    await page.waitForFunction(()=>document.getElementById('prompt').textContent.includes('Madison · State'))
+    await page.keyboard.press('e')
+    await page.locator('[data-do$="-ride-3"]').click()
+    await measure('Madison')
     await page.close()
   }
 }finally{await browser.close()}

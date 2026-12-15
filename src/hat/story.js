@@ -55,7 +55,7 @@ export function routeCard(s){
     if(!h.rumor){add('van','Ask about a panel van');add('coupe','Ask about the coupé')}
     return card('Loop Motor Works',h.rumor?'A chalk circle marks your choice on the dealer’s board.':
       'A mechanic calls from the pit. “Two specials coming in. One carries a band. The other barely carries a tune.”',
-      'Preview the dealer’s stock. The Boss still owns the sedan.')
+      'Browse vehicles for prices and trade-in terms. The Boss still owns the sedan.')
   }
   return card('Closed','The counter has closed.')
 }

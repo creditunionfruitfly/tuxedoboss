@@ -1,6 +1,6 @@
 # 3 · Street Department
 
-**Planned.** Start a new branch from updated main only after the owner has played, approved and merged [Phase 2](../02/GOAL.md). Preserve the High Hat routes, lift, cargo and take checkpoints.
+**Approved for integration on 15 December 2026.** [Phase 2](../02/GOAL.md) merged as PR #3. [Play the review](REVIEW.md) and see the [source ledger](SOURCES.md). Preserve the High Hat routes, lift, cargo and take checkpoints.
 
 ## Own a route
 
