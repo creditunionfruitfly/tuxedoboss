@@ -4,9 +4,14 @@ import {roster,bytes} from '../src/cast/assets.js'
 import {rolldown} from 'rolldown'
 const models=Object.fromEntries(await Promise.all(roster.map(async name=>
   [name,deflateSync(new Uint8Array(await bytes(name)),{level:9}).toString('base64')])))
+const tram=deflateSync(read('art/streetcar/madison.glb'),{level:9}).toString('base64')
 const embed={
   name:'reel-one-negatives',
   load(id){
+    if(id.endsWith('/src/loop/asset.js'))return `export async function tramBytes(){
+      const bytes=Uint8Array.from(atob('${tram}'),c=>c.charCodeAt(0))
+      return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()
+    }`
     if(!id.endsWith('/src/cast/assets.js'))return
     return `const models=${JSON.stringify(models)}
       export const roster=Object.keys(models)
